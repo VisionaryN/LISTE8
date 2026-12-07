@@ -22,7 +22,8 @@ export const slabs = [
   [-150, 780, 40, 54, Y_UP - 0.15, 'asphalt'], // avenue Princesse Grace
   [-150, 780, 54, 61, Y_UP, 'concrete'],     // trottoir côté immeubles
   [598, 780, 26, 40, Y_UP, 'concrete'],      // trottoir devant le Méridien
-  [110, 585, 12, 26, Y_LOW, 'pavers'],       // promenade basse du Larvotto
+  [110, 236, 12, 26, Y_LOW, 'marble'],       // esplanade en marbre (spot de skate, bout ouest)
+  [236, 585, 12, 26, Y_LOW, 'pavers'],       // promenade basse du Larvotto
   [112, 132, -55, 12, Y_LOW, 'concrete'],    // digue sud
   [563, 583, -55, 12, Y_LOW, 'concrete'],    // digue nord
   [335, 355, -70, 12, Y_LOW, 'concrete'],    // digue centrale
@@ -44,8 +45,9 @@ export const ramps = [{ top: 200, dir: 1, len: 30 }, { top: 500, dir: -1, len: 3
 
 // Restaurants de plage (niveau bas). Positions à confirmer.
 export const restaurants = [
-  { name: 'Miami Plage', x0: 150, x1: 178, color: '#1e88c8', signBg: '#ffffff', signFg: '#1e88c8' },
-  { name: 'La Rose des Vents', x0: 268, x1: 298, color: '#c0392b', signBg: '#fff7ee', signFg: '#a02c20' },
+  // La Rose des Vents était au bout ouest de la plage (côté Grimaldi Forum) : on y descend par les fameuses 4 marches en marbre.
+  { name: 'La Rose des Vents', x0: 140, x1: 192, color: '#c0392b', signBg: '#fff7ee', signFg: '#a02c20', steps: { x0: 142, x1: 178, n: 4, rise: 0.17, tread: 0.32 } },
+  { name: 'Miami Plage', x0: 268, x1: 298, color: '#1e88c8', signBg: '#ffffff', signFg: '#1e88c8' },
   { name: 'La Note Bleue', x0: 385, x1: 415, color: '#1f4fa3', signBg: '#1f4fa3', signFg: '#ffffff' },
   { name: 'Le Neptune', x0: 513, x1: 543, color: '#0f9d8a', signBg: '#ffffff', signFg: '#0b7366' },
 ];
@@ -66,6 +68,7 @@ export const sculptures = [
 export const spawns = [
   { name: 'Parvis du Grimaldi Forum', p: [0, Y_UP, 33], h: Math.PI / 2 },
   { name: 'Jardin japonais', p: [82, Y_UP, 20], h: Math.PI / 2 },
+  { name: 'Les 4 marches (Rose des Vents)', p: [160, Y_LOW, 19], h: Math.PI },
   { name: 'Escalier central', p: [338, Y_UP, 31], h: Math.PI / 2 },
   { name: 'Digue centrale', p: [345, Y_LOW, 5], h: Math.PI },
   { name: 'Promenade basse', p: [250, Y_LOW, 18], h: Math.PI / 2 },
@@ -79,6 +82,8 @@ export function zoneName(x, y, z) {
   if (z > 40 && y > 5) return 'Avenue Princesse Grace';
   if (y > 5) return 'Promenade haute';
   if (x > 335 && x < 355 && z < 12) return 'Digue centrale';
+  if (x > 136 && x < 194 && z < 12.1 && z > -6) return 'Les 4 marches · La Rose des Vents';
+  if (x < 236 && z < 26 && y < 3) return 'Esplanade en marbre';
   if (z < 12) return x < 345 ? 'Plage du Larvotto, anse sud' : 'Plage du Larvotto, anse nord';
   return 'Promenade du Larvotto';
 }

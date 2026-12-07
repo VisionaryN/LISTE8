@@ -38,6 +38,7 @@ export function buildWorld(scene, T, q) {
     asphalt: std({ map: T.asphalt.map, normalMap: T.asphalt.normalMap, roughness: 0.75 }),
     wood: std({ map: T.wood.map, normalMap: T.wood.normalMap, roughness: 0.7 }),
     rock: std({ map: T.rock.map, normalMap: T.rock.normalMap, roughness: 0.95, normalScale: new THREE.Vector2(1.5, 1.5) }),
+    marble: std({ map: T.marble.map, normalMap: T.marble.normalMap, roughness: 0.18, metalness: 0.0, envMapIntensity: 1.2 }),
     stucco: std({ color: 0xf2ede4, map: T.concrete.map, roughness: 0.92 }),
     stone: std({ color: 0xd9cbb4, map: T.concrete.map, normalMap: T.concrete.normalMap, roughness: 0.8 }),
     metal: std({ color: 0xb9c0c6, metalness: 0.9, roughness: 0.3 }),
@@ -49,7 +50,7 @@ export function buildWorld(scene, T, q) {
     redwood: std({ color: 0xa8322a, roughness: 0.6 }),
     roof: std({ color: 0x3a3a3a, roughness: 0.8 }),
   };
-  const uvScale = { pavers: 4, concrete: 6, asphalt: 28, wood: 4, rock: 5, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4 };
+  const uvScale = { marble: 2, pavers: 4, concrete: 6, asphalt: 28, wood: 4, rock: 5, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4 };
 
   // Lots de géométries par matériau (fusionnés à la fin → peu d'appels de rendu)
   const batches = {}; const solidCol = []; const stairCol = [];
@@ -181,8 +182,47 @@ export function buildWorld(scene, T, q) {
   // ---------- Restaurants de plage (niveau bas) ----------
   const signs = [];
   const parasols = [], loungers = [];
+  // Escalier le long de z (descente vers la mer) : marches visibles + rampe de collision « escalier »
+  function stepsZ(x0, x1, zTop, yTop, n, rise, tread, mat) {
+    for (let i = 0; i < n; i++) box(x0, x1, -1, yTop - (i + 1) * rise, zTop - (i + 1) * tread, zTop - i * tread, mat, { collide: false });
+    const zb = zTop - n * tread, yb = yTop - n * rise;
+    const sh = new THREE.Shape([new THREE.Vector2(zb, -1), new THREE.Vector2(zTop, -1), new THREE.Vector2(zTop, yTop), new THREE.Vector2(zb, yb)]);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: x1 - x0, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(x1, 0, 0);
+    stairCol.push(g.index ? g.toNonIndexed() : g);
+    return { zb, yb };
+  }
   for (const r of M.restaurants) {
     const { x0, x1 } = r;
+    if (r.steps) { // La Rose des Vents : esplanade en marbre → 4 marches → terrasse en contrebas
+      const st = r.steps;
+      const { zb, yb } = stepsZ(st.x0, st.x1, 12, M.Y_LOW, st.n, st.rise, st.tread, 'marble');
+      r.yDeck = yb;
+      box(x0, x1, -1, yb, -3, zb, 'wood');                                         // terrasse
+      box(x0, st.x0, -1, M.Y_LOW, zb, 12, 'marble'); box(st.x1, x1, -1, M.Y_LOW, zb, 12, 'marble'); // joues des marches
+      // rebords en marbre de chaque côté des marches (grindables)
+      // rebords en marbre de chaque côté : partie plate sur l'esplanade puis « hubba » qui descend le long des marches
+      for (const xe of [st.x0, st.x1]) {
+        const h = 0.42, L = Math.hypot(12 - zb, M.Y_LOW - yb);
+        box(xe - 0.35, xe + 0.35, M.Y_LOW, M.Y_LOW + h, 12, 16, 'marble');
+        rail(V(xe, M.Y_LOW + h, 16), V(xe, M.Y_LOW + h, 12), 'ledge');
+        const hg = new THREE.BoxGeometry(0.7, h + 0.4, L); hg.translate(0, -0.2, 0); hg.rotateX(-Math.atan2(M.Y_LOW - yb, 12 - zb));
+        hg.translate(xe, (M.Y_LOW + yb) / 2 + h / 2 - 0.2 + 0.2, (12 + zb) / 2); add(hg, 'marble');
+        rail(V(xe, M.Y_LOW + h, 12), V(xe, yb + h, zb), 'ledge');
+      }
+      box(st.x1 + 1, x1 - 1, yb, yb + 3.6, zb - 6, zb - 0.5, 'stucco');          // salle du restaurant sur le côté
+      box(st.x1 + 0.6, x1 - 0.6, yb + 3.6, yb + 3.9, zb - 6.4, zb - 0.1, 'white');
+      box(st.x1 + 1.5, x1 - 1.5, yb + 0.2, yb + 2.9, zb - 6.05, zb - 5.95, 'glass', { collide: false });
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.2), new THREE.MeshStandardMaterial({ map: T.sign(r.name, r.signBg, r.signFg), roughness: 0.5 }));
+      sg.position.set((st.x1 + x1) / 2, yb + 5.0, zb - 6.5); root.add(sg); signs.push(sg);
+      const aw = new THREE.Mesh(new THREE.PlaneGeometry(st.x1 - st.x0, 3.2), std({ map: T.awning(r.color), side: THREE.DoubleSide, roughness: 0.8 }));
+      aw.material.map.repeat.set((st.x1 - st.x0) / 2, 1); aw.rotation.x = -Math.PI / 2 + 0.25; aw.position.set((st.x0 + st.x1) / 2, yb + 3.0, 1.5);
+      for (let x = st.x0; x <= st.x1; x += 4) cyl(x, 0, yb, yb + 3.2, 0.06, 'darkmetal', { collide: false }, 8);
+      aw.castShadow = true; root.add(aw);
+      for (let x = x0 + 3; x < st.x1 - 1; x += 4) for (let z = -1; z < zb - 2; z += 3) cyl(x, z, yb, yb + 0.75, 0.45, 'white', { collide: false }, 12);
+      for (let x = x0 + 2; x < x1 - 1; x += 4.5) for (let z = -6; z > -20; z -= 4.5) { parasols.push([x, z, r.color]); loungers.push([x - 1, z, 0]); loungers.push([x + 1, z, 0]); }
+      rail(V(x0, yb, -2.95), V(x1, yb, -2.95), 'ledge');
+      continue;
+    }
     box(x0, x1, -1, M.Y_LOW, -3, 12, 'wood');                       // terrasse en bois
     box(x0 + 1, x1 - 1, M.Y_LOW, M.Y_LOW + 3.6, 7, 12, 'stucco');    // bâtiment
     box(x0 + 0.6, x1 - 0.6, M.Y_LOW + 3.6, M.Y_LOW + 3.9, 6.6, 12.2, 'white'); // toit
@@ -209,9 +249,15 @@ export function buildWorld(scene, T, q) {
     let x = 132; const cut = [[335, 355], ...M.restaurants.map((r) => [r.x0, r.x1]), [563, 583]].sort((a, b) => a[0] - b[0]);
     for (const [a, b] of cut) { if (a > x) rail(V(x, M.Y_LOW, 12.02), V(a, M.Y_LOW, 12.02), 'ledge'); x = Math.max(x, b); }
   }
+  // Mobilier du spot : rebords et manual pad en marbre sur l'esplanade
+  for (const [a, b, z0, z1, h] of [[184, 194, 15.2, 15.9, 0.45], [205, 211, 14.5, 17.5, 0.22], [214, 224, 15.2, 15.9, 0.5]]) {
+    box(a, b, M.Y_LOW, M.Y_LOW + h, z0, z1, 'marble');
+    rail(V(a, M.Y_LOW + h, z0 + 0.02), V(b, M.Y_LOW + h, z0 + 0.02), 'ledge'); rail(V(a, M.Y_LOW + h, z1 - 0.02), V(b, M.Y_LOW + h, z1 - 0.02), 'ledge');
+  }
   // Jardinières (ledges) sur la promenade basse
   const palmSpots = [];
   for (let x = 125; x < 580; x += 26) {
+    if (x > 136 && x < 236) continue;
     if (M.stairs.some((s) => Math.abs(x - s.top) < 14) || M.ramps.some((r) => x > Math.min(r.top, r.top + r.dir * r.len) - 4 && x < Math.max(r.top, r.top + r.dir * r.len) + 4)) continue;
     box(x - 2, x + 2, M.Y_LOW, M.Y_LOW + 0.55, 18.5, 19.7, 'stone');
     rail(V(x - 2, M.Y_LOW + 0.55, 19.1), V(x + 2, M.Y_LOW + 0.55, 19.1), 'ledge');
@@ -379,6 +425,7 @@ export function buildWorld(scene, T, q) {
 
   // ---------- Terrain : sable des anses et fonds marins ----------
   function terrainH(x, z) {
+    for (const r of M.restaurants) if (r.steps && x > r.x0 && x < r.x1 && z > -3 && z < 12) return { y: Math.min(0.5, (r.yDeck || 0.9) - 0.4), sand: true };
     for (const c of M.coves) {
       if (x < c.x0 || x > c.x1) continue;
       const mid = (c.x0 + c.x1) / 2, half = (c.x1 - c.x0) / 2, t = (x - mid) / half;

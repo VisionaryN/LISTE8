@@ -90,6 +90,22 @@ export function makeTextures(q) {
     });
     T.pavers = { map: toTexture(c), normalMap: normalFromHeight(hh, S, 4) };
   }
+  // Marbre poli (blanc veiné de gris), dalles de 1 m
+  {
+    const h = fbm(S, 4, 6), h2 = fbm(S, 2, 4);
+    const tp = S / 2; const hh = new Float32Array(S * S);
+    const [c] = paint(S, h, (v, i, j) => {
+      const joint = (i % tp < 1 || j % tp < 1);
+      hh[j * S + i] = joint ? 0 : 1;
+      if (joint) return [170, 168, 165];
+      const rr = 1 - Math.abs(2 * h2[j * S + i] - 1), r2 = 1 - Math.abs(2 * h[(j * 7 % S) * S + (i * 3 % S)] - 1);
+      const vein = Math.pow(r2, 24) * 0.55 + Math.pow(rr, 60) * 0.25;
+      const tint = (Math.floor(i / tp) + Math.floor(j / tp)) % 2 ? 6 : 0;
+      const g = 238 - v * 14 - vein * 70 - tint;
+      return [g, g - 1, g - 3];
+    });
+    T.marble = { map: toTexture(c), normalMap: normalFromHeight(hh, S, 1.5) };
+  }
   // Béton clair
   {
     const h = fbm(S, 6, 6);

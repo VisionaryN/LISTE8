@@ -294,6 +294,7 @@ export class Player {
         const ap = this.pos.clone().sub(r.a); let tt = ap.dot(r.dir) / r.len; if (tt < 0.02 || tt > 0.98) continue;
         const c = r.a.clone().addScaledVector(r.dir, tt * r.len);
         const hd = Math.hypot(c.x - this.pos.x, c.z - this.pos.z), dy = this.pos.y - c.y;
+        const vhl = Math.hypot(this.vel.x, this.vel.z); if (vhl > 1 && Math.abs(this.vel.x * r.dir.x + this.vel.z * r.dir.z) < 0.4 * vhl) continue; // pas de grind perpendiculaire
         if (hd < 0.7 && dy > -0.3 && (dy < 0.35 || prevY >= c.y && this.pos.y < c.y + 0.35)) { this.startGrind(r, tt); return; }
       }
     }

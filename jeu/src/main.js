@@ -113,7 +113,7 @@ function start(q) {
       else if (e === 'bail') { sfx.bail(); ui.popup(d, true); } else if (e === 'splash') sfx.splash();
     },
   });
-  const sp = M.spawns[2]; player.spawn(sp.p, sp.h);
+  const sp = M.spawns.find((s) => s.name.startsWith('Les 4 marches')) || M.spawns[0]; player.spawn(sp.p, sp.h);
   ui.spawns((s) => { player.spawn(s.p, s.h); camYaw = s.h; resume(); });
 
   // Caméra de suivi basse
@@ -184,7 +184,7 @@ function makeUI(world) {
   b.fillStyle = '#1f6f86'; b.fillRect(0, 0, W, H);
   b.fillStyle = '#e8d3a2';
   for (let x = X0; x < X1; x += 2) for (let z = Z0; z < 14; z += 2) { const t = world.terrainH(x, z); if (t.sand && t.y > M.WATER) b.fillRect(px(x), pz(z), 2 * sx + 0.5, 2 * sz + 0.5); }
-  for (const [x0, x1, z0, z1, , m] of M.slabs) { b.fillStyle = m === 'asphalt' ? '#4a4d52' : m === 'wood' ? '#a77b52' : '#d8cfc3'; b.fillRect(px(x0), pz(z1), (x1 - x0) * sx, (z1 - z0) * sz); }
+  for (const [x0, x1, z0, z1, , m] of M.slabs) { b.fillStyle = m === 'asphalt' ? '#4a4d52' : m === 'wood' ? '#a77b52' : m === 'marble' ? '#ffffff' : '#d8cfc3'; b.fillRect(px(x0), pz(z1), (x1 - x0) * sx, (z1 - z0) * sz); }
   b.fillStyle = '#7d8f9c'; b.fillRect(px(-65), pz(24), 110 * sx, 64 * sz);
   b.fillStyle = '#f4f2ec'; b.fillRect(px(600), pz(40), 90 * sx, 38 * sz);
   b.fillStyle = '#6e9a4f'; b.fillRect(px(62), pz(20), 42 * sx, 20 * sz);
