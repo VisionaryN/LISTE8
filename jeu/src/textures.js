@@ -145,6 +145,53 @@ export function makeTextures(q) {
     const [c] = paint(S, h, (v) => { const g = 120 + v * 90; return [g, g - 6, g - 14]; });
     T.rock = { map: toTexture(c), normalMap: normalFromHeight(h, S, 10) };
   }
+  // Mur de soutènement en gros blocs de pierre rose (2,4 m par tuile : assises de 0,6 m, blocs de 1,2 m)
+  {
+    const h = fbm(S, 6, 5); const hh = new Float32Array(S * S);
+    const row = S / 4, blk = S / 2, J = Math.max(2, S / 170);
+    const tintOf = (a, b) => { const r = Math.sin(a * 91.7 + b * 37.3) * 43758.5; return r - Math.floor(r); };
+    const [c] = paint(S, h, (v, i, j) => {
+      const r = Math.floor(j / row), off = (r % 2) * blk / 2, ii = (i + off) % S, b = Math.floor(ii / blk);
+      const joint = j % row < J || ii % blk < J;
+      hh[j * S + i] = joint ? 0 : 0.7 + v * 0.3;
+      if (joint) return [222, 212, 198];
+      const t = tintOf(r, b) - 0.5, edge = Math.min(j % row, row - j % row, ii % blk, blk - ii % blk) < J * 3 ? -8 : 0;
+      return [208 + v * 26 + t * 26 + edge, 162 + v * 20 + t * 18 + edge, 142 + v * 18 + t * 12 + edge];
+    });
+    T.wallstone = { map: toTexture(c), normalMap: normalFromHeight(hh, S, 3) };
+  }
+  // Esplanade : longues bandes de pierre polie gris-beige (3 m par tuile, bandes de 0,3 m le long de la promenade)
+  {
+    const h = fbm(S, 8, 5); const hh = new Float32Array(S * S);
+    const N = 10, bw = S / N; const breaks = [];
+    seed = 4242;
+    for (let k = 0; k < N; k++) { const a = []; let u = rand() * S * 0.5; while (u < S) { a.push(u); u += S * (0.25 + rand() * 0.45); } breaks.push(a); }
+    const [c] = paint(S, h, (v, i, j) => {
+      const k = Math.floor(j / bw); const br = breaks[k];
+      let seg = 0; for (const u of br) if (i >= u) seg++;
+      const joint = j % bw < 1.5 || br.some((u) => Math.abs(i - u) < 1.2);
+      hh[j * S + i] = joint ? 0 : 1;
+      if (joint) return [150, 146, 140];
+      const t = (Math.sin((k * 13 + seg * 7) * 12.9898) * 43758.5) % 1;
+      const g = 172 + v * 22 + t * 16;
+      return [g + 8, g + 2, g - 8];
+    });
+    T.esplanade = { map: toTexture(c), normalMap: normalFromHeight(hh, S, 1.2) };
+  }
+  // Façade crème à fenêtres cintrées vertes (bâtiment au bout est de l'esplanade)
+  T.arcade = () => {
+    const W = 128; const [c, x] = canvas(W);
+    x.fillStyle = '#efe2c6'; x.fillRect(0, 0, W, W);
+    for (let k = 0; k < 300; k++) { x.fillStyle = `rgba(90,60,30,${rand() * 0.04})`; x.fillRect(rand() * W, rand() * W, 5, 5); }
+    const x0 = W * 0.24, x1 = W * 0.76, r = (x1 - x0) / 2, top = W * 0.18 + r, bot = W * 0.86;
+    const arch = (pad) => { x.beginPath(); x.moveTo(x0 - pad, bot); x.lineTo(x0 - pad, top); x.arc(W / 2, top, r + pad, Math.PI, 0); x.lineTo(x1 + pad, bot); x.closePath(); };
+    x.fillStyle = '#e4d3b0'; arch(6); x.fill();
+    x.fillStyle = '#2f5a3e'; arch(0); x.fill();
+    x.fillStyle = '#1c2a2a'; x.save(); x.translate(W / 2, (top + bot) / 2); x.scale(0.86, 0.9); x.translate(-W / 2, -(top + bot) / 2); arch(0); x.fill(); x.restore();
+    x.fillStyle = '#2f5a3e'; x.fillRect(W / 2 - 1.5, top - r, 3, bot - top + r); x.fillRect(x0, top + 6, x1 - x0, 3);
+    x.fillStyle = '#d9c7a2'; x.fillRect(0, W * 0.9, W, W * 0.05);
+    return toTexture(c);
+  };
   // Façades d'immeubles monégasques (u = 1 travée de 3,5 m, v = 1 étage de 3 m)
   T.facade = (base, accent, seedv) => {
     seed = seedv;

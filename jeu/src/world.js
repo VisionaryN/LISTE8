@@ -49,8 +49,14 @@ export function buildWorld(scene, T, q) {
     leaf: std({ color: 0x3f6b2a, roughness: 0.9 }),
     redwood: std({ color: 0xa8322a, roughness: 0.6 }),
     roof: std({ color: 0x3a3a3a, roughness: 0.8 }),
+    esplanade: std({ map: T.esplanade.map, normalMap: T.esplanade.normalMap, roughness: 0.45, envMapIntensity: 1.0, normalScale: new THREE.Vector2(0.5, 0.5) }),
+    wallstone: std({ map: T.wallstone.map, normalMap: T.wallstone.normalMap, roughness: 0.85 }),
+    whitestone: std({ color: 0xf1ede4, map: T.concrete.map, normalMap: T.concrete.normalMap, roughness: 0.55 }),
+    bronze: std({ color: 0x6b4a2a, metalness: 0.85, roughness: 0.4 }),
+    gold: std({ color: 0xd4af37, metalness: 1, roughness: 0.25 }),
+    pine: std({ color: 0x2f4f23, roughness: 0.95 }),
   };
-  const uvScale = { marble: 2, pavers: 4, concrete: 6, asphalt: 28, wood: 4, rock: 5, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4 };
+  const uvScale = { marble: 2, pavers: 4, concrete: 6, asphalt: 28, wood: 4, rock: 5, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4, esplanade: 3, wallstone: 2.4, whitestone: 3, bronze: 1, gold: 1, pine: 2 };
 
   // Lots de géométries par matériau (fusionnés à la fin → peu d'appels de rendu)
   const batches = {}; const solidCol = []; const stairCol = [];
@@ -69,7 +75,12 @@ export function buildWorld(scene, T, q) {
     const g = new THREE.CylinderGeometry(r, r, y1 - y0, seg); g.translate(x, (y0 + y1) / 2, z);
     return add(g, mat, opt);
   }
-  // Prisme triangulaire / coin (pour rampes et escaliers) : profil dans le plan x-y, extrudé sur z
+  // Prisme : profil quelconque dans le plan x-y, extrudé sur z. mat null = collision seule.
+  function prism(pts, z0, z1, mat, opt = {}) {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: z1 - z0, bevelEnabled: false }); g.translate(0, 0, z0);
+    if (!mat) { (opt.stairs ? stairCol : solidCol).push(g.index ? g.toNonIndexed() : g); return g; }
+    return add(g, mat, opt);
+  }
   function wedge(xa, xb, ya, yb, yBase, z0, z1, mat, opt) {
     const s = new THREE.Shape([new THREE.Vector2(xa, yBase), new THREE.Vector2(xb, yBase), new THREE.Vector2(xb, yb), new THREE.Vector2(xa, ya)]);
     const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false }); g.translate(0, 0, z0);
@@ -90,14 +101,16 @@ export function buildWorld(scene, T, q) {
       add(n, 'asphalt', { uvDone: true });
     } else box(x0, x1, -3, y, z0, z1, m);
   }
+  const { Y_UP, Y_LOW, Y_BEACH } = M;
   // Bordures de trottoir (grindables)
-  rail(V(-150, M.Y_UP, 40.02), V(780, M.Y_UP, 40.02), 'ledge');
-  rail(V(-150, M.Y_UP, 53.98), V(780, M.Y_UP, 53.98), 'ledge');
-  for (const [x, z, r] of M.jettyHeads) cyl(x, z, -3, M.Y_LOW, r, 'concrete', {}, 40);
+  rail(V(-150, Y_UP, 40.02), V(780, Y_UP, 40.02), 'ledge');
+  rail(V(-150, Y_UP, 53.98), V(780, Y_UP, 53.98), 'ledge');
+  for (const [x, z, r] of M.jettyHeads) cyl(x, z, -3, Y_BEACH, r, 'concrete', {}, 40);
   // Bords des digues
-  rail(V(112.05, M.Y_LOW, -55), V(112.05, M.Y_LOW, 12), 'ledge'); rail(V(131.95, M.Y_LOW, -55), V(131.95, M.Y_LOW, 12), 'ledge');
-  rail(V(335.05, M.Y_LOW, -70), V(335.05, M.Y_LOW, 12), 'ledge'); rail(V(354.95, M.Y_LOW, -70), V(354.95, M.Y_LOW, 12), 'ledge');
-  rail(V(563.05, M.Y_LOW, -55), V(563.05, M.Y_LOW, 12), 'ledge'); rail(V(582.95, M.Y_LOW, -55), V(582.95, M.Y_LOW, 12), 'ledge');
+  rail(V(112.05, Y_BEACH, -55), V(112.05, Y_BEACH, 8), 'ledge'); rail(V(131.95, Y_BEACH, -55), V(131.95, Y_BEACH, 8), 'ledge');
+  rail(V(578.05, Y_BEACH, -55), V(578.05, Y_BEACH, 2), 'ledge'); rail(V(597.95, Y_BEACH, -55), V(597.95, Y_BEACH, 2), 'ledge');
+  // Parement en pierre rose sous l'esplanade, côté plage
+  box(110, 578, -1, Y_LOW - 0.01, 7.86, 8, 'wallstone', { collide: false });
 
   // Brise-lames en rochers
   seedRand(7);
@@ -109,77 +122,108 @@ export function buildWorld(scene, T, q) {
     }
   }
   // Enrochements le long des digues
-  for (const [xa, xb, za, zb] of [[112, 132, -55, 12], [335, 355, -70, 12], [563, 583, -55, 12]]) {
-    for (let z = za; z < zb - 12; z += 3.5) for (const x of [xa - 1.5, xb + 1.5]) {
+  for (const [xa, xb, za, zb] of [[112, 132, -55, 8], [578, 598, -55, 2]]) {
+    for (let z = za; z < zb - 14; z += 3.5) for (const x of [xa - 1.5, xb + 1.5]) {
       const g = new THREE.DodecahedronGeometry(1.6 + rand(), 0); g.rotateY(rand() * 6); g.translate(x + (rand() - 0.5), 0 + rand() * 0.6, z);
       add(g, 'rock', { collide: false });
     }
   }
 
-  // ---------- Escaliers, rampes, rambardes ----------
-  const openings = [];
+  // ---------- Mur rose, escaliers à hubbas, rampes ----------
+  // Escaliers parallèles au mur (z 23..26). Joue côté mer (z 22.55..23) en pierre rose, coiffée d'une margelle blanche :
+  // plate le long du palier, puis en pente le long des marches = le hubba.
+  const SZ0 = 23, SZ1 = M.WALL_Z, CZ0 = 22.55, CZ1 = 23, CZ = 22.78, CH = 0.45, LAND = 6;
+  const openings = [], footprints = [];
   const flight = (top, dir, len, isStairs) => {
     const bot = top + dir * len;
-    const land0 = dir > 0 ? top - 3 : top, land1 = dir > 0 ? top : top + 3;
-    openings.push([land0, land1]);
-    box(land0, land1, M.Y_LOW, M.Y_UP, 22, 26, 'stone'); // palier
-    const xa = top, xb = bot;
+    const land0 = dir > 0 ? top - LAND : top, land1 = dir > 0 ? top : top + LAND;
+    openings.push([land0, land1]); footprints.push([Math.min(land0, bot), Math.max(land1, bot)]);
+    box(land0, land1, Y_LOW, Y_UP, SZ0, SZ1, 'stone'); // palier
+    const xa = Math.min(top, bot), xb = Math.max(top, bot);
+    const yA = dir > 0 ? Y_UP : Y_LOW, yB = dir > 0 ? Y_LOW : Y_UP;
     if (isStairs) {
-      const n = Math.ceil((M.Y_UP - M.Y_LOW) / 0.17), tread = len / n, rise = (M.Y_UP - M.Y_LOW) / n;
+      const n = Math.ceil((Y_UP - Y_LOW) / 0.17), tread = len / n, rise = (Y_UP - Y_LOW) / n;
       for (let i = 0; i < n; i++) {
         const xs = top + dir * i * tread, xe = top + dir * (i + 1) * tread;
-        box(Math.min(xs, xe), Math.max(xs, xe), M.Y_LOW - 0.2, M.Y_UP - i * rise, 22, 26, 'stone', { collide: false });
+        box(Math.min(xs, xe), Math.max(xs, xe), Y_LOW - 0.2, Y_UP - i * rise, SZ0, SZ1, 'stone', { collide: false });
       }
-      wedge(Math.min(xa, xb), Math.max(xa, xb), dir > 0 ? M.Y_UP : M.Y_LOW, dir > 0 ? M.Y_LOW : M.Y_UP, M.Y_LOW - 0.2, 22, 26, 'stone', { stairs: true, collide: true, uvDone: false });
-      batches.stone.pop(); // collision seule, la marche visible est faite au-dessus
+      prism([[xa, Y_LOW - 0.2], [xb, Y_LOW - 0.2], [xb, yB], [xa, yA]], SZ0, SZ1, null, { stairs: true });
     } else {
-      wedge(Math.min(xa, xb), Math.max(xa, xb), dir > 0 ? M.Y_UP : M.Y_LOW, dir > 0 ? M.Y_LOW : M.Y_UP, M.Y_LOW - 0.2, 22, 26, 'concrete');
+      prism([[xa, Y_LOW - 0.2], [xb, Y_LOW - 0.2], [xb, yB], [xa, yA]], SZ0, SZ1, 'concrete');
     }
-    // Main courante côté mer (grindable), poteaux
-    const hr = 0.9;
-    rail(V(land0, M.Y_UP + hr, 22.1), V(land1, M.Y_UP + hr, 22.1));
-    rail(V(top, M.Y_UP + hr, 22.1), V(bot, M.Y_LOW + hr, 22.1));
-    railVisual(V(land0, M.Y_UP + hr, 22.1), V(land1, M.Y_UP + hr, 22.1));
-    railVisual(V(top, M.Y_UP + hr, 22.1), V(bot, M.Y_LOW + hr, 22.1));
-    // Garde-corps sur le côté du palier opposé à la descente
-    const ex = dir > 0 ? land0 : land1;
-    box(ex - 0.08, ex + 0.08, M.Y_UP, M.Y_UP + hr, 22, 26, 'darkmetal');
+    // joue + margelle (hubba)
+    const c = 0.1;
+    prism([[xa, Y_LOW], [xb, Y_LOW], [xb, yB + CH - c], [xa, yA + CH - c]], CZ0, CZ1, 'wallstone');
+    prism([[xa, yA + CH - c], [xb, yB + CH - c], [xb, yB + CH], [xa, yA + CH]], CZ0 - 0.05, CZ1 + 0.05, 'whitestone');
+    box(land0, land1, Y_LOW, Y_UP + CH - c, CZ0, CZ1, 'wallstone');
+    box(land0, land1, Y_UP + CH - c, Y_UP + CH, CZ0 - 0.05, CZ1 + 0.05, 'whitestone');
+    // retour au bout du palier
+    const ex = dir > 0 ? land0 : land1, ex0 = dir > 0 ? ex : ex - 0.45, ex1 = dir > 0 ? ex + 0.45 : ex;
+    box(ex0, ex1, Y_LOW, Y_UP + CH - c, CZ1, SZ1, 'wallstone');
+    box(ex0 - 0.03, ex1 + 0.03, Y_UP + CH - c, Y_UP + CH, CZ1, SZ1, 'whitestone');
+    rail(V(ex, Y_UP + CH, CZ), V(top, Y_UP + CH, CZ), 'ledge');
+    rail(V(top, Y_UP + CH, CZ), V(bot, Y_LOW + CH, CZ), 'ledge');
   };
-  function railVisual(a, b) {
+  function railVisual(a, b, postH = 0.9, mat = 'metal', r = 0.045) {
     const d = b.clone().sub(a), L = d.length();
-    const g = new THREE.CylinderGeometry(0.045, 0.045, L, 10); g.rotateZ(Math.PI / 2);
+    const g = new THREE.CylinderGeometry(r, r, L, 10); g.rotateZ(Math.PI / 2);
     const m = new THREE.Matrix4().lookAt(V(0, 0, 0), d.clone().normalize(), V(0, 1, 0));
     g.rotateY(Math.PI / 2); g.applyMatrix4(m); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-    add(g, 'metal', { collide: false });
+    add(g, mat, { collide: false });
     const posts = Math.max(2, Math.round(L / 2.2));
     for (let i = 0; i <= posts; i++) {
       const p = a.clone().lerp(b, i / posts);
-      const pg = new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8); pg.translate(p.x, p.y - 0.45, p.z);
-      add(pg, 'metal', { collide: false });
+      const pg = new THREE.CylinderGeometry(0.035, 0.035, postH, 8); pg.translate(p.x, p.y - postH / 2, p.z);
+      add(pg, mat, { collide: false });
     }
   }
-  for (const s of M.stairs) flight(s.top, s.dir, 9.6, true);
+  for (const s of M.stairs) flight(s.top, s.dir, 5.76, true);
   for (const r of M.ramps) flight(r.top, r.dir, r.len, false);
+  const nearFoot = (x, m = 2) => footprints.some(([a, b]) => x > a - m && x < b + m);
 
-  // Rambarde le long du niveau haut (z = 26), interrompue aux paliers
+  // Mur de soutènement en pierre rose (3 m) + rambarde du niveau haut, interrompus aux paliers
   {
     openings.sort((a, b) => a[0] - b[0]);
     let x = 110; const segs = [];
     for (const [a, b] of openings) { if (a > x) segs.push([x, a]); x = Math.max(x, b); }
-    segs.push([x, 598]);
+    segs.push([x, 578]);
+    box(110, 578, Y_LOW, Y_UP, SZ1 - 0.2, SZ1, 'wallstone');
     for (const [a, b] of segs) {
-      box(a, b, M.Y_UP, M.Y_UP + 0.95, 26.1, 26.3, 'darkmetal', { collide: true });
-      batches.darkmetal.pop();
-      railVisual(V(a, M.Y_UP + 0.95, 26.2), V(b, M.Y_UP + 0.95, 26.2));
-      rail(V(a, M.Y_UP + 0.95, 26.2), V(b, M.Y_UP + 0.95, 26.2));
-      // barreaudage
-      for (let xx = a; xx < b; xx += 0.25) { const g = new THREE.BoxGeometry(0.03, 0.9, 0.03); g.translate(xx, M.Y_UP + 0.45, 26.2); add(g, 'darkmetal', { collide: false }); }
+      box(a, b, Y_UP - 0.24, Y_UP + 0.02, SZ1 - 0.36, SZ1 - 0.2, 'whitestone', { collide: false }); // couronnement
+      box(a, b, Y_UP, Y_UP + 0.95, 26.1, 26.3, 'darkmetal', { collide: true }); batches.darkmetal.pop();
+      railVisual(V(a, Y_UP + 0.95, 26.2), V(b, Y_UP + 0.95, 26.2), 0.9, 'darkmetal');
+      for (let xx = a; xx < b; xx += 0.25) { const g = new THREE.BoxGeometry(0.03, 0.9, 0.03); g.translate(xx, Y_UP + 0.45, 26.2); add(g, 'darkmetal', { collide: false }); }
+      // grilles d'aération et petites portes techniques dans le mur
+      for (let xx = a + 4; xx < b - 3; xx += 9) {
+        if (nearFoot(xx, 0.5)) continue;
+        const door = Math.round(xx) % 5 === 0;
+        box(xx - 0.6, xx + 0.6, Y_LOW + (door ? 0 : 0.7), Y_LOW + (door ? 2.1 : 1.3), SZ1 - 0.24, SZ1 - 0.19, door ? 'bronze' : 'darkmetal', { collide: false });
+      }
     }
   }
-  // Mur de soutènement côté ouest de la promenade basse (sous le jardin)
-  box(108, 110, -3, M.Y_UP, -5, 26, 'stone');
+  // Mur de soutènement côté ouest (sous le jardin japonais)
+  box(108, 110, -3, Y_UP, -5, 26, 'wallstone');
 
-  // ---------- Restaurants de plage (niveau bas) ----------
+  // ---------- Esplanade : bancs, rebords du spot, flatbar ----------
+  const palmSpots = [], pineSpots = [];
+  // bancs en béton sur deux pieds au pied du mur
+  const bench = (x, y, z0, z1, w = 1.6) => {
+    for (const s of [-1, 1]) box(x + s * (w - 0.45), x + s * (w - 0.15), y, y + 0.4, z0 + 0.1, z1 - 0.1, 'concrete');
+    box(x - w, x + w, y + 0.4, y + 0.5, z0, z1, 'concrete');
+    rail(V(x - w, y + 0.5, z0 + 0.02), V(x + w, y + 0.5, z0 + 0.02), 'ledge'); rail(V(x - w, y + 0.5, z1 - 0.02), V(x + w, y + 0.5, z1 - 0.02), 'ledge');
+  };
+  for (let x = 124; x < 556; x += 21) if (!nearFoot(x, 3)) bench(x, Y_LOW, 24.4, 25.15);
+  // rebords et manual pad du spot (bout ouest)
+  for (const [a, b, z0, z1, h] of [[184, 194, 15.2, 15.9, 0.45], [205, 211, 14.5, 17.5, 0.22], [214, 224, 15.2, 15.9, 0.5]]) {
+    box(a, b, Y_LOW, Y_LOW + h, z0, z1, 'whitestone');
+    rail(V(a, Y_LOW + h, z0 + 0.02), V(b, Y_LOW + h, z0 + 0.02), 'ledge'); rail(V(a, Y_LOW + h, z1 - 0.02), V(b, Y_LOW + h, z1 - 0.02), 'ledge');
+  }
+  // flatbars
+  for (const [a, b, z] of [[228, 235, 18.5], [322, 329, 16]]) { railVisual(V(a, Y_LOW + 0.38, z), V(b, Y_LOW + 0.38, z), 0.38, 'metal', 0.04); rail(V(a, Y_LOW + 0.38, z), V(b, Y_LOW + 0.38, z)); }
+  // palmiers en bacs ronds le long du muret
+  for (let x = 205; x < 560; x += 44) if (!M.beachStairs.some((s) => Math.abs(x - s.x0) < 6)) { cyl(x, 10.4, Y_LOW, Y_LOW + 0.5, 1.1, 'whitestone', {}, 24); palmSpots.push([x, Y_LOW + 0.5, 10.4, 0.9]); }
+
+  // ---------- Restaurants de plage (sous l'esplanade) ----------
   const signs = [];
   const parasols = [], loungers = [];
   // Escalier le long de z (descente vers la mer) : marches visibles + rampe de collision « escalier »
@@ -191,114 +235,163 @@ export function buildWorld(scene, T, q) {
     stairCol.push(g.index ? g.toNonIndexed() : g);
     return { zb, yb };
   }
+  const signMesh = (r, w, h, x, y, z) => {
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: T.sign(r.name, r.signBg, r.signFg), roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.06 }));
+    sg.position.set(x, y, z); sg.rotation.y = Math.PI; root.add(sg); signs.push(sg);
+  };
+  const seaCuts = [], terraceUmb = [];
   for (const r of M.restaurants) {
     const { x0, x1 } = r;
-    if (r.steps) { // La Rose des Vents : esplanade en marbre → 4 marches → terrasse en contrebas
+    if (r.steps) { // La Rose des Vents : esplanade → 4 marches → terrasse en contrebas
       const st = r.steps;
-      const { zb, yb } = stepsZ(st.x0, st.x1, 12, M.Y_LOW, st.n, st.rise, st.tread, 'marble');
-      r.yDeck = yb;
-      box(x0, x1, -1, yb, -3, zb, 'wood');                                         // terrasse
-      box(x0, st.x0, -1, M.Y_LOW, zb, 12, 'marble'); box(st.x1, x1, -1, M.Y_LOW, zb, 12, 'marble'); // joues des marches
-      // rebords en marbre de chaque côté des marches (grindables)
-      // rebords en marbre de chaque côté : partie plate sur l'esplanade puis « hubba » qui descend le long des marches
+      const { zb, yb } = stepsZ(st.x0, st.x1, M.SEA_Z, Y_LOW, st.n, st.rise, st.tread, 'esplanade');
+      r.yDeck = yb; seaCuts.push([x0, x1]);
+      box(x0, x1, -1, yb - 0.1, -3, zb, 'stucco'); box(x0, x1, yb - 0.1, yb, -3, zb, 'wood'); // terrasse
+      box(x0, st.x0, -1, Y_LOW, zb, M.SEA_Z, 'esplanade'); box(st.x1, x1, -1, Y_LOW, zb, M.SEA_Z, 'esplanade');
+      // rebords de chaque côté des marches : partie plate sur l'esplanade puis petit hubba le long des 4 marches
       for (const xe of [st.x0, st.x1]) {
-        const h = 0.42, L = Math.hypot(12 - zb, M.Y_LOW - yb);
-        box(xe - 0.35, xe + 0.35, M.Y_LOW, M.Y_LOW + h, 12, 16, 'marble');
-        rail(V(xe, M.Y_LOW + h, 16), V(xe, M.Y_LOW + h, 12), 'ledge');
-        const hg = new THREE.BoxGeometry(0.7, h + 0.4, L); hg.translate(0, -0.2, 0); hg.rotateX(-Math.atan2(M.Y_LOW - yb, 12 - zb));
-        hg.translate(xe, (M.Y_LOW + yb) / 2 + h / 2 - 0.2 + 0.2, (12 + zb) / 2); add(hg, 'marble');
-        rail(V(xe, M.Y_LOW + h, 12), V(xe, yb + h, zb), 'ledge');
+        const h = 0.42, L = Math.hypot(M.SEA_Z - zb, Y_LOW - yb), z0 = M.SEA_Z;
+        box(xe - 0.35, xe + 0.35, Y_LOW, Y_LOW + h, z0, z0 + 4, 'whitestone');
+        rail(V(xe, Y_LOW + h, z0 + 4), V(xe, Y_LOW + h, z0), 'ledge');
+        const hg = new THREE.BoxGeometry(0.7, h + 0.4, L); hg.translate(0, -0.2, 0); hg.rotateX(-Math.atan2(Y_LOW - yb, z0 - zb));
+        hg.translate(xe, (Y_LOW + yb) / 2 + h / 2, (z0 + zb) / 2); add(hg, 'whitestone');
+        rail(V(xe, Y_LOW + h, z0), V(xe, yb + h, zb), 'ledge');
       }
-      box(st.x1 + 1, x1 - 1, yb, yb + 3.6, zb - 6, zb - 0.5, 'stucco');          // salle du restaurant sur le côté
-      box(st.x1 + 0.6, x1 - 0.6, yb + 3.6, yb + 3.9, zb - 6.4, zb - 0.1, 'white');
-      box(st.x1 + 1.5, x1 - 1.5, yb + 0.2, yb + 2.9, zb - 6.05, zb - 5.95, 'glass', { collide: false });
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.2), new THREE.MeshStandardMaterial({ map: T.sign(r.name, r.signBg, r.signFg), roughness: 0.5 }));
-      sg.position.set((st.x1 + x1) / 2, yb + 5.0, zb - 6.5); root.add(sg); signs.push(sg);
-      const aw = new THREE.Mesh(new THREE.PlaneGeometry(st.x1 - st.x0, 3.2), std({ map: T.awning(r.color), side: THREE.DoubleSide, roughness: 0.8 }));
-      aw.material.map.repeat.set((st.x1 - st.x0) / 2, 1); aw.rotation.x = -Math.PI / 2 + 0.25; aw.position.set((st.x0 + st.x1) / 2, yb + 3.0, 1.5);
-      for (let x = st.x0; x <= st.x1; x += 4) cyl(x, 0, yb, yb + 3.2, 0.06, 'darkmetal', { collide: false }, 8);
-      aw.castShadow = true; root.add(aw);
-      for (let x = x0 + 3; x < st.x1 - 1; x += 4) for (let z = -1; z < zb - 2; z += 3) cyl(x, z, yb, yb + 0.75, 0.45, 'white', { collide: false }, 12);
-      for (let x = x0 + 2; x < x1 - 1; x += 4.5) for (let z = -6; z > -20; z -= 4.5) { parasols.push([x, z, r.color]); loungers.push([x - 1, z, 0]); loungers.push([x + 1, z, 0]); }
+      // salle du restaurant sur le côté, store au-dessus de la terrasse
+      box(st.x1 + 1, x1 - 1, yb, yb + 3.2, zb - 6, zb - 0.5, 'stucco');
+      box(st.x1 + 0.6, x1 - 0.6, yb + 3.2, yb + 3.5, zb - 6.4, zb - 0.1, 'white');
+      box(st.x1 + 1.5, x1 - 1.5, yb + 0.2, yb + 2.6, zb - 6.08, zb - 6.0, 'glass', { collide: false });
+      signMesh(r, 12, 1.6, (st.x1 + x1) / 2, yb + 4.4, zb - 6.3);
+      signMesh(r, 10, 1.3, (st.x1 + x1) / 2, yb + 2.3, zb - 0.47); signs[signs.length - 1].rotation.y = 0;
+      for (let x = x0 + 4; x < st.x1 - 2; x += 6) for (let z = -1; z < zb - 3; z += 3.5) { cyl(x, z, yb, yb + 0.75, 0.45, 'white', { collide: false }, 12); terraceUmb.push([x, yb, z]); }
+      for (let x = x0 + 2; x < x1 - 1; x += 4.5) for (let z = -8; z > -24; z -= 4.5) { parasols.push([x, z, r.color]); loungers.push([x - 1, z, 0]); loungers.push([x + 1, z, 0]); }
       rail(V(x0, yb, -2.95), V(x1, yb, -2.95), 'ledge');
       continue;
     }
-    box(x0, x1, -1, M.Y_LOW, -3, 12, 'wood');                       // terrasse en bois
-    box(x0 + 1, x1 - 1, M.Y_LOW, M.Y_LOW + 3.6, 7, 12, 'stucco');    // bâtiment
-    box(x0 + 0.6, x1 - 0.6, M.Y_LOW + 3.6, M.Y_LOW + 3.9, 6.6, 12.2, 'white'); // toit
-    box(x0 + 1.5, x1 - 1.5, M.Y_LOW + 0.2, M.Y_LOW + 2.9, 6.9, 7.0, 'glass', { collide: false }); // baie vitrée
-    for (let x = x0 + 1.5; x <= x1 - 1.5; x += 3) box(x - 0.06, x + 0.06, M.Y_LOW, M.Y_LOW + 3.6, 6.85, 7.05, 'darkmetal', { collide: false });
-    // store rayé
-    const aw = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 2, 3.2), std({ map: T.awning(r.color), side: THREE.DoubleSide, roughness: 0.8 }));
+    // bâtiment sous l'esplanade, son toit prolonge l'esplanade (terrasse bordée du muret)
+    box(x0, x1, -1, Y_LOW - 0.1, 0, M.SEA_Z, 'stucco'); box(x0, x1, Y_LOW - 0.1, Y_LOW, 0, M.SEA_Z, 'esplanade');
+    box(x0 + 1.2, x1 - 1.2, Y_BEACH + 0.15, Y_LOW - 0.75, -0.08, -0.01, 'glass', { collide: false });
+    for (let x = x0 + 1.2; x <= x1 - 1.2; x += 2.6) box(x - 0.06, x + 0.06, Y_BEACH, Y_LOW - 0.7, -0.12, 0, 'darkmetal', { collide: false });
+    box(x0, x1, -1, Y_BEACH, -5, 0, 'wood');                       // terrasse en bois sur le sable
+    rail(V(x0, Y_BEACH, -4.95), V(x1, Y_BEACH, -4.95), 'ledge');
+    const aw = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 2, 2.6), std({ map: T.awning(r.color), side: THREE.DoubleSide, roughness: 0.8 }));
     aw.material.map.repeat.set((x1 - x0 - 2) / 2, 1);
-    aw.position.set((x0 + x1) / 2, M.Y_LOW + 3.0, 5.6); aw.rotation.x = -Math.PI / 2 + 0.55; aw.castShadow = true; root.add(aw);
-    // enseigne
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(14, x1 - x0 - 4), 2.2), new THREE.MeshStandardMaterial({ map: T.sign(r.name, r.signBg, r.signFg), roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.08, emissiveMap: null }));
-    sg.position.set((x0 + x1) / 2, M.Y_LOW + 5.0, 6.5); root.add(sg); signs.push(sg);
-    // tables de terrasse
-    for (let x = x0 + 3; x < x1 - 2; x += 4) for (let z = -1; z < 5; z += 3) { cyl(x, z, M.Y_LOW, M.Y_LOW + 0.75, 0.45, 'white', { collide: false }, 12); }
-    // parasols et transats sur le sable
-    for (let x = x0 + 2; x < x1 - 1; x += 4.5) for (let z = -6; z > -20; z -= 4.5) {
-      parasols.push([x, z, r.color]);
-      loungers.push([x - 1, z, 0]); loungers.push([x + 1, z, 0]);
-    }
-    rail(V(x0, M.Y_LOW, -2.95), V(x1, M.Y_LOW, -2.95), 'ledge');
-  }
-  // Rebord de la promenade basse côté plage (hors restaurants)
-  {
-    let x = 132; const cut = [[335, 355], ...M.restaurants.map((r) => [r.x0, r.x1]), [563, 583]].sort((a, b) => a[0] - b[0]);
-    for (const [a, b] of cut) { if (a > x) rail(V(x, M.Y_LOW, 12.02), V(a, M.Y_LOW, 12.02), 'ledge'); x = Math.max(x, b); }
-  }
-  // Mobilier du spot : rebords et manual pad en marbre sur l'esplanade
-  for (const [a, b, z0, z1, h] of [[184, 194, 15.2, 15.9, 0.45], [205, 211, 14.5, 17.5, 0.22], [214, 224, 15.2, 15.9, 0.5]]) {
-    box(a, b, M.Y_LOW, M.Y_LOW + h, z0, z1, 'marble');
-    rail(V(a, M.Y_LOW + h, z0 + 0.02), V(b, M.Y_LOW + h, z0 + 0.02), 'ledge'); rail(V(a, M.Y_LOW + h, z1 - 0.02), V(b, M.Y_LOW + h, z1 - 0.02), 'ledge');
-  }
-  // Jardinières (ledges) sur la promenade basse
-  const palmSpots = [];
-  for (let x = 125; x < 580; x += 26) {
-    if (x > 136 && x < 236) continue;
-    if (M.stairs.some((s) => Math.abs(x - s.top) < 14) || M.ramps.some((r) => x > Math.min(r.top, r.top + r.dir * r.len) - 4 && x < Math.max(r.top, r.top + r.dir * r.len) + 4)) continue;
-    box(x - 2, x + 2, M.Y_LOW, M.Y_LOW + 0.55, 18.5, 19.7, 'stone');
-    rail(V(x - 2, M.Y_LOW + 0.55, 19.1), V(x + 2, M.Y_LOW + 0.55, 19.1), 'ledge');
-    palmSpots.push([x, M.Y_LOW + 0.55, 19.1, 0.8]);
+    aw.position.set((x0 + x1) / 2, Y_LOW - 1.15, -1.1); aw.rotation.x = -Math.PI / 2 + 0.6; aw.castShadow = true; root.add(aw);
+    signMesh(r, Math.min(14, x1 - x0 - 4), 1.15, (x0 + x1) / 2, Y_LOW + 0.05, -0.75);
+    for (let x = x0 + 3; x < x1 - 2; x += 4) for (let z = -4; z < -1; z += 2.6) cyl(x, z, Y_BEACH, Y_BEACH + 0.75, 0.45, 'white', { collide: false }, 12);
+    for (let x = x0 + 2; x < x1 - 1; x += 4.5) for (let z = -9; z > -25; z -= 4.5) { parasols.push([x, z, r.color]); loungers.push([x - 1, z, 0]); loungers.push([x + 1, z, 0]); }
+    r.roof = true;
   }
 
-  // ---------- Promenade haute : bancs, palmiers, lampadaires, kiosques, sculptures ----------
+  for (const [x, y, z] of terraceUmb) parasols.push([x, z, '#c0392b', y]);
+  // ---------- Muret côté plage (rebord grindable + main courante), escaliers vers la plage ----------
+  const MW = 0.6, MH = 0.5;
+  function seaWall(a, b, c, axis, inside) { // axis 'x' : mur le long de x à z = c ; 'z' : le long de z à x = c ; inside = ±1 vers l'esplanade
+    if (b - a < 0.3) return;
+    const lo = Math.min(c, c + inside * MW), hi = Math.max(c, c + inside * MW), ri = c + inside * (MW - 0.03), rr = c + inside * 0.1;
+    const P = (u, y, w) => axis === 'x' ? V(u, y, w) : V(w, y, u);
+    if (axis === 'x') { box(a, b, Y_LOW, Y_LOW + MH - 0.07, lo, hi, 'wallstone'); box(a, b, Y_LOW + MH - 0.07, Y_LOW + MH, lo - 0.04, hi + 0.04, 'whitestone'); }
+    else { box(lo, hi, Y_LOW, Y_LOW + MH - 0.07, a, b, 'wallstone'); box(lo - 0.04, hi + 0.04, Y_LOW + MH - 0.07, Y_LOW + MH, a, b, 'whitestone'); }
+    rail(P(a, Y_LOW + MH, ri), P(b, Y_LOW + MH, ri), 'ledge');
+    // main courante : collision fine + visuel
+    const y1 = Y_LOW + MH + 0.6;
+    if (axis === 'x') { box(a, b, Y_LOW + MH, y1, rr - 0.06, rr + 0.06, 'metal'); } else { box(rr - 0.06, rr + 0.06, Y_LOW + MH, y1, a, b, 'metal'); }
+    batches.metal.pop();
+    railVisual(P(a, y1, rr), P(b, y1, rr), 0.6, 'metal', 0.035);
+    railVisual(P(a, Y_LOW + MH + 0.3, rr), P(b, Y_LOW + MH + 0.3, rr), 0.3, 'metal', 0.02);
+  }
+  for (const s of M.beachStairs) {
+    const n = Math.ceil((Y_LOW - Y_BEACH) / 0.17);
+    stepsZ(s.x0, s.x1, M.SEA_Z, Y_LOW, n, (Y_LOW - Y_BEACH) / n, 0.3, 'esplanade');
+    const zb = M.SEA_Z - n * 0.3;
+    box(s.x0 - 0.4, s.x0, -1, Y_LOW + 0.3, zb, M.SEA_Z, 'wallstone'); box(s.x1, s.x1 + 0.4, -1, Y_LOW + 0.3, zb, M.SEA_Z, 'wallstone');
+    seaCuts.push([s.x0 - 0.4, s.x1 + 0.4]);
+  }
+  {
+    const cuts = [...seaCuts, ...M.restaurants.filter((r) => r.roof).map((r) => [r.x0, r.x1])].sort((a, b) => a[0] - b[0]);
+    let x = 132;
+    for (const [a, b] of cuts) { if (a > x) seaWall(x, a, M.SEA_Z, 'x', 1); x = Math.max(x, b); }
+    seaWall(x, 566, M.SEA_Z, 'x', 1);
+    for (const r of M.restaurants) if (r.roof) {
+      seaWall(r.x0, r.x1, 0, 'x', 1);
+      seaWall(0, M.SEA_Z, r.x0, 'z', 1); seaWall(0, M.SEA_Z, r.x1, 'z', -1);
+    }
+  }
+
+  // ---------- Fontaine murale du bout est (bronze) + bâtiment crème à fenêtres cintrées ----------
+  {
+    const F = M.wallFountain, y = Y_LOW;
+    box(576, 578, y, y + 3.4, F.z0 - 1, F.z1 + 1, 'whitestone');
+    for (let z = F.z0; z < F.z1 - 1; z += 3.3) box(575.9, 576, y + 1.0, y + 3.0, z + 0.25, z + 3.05, 'bronze', { collide: false });
+    box(569.5, 576, y, y + 0.45, F.z0, F.z1, 'whitestone');               // bassin bas
+    box(573.5, 576, y + 0.45, y + 0.9, F.z0 + 1, F.z1 - 1, 'whitestone'); // bassin haut
+    rail(V(569.52, y + 0.45, F.z0), V(569.52, y + 0.45, F.z1), 'ledge');
+    const wm = std({ color: 0x5fb7c9, roughness: 0.04, metalness: 0.1 });
+    for (const [a, b, z0, z1, yy] of [[569.8, 573.5, F.z0 + 0.3, F.z1 - 0.3, y + 0.42], [573.8, 575.9, F.z0 + 1.3, F.z1 - 1.3, y + 0.87]]) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(b - a, z1 - z0), wm); w.rotation.x = -Math.PI / 2; w.position.set((a + b) / 2, yy, (z0 + z1) / 2); root.add(w);
+    }
+    seedRand(11);
+    for (let z = F.z0 + 1.2; z < F.z1 - 1; z += 1.1) {
+      const h = 1.2 + rand() * 2.2, x = 571 + rand() * 4;
+      cyl(x, z, y + 0.4, y + 0.4 + h, 0.035, 'bronze', { collide: false }, 6);
+      const cup = new THREE.CylinderGeometry(0.32 + rand() * 0.15, 0.06, 0.14, 14); cup.translate(x, y + 0.4 + h, z); add(cup, 'bronze', { collide: false });
+    }
+    // rebords bas en pierre blanche devant la fontaine
+    box(566, 567, y, y + 0.4, F.z0, F.z1, 'whitestone');
+    rail(V(566.02, y + 0.4, F.z0), V(566.02, y + 0.4, F.z1), 'ledge'); rail(V(566.98, y + 0.4, F.z0), V(566.98, y + 0.4, F.z1), 'ledge');
+    for (const z of [9.6, 25]) palmSpots.push([571, y, z, 1]);
+    // haie et grille verte
+    box(566, 578, y, y + 1.1, 8.2, 9.0, 'leaf');
+    for (let x = 566; x < 578; x += 0.3) { const g = new THREE.BoxGeometry(0.03, 1.4, 0.03); g.translate(x, y + 0.7, 8.1); add(g, 'darkmetal', { collide: false }); }
+    // bâtiment crème
+    const am = std({ map: T.arcade(), roughness: 0.8 });
+    const g = facadeBox(578, 598, Y_BEACH, Y_UP + 6, 2, 26);
+    const m = new THREE.Mesh(g, am); m.castShadow = m.receiveShadow = true; root.add(m); solidCol.push(g);
+    box(577.6, 598.4, Y_UP + 6, Y_UP + 6.4, 1.6, 26.4, 'whitestone');
+  }
+
+  // ---------- Promenade haute : bancs, kiosques, sculptures ----------
   for (let x = -50; x < 595; x += 22) {
     if (M.sculptures.some((s) => Math.abs(s.x - x) < 6) || M.kiosks.some((k) => Math.abs(k.x - x) < 6)) continue;
-    box(x - 1.6, x + 1.6, M.Y_UP, M.Y_UP + 0.45, 28.4, 29.1, 'stone');
-    rail(V(x - 1.6, M.Y_UP + 0.45, 28.75), V(x + 1.6, M.Y_UP + 0.45, 28.75), 'ledge');
+    if (openings.some(([a, b]) => x > a - 3 && x < b + 3)) continue;
+    if (x >= 110) bench(x, Y_UP, 26.7, 27.45); else bench(x, Y_UP, 28.4, 29.15);
   }
-  for (let x = -60; x < 595; x += 12) palmSpots.push([x, M.Y_UP, 37.2, 1]);
-  for (let x = -140; x < 780; x += 16) palmSpots.push([x, M.Y_UP, 57.5, 0.9]);
+  for (let x = -60, i = 0; x < 595; x += 12, i++) (i % 2 ? pineSpots : palmSpots).push([x, Y_UP, 37.2, 1]);
+  for (let x = -140; x < 780; x += 16) palmSpots.push([x, Y_UP, 57.5, 0.9]);
   const lamps = [];
   for (let x = -60; x < 780; x += 25) lamps.push([x, 39.3]);
   for (const k of M.kiosks) {
-    box(k.x - k.w / 2, k.x + k.w / 2, M.Y_UP, M.Y_UP + 2.8, k.z - k.d / 2, k.z + k.d / 2, 'stucco');
+    box(k.x - k.w / 2, k.x + k.w / 2, Y_UP, Y_UP + 2.8, k.z - k.d / 2, k.z + k.d / 2, 'stucco');
     const s = new THREE.Mesh(new THREE.PlaneGeometry(k.w, 0.9), std({ map: T.sign(k.name, k.color, '#5a2a35') }));
-    s.position.set(k.x, M.Y_UP + 3.25, k.z - k.d / 2 - 0.02); s.rotation.y = Math.PI; root.add(s);
+    s.position.set(k.x, Y_UP + 3.25, k.z - k.d / 2 - 0.02); s.rotation.y = Math.PI; root.add(s);
     const s2 = s.clone(); s2.position.z = k.z + k.d / 2 + 0.02; s2.rotation.y = 0; root.add(s2);
-    box(k.x - k.w / 2 - 0.3, k.x + k.w / 2 + 0.3, M.Y_UP + 2.8, M.Y_UP + 3.0, k.z - k.d / 2 - 0.5, k.z + k.d / 2 + 0.5, 'white');
+    box(k.x - k.w / 2 - 0.3, k.x + k.w / 2 + 0.3, Y_UP + 2.8, Y_UP + 3.0, k.z - k.d / 2 - 0.5, k.z + k.d / 2 + 0.5, 'white');
   }
   for (const s of M.sculptures) {
-    if (s.kind === 'fountain') {
-      cyl(s.x, s.z, M.Y_UP, M.Y_UP + 0.5, 3, 'stone', {}, 40);
-      const w = new THREE.Mesh(new THREE.CircleGeometry(2.7, 32), std({ color: 0x5fb7c9, roughness: 0.05 })); w.rotation.x = -Math.PI / 2; w.position.set(s.x, M.Y_UP + 0.45, s.z); root.add(w);
-      cyl(s.x, s.z, M.Y_UP, M.Y_UP + 2.2, 0.4, 'stone', {}, 16);
+    if (s.kind === 'fountain') { // fontaine de Lartigue : tiges de bronze et coupelles dans un bassin rond
+      cyl(s.x, s.z, Y_UP, Y_UP + 0.55, 4, 'whitestone', {}, 48);
+      const w = new THREE.Mesh(new THREE.CircleGeometry(3.6, 40), std({ color: 0x5fb7c9, roughness: 0.04 })); w.rotation.x = -Math.PI / 2; w.position.set(s.x, Y_UP + 0.5, s.z); root.add(w);
+      const ring = new THREE.TorusGeometry(4.05, 0.035, 6, 64); ring.rotateX(Math.PI / 2); ring.translate(s.x, Y_UP + 1.0, s.z); add(ring, 'gold', { collide: false });
+      for (let a = 0; a < 16; a++) { const t = (a / 16) * Math.PI * 2; cyl(s.x + Math.cos(t) * 4.05, s.z + Math.sin(t) * 4.05, Y_UP + 0.55, Y_UP + 1.0, 0.025, 'gold', { collide: false }, 6); }
+      seedRand(13);
+      for (let i = 0; i < 22; i++) {
+        const t = rand() * 6.28, r = Math.sqrt(rand()) * 2.6, x = s.x + Math.cos(t) * r, z = s.z + Math.sin(t) * r, h = 1.0 + rand() * 3.2;
+        cyl(x, z, Y_UP + 0.45, Y_UP + 0.45 + h, 0.03, 'bronze', { collide: false }, 6);
+        const cup = new THREE.CylinderGeometry(0.28 + rand() * 0.2, 0.05, 0.12, 14); cup.translate(x, Y_UP + 0.45 + h, z); add(cup, 'bronze', { collide: false });
+      }
     } else {
-      box(s.x - 2.5, s.x + 2.5, M.Y_UP, M.Y_UP + 0.6, s.z - 1, s.z + 1, 'stone');
-      rail(V(s.x - 2.5, M.Y_UP + 0.6, s.z - 0.98), V(s.x + 2.5, M.Y_UP + 0.6, s.z - 0.98), 'ledge');
-      rail(V(s.x - 2.5, M.Y_UP + 0.6, s.z + 0.98), V(s.x + 2.5, M.Y_UP + 0.6, s.z + 0.98), 'ledge');
+      box(s.x - 2.5, s.x + 2.5, Y_UP, Y_UP + 0.6, s.z - 1, s.z + 1, 'stone');
+      rail(V(s.x - 2.5, Y_UP + 0.6, s.z - 0.98), V(s.x + 2.5, Y_UP + 0.6, s.z - 0.98), 'ledge');
+      rail(V(s.x - 2.5, Y_UP + 0.6, s.z + 0.98), V(s.x + 2.5, Y_UP + 0.6, s.z + 0.98), 'ledge');
       if (s.kind === 'car') { // monoplace stylisée
         const c = new THREE.Group();
         const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 2.6, 4, 12), std({ color: 0x1b2a6b, metalness: 0.6, roughness: 0.3 })); body.rotation.z = Math.PI / 2; c.add(body);
         for (const [dx, dz] of [[-1.2, -0.7], [-1.2, 0.7], [1.2, -0.7], [1.2, 0.7]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.3, 16), std({ color: 0x111111, roughness: 0.7 })); w.rotation.x = Math.PI / 2; w.position.set(dx, -0.05, dz); c.add(w); }
         const wing = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 1.6), body.material); wing.position.set(1.6, 0.2, 0); c.add(wing);
-        c.position.set(s.x, M.Y_UP + 1.0, s.z); c.traverse((o) => o.castShadow = true); root.add(c);
+        c.position.set(s.x, Y_UP + 1.0, s.z); c.traverse((o) => o.castShadow = true); root.add(c);
       } else {
         const t = new THREE.Mesh(new THREE.TorusKnotGeometry(0.7, 0.18, 90, 12, 2, 3), std({ color: 0xc9a14a, metalness: 1, roughness: 0.25 }));
-        t.position.set(s.x, M.Y_UP + 1.8, s.z); t.castShadow = true; root.add(t);
+        t.position.set(s.x, Y_UP + 1.8, s.z); t.castShadow = true; root.add(t);
       }
     }
   }
@@ -352,19 +445,18 @@ export function buildWorld(scene, T, q) {
   {
     const T2 = T.facade('#f1efe8', '#c9d3d8', 99); T2.repeat.set(1, 1);
     const fm = std({ map: T2, roughness: 0.7 });
-    const g = facadeBox(600, 690, M.Y_LOW, 34, 2, 40);
+    const g = facadeBox(600, 690, M.Y_BEACH, 34, 2, 40);
     const m = new THREE.Mesh(g, fm); m.castShadow = m.receiveShadow = true; root.add(m); solidCol.push(g);
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(22, 3), std({ map: T.sign('LE MÉRIDIEN', '#ffffff', '#1d1d1d') }));
     sg.position.set(645, 31, 1.95); sg.rotation.y = Math.PI; root.add(sg);
     // piscines
     for (const [x0, x1, z0, z1] of [[605, 625, -6, 0], [640, 670, -6.5, 0]]) {
-      box(x0, x1, M.Y_LOW, M.Y_LOW + 0.4, z0, z1, 'white');
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 0.8, z1 - z0 - 0.8), mats.pool); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, M.Y_LOW + 0.41, (z0 + z1) / 2); root.add(p);
-      rail(V(x0, M.Y_LOW + 0.4, z0 + 0.05), V(x1, M.Y_LOW + 0.4, z0 + 0.05), 'ledge');
-      rail(V(x0, M.Y_LOW + 0.4, z1 - 0.05), V(x1, M.Y_LOW + 0.4, z1 - 0.05), 'ledge');
+      box(x0, x1, M.Y_BEACH, M.Y_BEACH + 0.4, z0, z1, 'white');
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 0.8, z1 - z0 - 0.8), mats.pool); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, M.Y_BEACH + 0.41, (z0 + z1) / 2); root.add(p);
+      rail(V(x0, M.Y_BEACH + 0.4, z0 + 0.05), V(x1, M.Y_BEACH + 0.4, z0 + 0.05), 'ledge');
+      rail(V(x0, M.Y_BEACH + 0.4, z1 - 0.05), V(x1, M.Y_BEACH + 0.4, z1 - 0.05), 'ledge');
     }
     // escalier du niveau haut vers la terrasse : mur de fin de promenade
-    box(596, 600, -3, M.Y_UP, 2, 26, 'stone');
     for (let z = -12; z > -26; z -= 4.5) for (let x = 600; x < 695; x += 5) { parasols.push([x, z, '#f4f1ea']); loungers.push([x + 1.2, z, 0]); }
   }
   // Limites invisibles
@@ -425,7 +517,6 @@ export function buildWorld(scene, T, q) {
 
   // ---------- Terrain : sable des anses et fonds marins ----------
   function terrainH(x, z) {
-    for (const r of M.restaurants) if (r.steps && x > r.x0 && x < r.x1 && z > -3 && z < 12) return { y: Math.min(0.5, (r.yDeck || 0.9) - 0.4), sand: true };
     for (const c of M.coves) {
       if (x < c.x0 || x > c.x1) continue;
       const mid = (c.x0 + c.x1) / 2, half = (c.x1 - c.x0) / 2, t = (x - mid) / half;
@@ -481,6 +572,31 @@ export function buildWorld(scene, T, q) {
     root.add(trunks, fronds);
   }
 
+  // ---------- Pins parasols (instanciés) ----------
+  if (pineSpots.length) {
+    const n = pineSpots.length, C = 8;
+    const trunkG = new THREE.CylinderGeometry(0.2, 0.32, 1, 7, 1); trunkG.translate(0, 0.5, 0);
+    const crownG = new THREE.IcosahedronGeometry(1, 1);
+    const trunks = new THREE.InstancedMesh(trunkG, std({ map: T.trunk, color: 0x8a6a55, roughness: 0.95 }), n);
+    const crowns = new THREE.InstancedMesh(crownG, mats.pine, n * C);
+    const mtx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
+    seedRand(9); let k = 0;
+    pineSpots.forEach(([x, y, z], i) => {
+      const h = 9 + rand() * 3, lean = (rand() - 0.5) * 0.25;
+      e.set(lean, 0, (rand() - 0.5) * 0.2); q4.setFromEuler(e); sc.set(1, h, 1);
+      mtx.compose(V(x, y, z), q4, sc); trunks.setMatrixAt(i, mtx);
+      const top = V(x + Math.sin(-e.z) * h * 0.2, y + h, z + Math.sin(e.x) * h);
+      for (let c = 0; c < C; c++) {
+        const a = (c / C) * 6.28 + rand() * 0.6, r = c ? 1.6 + rand() * 2.2 : 0;
+        q4.setFromEuler(e.set(0, rand() * 6, 0)); sc.set(2.0 + rand() * 1.0, 0.8 + rand() * 0.5, 1.8 + rand() * 1.0);
+        mtx.compose(V(top.x + Math.cos(a) * r, top.y + (c ? -0.5 + rand() * 0.9 : 0.4), top.z + Math.sin(a) * r), q4, sc); crowns.setMatrixAt(k++, mtx);
+      }
+      solidCol.push(new THREE.CylinderGeometry(0.3, 0.3, h, 6).translate(x, y + h / 2, z));
+    });
+    trunks.castShadow = crowns.castShadow = true; crowns.receiveShadow = true;
+    root.add(trunks, crowns);
+  }
+
   // ---------- Parasols, transats, lampadaires (instanciés) ----------
   {
     const poleG = new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6); poleG.translate(0, 1.2, 0);
@@ -488,8 +604,8 @@ export function buildWorld(scene, T, q) {
     const poles = new THREE.InstancedMesh(poleG, mats.white, parasols.length);
     const tops = new THREE.InstancedMesh(topG, std({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.8 }), parasols.length);
     const mtx = new THREE.Matrix4(); const c = new THREE.Color();
-    parasols.forEach(([x, z, col], i) => {
-      const y = terrainH(x, z).y; mtx.makeTranslation(x, y, z); poles.setMatrixAt(i, mtx); tops.setMatrixAt(i, mtx); tops.setColorAt(i, c.set(col));
+    parasols.forEach(([x, z, col, yy], i) => {
+      const y = yy ?? terrainH(x, z).y; mtx.makeTranslation(x, y, z); poles.setMatrixAt(i, mtx); tops.setMatrixAt(i, mtx); tops.setColorAt(i, c.set(col));
     });
     const lg = new THREE.BoxGeometry(0.7, 0.3, 1.9); lg.translate(0, 0.3, 0);
     const lou = new THREE.InstancedMesh(lg, mats.white, loungers.length);
