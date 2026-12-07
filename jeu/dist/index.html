@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Larvotto '19</title>
+<meta name="claude:search" content="Jeu de skate en 3D dans le navigateur, sur une promenade de bord de mer méditerranéenne recréée avant sa rénovation. On roule, on fait des ollies, des flips, des grinds et des manuals pour enchaîner des combos. Version détaillée pour ordinateur et version allégée tactile pour téléphone. Genre skate game en monde ouvert, inspiré des jeux de skate arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: énergique, ensoleillé, sportif — un jeu de skate au bord de la Méditerranée.
+   IDEA: l'écran-titre comme une affiche de plage monégasque des années 2010, store rayé et mer turquoise.
+   PICTURE: la mer, le sable, les rayures de store ; en jeu, le jeu lui-même occupe tout l'écran.
+   COLOUR and TYPE: bleu profond de mer #0b3d5c, sable #f1dfb8, corail #ff5a3c ; Anton pour les titres, Figtree pour l'interface.
+   LAYOUT: plein écran, HUD discret aux coins, contrôles tactiles en bas. */
+:root{color-scheme:dark;--sea:#0b3d5c;--sea2:#11698a;--sand:#f1dfb8;--coral:#ff5a3c;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b3d5c;color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:12px;color:inherit}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:max(4vh,16px) max(5vw,16px);overflow:auto;
+  background:linear-gradient(180deg,#f7c58a 0%,#f4a77a 18%,#5fb3c9 18.2%,#1d7f9e 45%,#0b3d5c 70%,#0b3d5c 100%)}
+#start::before{content:"";position:absolute;inset:0 0 auto 0;height:18%;background:repeating-linear-gradient(90deg,var(--coral) 0 46px,#fff6ea 46px 92px);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,92% 70%,88% 100%,84% 70%,80% 100%,76% 70%,72% 100%,68% 70%,64% 100%,60% 70%,56% 100%,52% 70%,48% 100%,44% 70%,40% 100%,36% 70%,32% 100%,28% 70%,24% 100%,20% 70%,16% 100%,12% 70%,8% 100%,4% 70%,0 100%);opacity:.95}
+.card{position:relative;width:min(640px,100%);margin-top:12vh}
+h1{font:400 clamp(56px,13vw,124px)/0.9 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em;color:#fffaf0;text-shadow:0 6px 0 rgba(0,0,0,.18)}
+h1 span{color:var(--sand)}
+.sub{font-size:18px;font-weight:700;margin:12px 0 22px;color:#e8f6fb;text-wrap:balance}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.q button{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);padding:12px;text-align:left}
+.q button[aria-pressed=true]{background:var(--sand);color:var(--sea);border-color:var(--sand)}
+.q b{display:block;font-size:17px}.q small{font-size:13px;opacity:.85}
+#play{width:100%;background:var(--coral);color:#fff;font-weight:800;font-size:20px;padding:14px;box-shadow:0 6px 0 #b8381f}
+#play:active{transform:translateY(3px);box-shadow:0 3px 0 #b8381f}
+.loading #play{background:#666;box-shadow:none}
+.help{margin-top:18px;font-size:14px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px}
+.help h2{font-size:15px;margin:0 0 6px}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+.help dt{font-weight:800;white-space:nowrap}.help dd{margin:0}
+.note{font-size:13px;opacity:.75;margin-top:12px}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+.tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#score{font:400 34px/1 Anton,Impact,sans-serif}
+#zone{font-weight:700;font-size:14px;opacity:.95}
+#speed{font-size:13px;opacity:.8}
+#minimap{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:min(300px,46vw);border-radius:8px;border:2px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#combo{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);text-align:center;max-width:90vw;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#combo .list{font-weight:800;font-size:clamp(15px,2.4vw,22px)}
+#combo .pts{font:400 clamp(24px,4vw,40px)/1.1 Anton,Impact,sans-serif;color:var(--sand)}
+#popup{position:absolute;left:50%;top:30%;transform:translate(-50%,10px);font:400 clamp(30px,6vw,58px)/1 Anton,Impact,sans-serif;color:var(--sand);opacity:0;transition:opacity .2s,transform .2s;text-shadow:0 3px 10px rgba(0,0,0,.6);white-space:nowrap}
+#popup.show{opacity:1;transform:translate(-50%,0)}#popup.bad{color:#ff8a70}
+#fps{position:absolute;right:12px;bottom:10px;font-size:13px;opacity:.7}
+.btns{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + min(300px,46vw) * 0.24 + 12px);display:flex;gap:8px;pointer-events:auto}
+.btns button{background:rgba(11,61,92,.75);padding:0 14px;font-weight:700;font-size:15px;min-width:44px}
+
+#touch{position:fixed;inset:0;pointer-events:none}
+#touch .hint{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px;opacity:.7;text-shadow:0 1px 4px #000}
+#touch .l{left:16px}#touch .r{right:16px;text-align:right}
+#btn-manual{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom));pointer-events:auto;width:76px;height:76px;border-radius:50%;background:rgba(255,90,60,.55);font-weight:800;font-size:14px;border:2px solid rgba(255,255,255,.6)}
+#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+#joy div{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.7)}
+
+#pause{position:fixed;inset:0;background:rgba(6,30,46,.82);display:grid;place-items:center;padding:16px;overflow:auto}
+#pause .box{width:min(460px,100%)}
+#pause h2{font:400 44px/1 Anton,Impact,sans-serif;margin:0 0 14px}
+#pause .row{display:flex;flex-direction:column;gap:8px}
+#pause button{background:rgba(255,255,255,.12);padding:10px 14px;text-align:left;font-weight:700}
+#pause #resume{background:var(--coral);text-align:center}
+#spawns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+@media(max-width:520px){.q{grid-template-columns:1fr}#spawns{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#popup{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="start">
+  <div class="card">
+    <h1>Larvotto <span>'19</span></h1>
+    <p class="sub">Du Grimaldi Forum au Méridien : le Larvotto comme il était avant les travaux, à rider en skate.</p>
+    <div class="q" role="group" aria-label="Qualité graphique">
+      <button data-q="pc" aria-pressed="false"><b>Ordinateur · Ultra</b><small>Ombres douces, reflets de la mer, occlusion, bloom</small></button>
+      <button data-q="phone" aria-pressed="false"><b>Téléphone · Léger</b><small>Graphismes allégés, contrôles tactiles</small></button>
+    </div>
+    <button id="play">Jouer</button>
+    <div class="help" id="help-pc">
+      <h2>Clavier et souris</h2>
+      <dl>
+        <dt>Z / W / ↑</dt><dd>Pousser</dd><dt>S / ↓</dt><dd>Freiner</dd><dt>Q / A / D / ← →</dt><dd>Tourner, tourner en l'air, garder l'équilibre</dd>
+        <dt>Clic gauche maintenu</dt><dd>Geste « flick » : tirer vers le bas puis remonter d'un coup = ollie. Remonter en diagonale à gauche = kickflip, à droite = heelflip, très à gauche = 360 flip, très à droite = varial. Glisser de côté = shove-it.</dd>
+        <dt>Espace</dt><dd>Ollie (maintenir pour sauter plus haut)</dd><dt>J K L U I</dt><dd>Kickflip, heelflip, shove-it, 360 flip, varial</dd>
+        <dt>Maj / clic droit</dt><dd>Manual</dd><dt>R</dt><dd>Revenir au dernier point sûr</dd><dt>Échap</dt><dd>Pause, aller à un endroit</dd>
+        <dt>Manette</dt><dd>Stick gauche pour tourner, stick droit pour le flick, A pour pousser, B pour freiner, LB/RB pour le manual</dd>
+      </dl>
+    </div>
+    <div class="help" id="help-phone" hidden>
+      <h2>Tactile</h2>
+      <dl>
+        <dt>Pouce gauche</dt><dd>Joystick : vers le haut pour pousser, côtés pour tourner, bas pour freiner</dd>
+        <dt>Pouce droit</dt><dd>Glisser vers le bas puis vers le haut = ollie ; en diagonale = flips ; de côté = shove-it</dd>
+        <dt>Bouton M</dt><dd>Manual (maintenir)</dd>
+      </dl>
+    </div>
+    <p class="note">Map recréée d'après les photos de 2009 à 2019. Les positions des restaurants sont approximatives.</p>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="tl"><div id="score">0</div><div id="zone"></div><div id="speed"></div></div>
+  <canvas id="minimap" width="600" height="134"></canvas>
+  <div class="btns"><button id="btn-respawn" aria-label="Revenir au dernier point sûr">↺</button><button id="btn-pause">Pause</button></div>
+  <div id="combo" hidden><div class="list"></div><div class="pts"></div></div>
+  <div id="popup"></div>
+  <div id="fps" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div class="hint l">Joystick</div><div class="hint r">Flick</div>
+  <button id="btn-manual">M</button>
+</div>
+<div id="joy" hidden><div></div></div>
+
+<section id="pause" hidden>
+  <div class="box">
+    <h2>Pause</h2>
+    <div class="row">
+      <button id="resume">Reprendre</button>
+    </div>
+    <p style="margin:16px 0 0;font-weight:700">Aller à…</p>
+    <div id="spawns"></div>
+    <div class="row"><button id="quality">Changer de qualité (recharge le jeu)</button></div>
+  </div>
+</section>
+
+<script src="game.js"></script>
+</body>
+</html>
