@@ -148,15 +148,15 @@ export function makeTextures(q) {
   // Mur de soutènement en gros blocs de pierre rose (2,4 m par tuile : assises de 0,6 m, blocs de 1,2 m)
   {
     const h = fbm(S, 6, 5); const hh = new Float32Array(S * S);
-    const row = S / 4, blk = S / 2, J = Math.max(2, S / 170);
+    const row = S / 8, blk = S / 2, J = Math.max(1.5, S / 260);
     const tintOf = (a, b) => { const r = Math.sin(a * 91.7 + b * 37.3) * 43758.5; return r - Math.floor(r); };
     const [c] = paint(S, h, (v, i, j) => {
       const r = Math.floor(j / row), off = (r % 2) * blk / 2, ii = (i + off) % S, b = Math.floor(ii / blk);
       const joint = j % row < J || ii % blk < J;
       hh[j * S + i] = joint ? 0 : 0.7 + v * 0.3;
-      if (joint) return [222, 212, 198];
+      if (joint) return [232, 224, 212];
       const t = tintOf(r, b) - 0.5, edge = Math.min(j % row, row - j % row, ii % blk, blk - ii % blk) < J * 3 ? -8 : 0;
-      return [208 + v * 26 + t * 26 + edge, 162 + v * 20 + t * 18 + edge, 142 + v * 18 + t * 12 + edge];
+      return [222 + v * 20 + t * 18 + edge, 188 + v * 18 + t * 14 + edge, 170 + v * 16 + t * 10 + edge];
     });
     T.wallstone = { map: toTexture(c), normalMap: normalFromHeight(hh, S, 3) };
   }
@@ -209,6 +209,91 @@ export function makeTextures(q) {
     x.fillRect(0, W * 0.68, W, 2);
     const t = toTexture(c); return t;
   };
+  // Façades réalistes des immeubles de Monaco (tuile = 4 travées de 3,6 m × 4 étages de 3 m = 14,4 m × 12 m)
+  // style 'balcony' : balcons filants des années 60-80 (dalle blanche, garde-corps, baies vitrées en retrait, stores de toile)
+  // style 'classic' : immeubles Belle Époque / années 30 (enduit coloré, fenêtres hautes à volets, corniches)
+  // style 'loggia'  : tours à loggias profondes
+  T.tower = (style, wall, accent, seedv) => {
+    seed = seedv; const W = S, B = W / 4, F = W / 4;
+    const [c, x] = canvas(W), [hc, hx] = canvas(W), [rc, rx] = canvas(W);
+    const fill = (ctx, col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(a, b, w, h); };
+    const H = (v, a, b, w, h) => fill(hx, `rgb(${v},${v},${v})`, a, b, w, h);
+    const R = (v, a, b, w, h) => fill(rx, `rgb(0,${v},0)`, a, b, w, h);
+    const wc = new THREE.Color(wall), shade = (k) => '#' + wc.clone().multiplyScalar(k).getHexString();
+    fill(x, wall, 0, 0, W, W); H(150, 0, 0, W, W); R(225, 0, 0, W, W);
+    for (let k = 0; k < W * 2; k++) { x.fillStyle = `rgba(${rand() < 0.5 ? '0,0,0' : '255,255,255'},${rand() * 0.05})`; x.fillRect(rand() * W, rand() * W, 2 + rand() * 6, 2 + rand() * 6); }
+    const awnCols = [accent, accent, '#d9692a', '#3e6e8f', '#f1ede2', '#6f8a4a'];
+    const glass = (a, b, w, h) => {
+      const g = x.createLinearGradient(0, b, 0, b + h); const t = rand();
+      g.addColorStop(0, t < 0.5 ? '#9fb8c8' : '#7d98ab'); g.addColorStop(0.45, '#3d4f5e'); g.addColorStop(1, '#1b232b');
+      x.fillStyle = g; x.fillRect(a, b, w, h); H(40, a, b, w, h); R(25, a, b, w, h);
+      if (rand() < 0.35) { x.fillStyle = rand() < 0.5 ? 'rgba(232,222,200,0.75)' : 'rgba(200,205,210,0.6)'; x.fillRect(a + (rand() < 0.5 ? 0 : w * 0.55), b, w * 0.45, h); } // rideau
+    };
+    const awning = (a, b, w, h, col) => {
+      for (let i = 0; i < w; i += 6) { x.fillStyle = (i / 6) % 2 ? col : '#f2efe6'; x.fillRect(a + i, b, Math.min(6, w - i), h); }
+      x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(a, b + h - 3, w, 3);
+      H(235, a, b, w, h); R(230, a, b, w, h);
+    };
+    for (let fj = 0; fj < 4; fj++) {
+      const y0 = fj * F; // haut de l'étage (canvas : y vers le bas)
+      for (let bi = 0; bi < 4; bi++) {
+        const x0 = bi * B;
+        if (style === 'balcony') {
+          const slab = F * 0.1, rail = F * 0.34;
+          fill(x, shade(0.78), x0, y0, B, F - slab - rail); H(60, x0, y0, B, F - slab - rail);          // mur en retrait (ombre)
+          glass(x0 + B * 0.08, y0 + F * 0.06, B * 0.84, F - slab - F * 0.06);
+          x.fillStyle = shade(0.9); x.fillRect(x0 + B * 0.49, y0 + F * 0.06, B * 0.02, F - slab - F * 0.06);  // montant
+          if (rand() < 0.45) { const d = F * (0.18 + rand() * 0.3); awning(x0 + B * 0.04, y0, B * 0.92, d, awnCols[Math.floor(rand() * awnCols.length)]); }
+          const rt = (seedv + fj) % 3;                                                                  // garde-corps
+          const ry = y0 + F - slab - rail;
+          if (rt === 0) { fill(x, shade(1.04), x0, ry, B, rail); H(210, x0, ry, B, rail); R(210, x0, ry, B, rail); }
+          else if (rt === 1) { x.fillStyle = 'rgba(120,150,150,0.55)'; x.fillRect(x0, ry, B, rail); H(170, x0, ry, B, rail); R(30, x0, ry, B, rail); fill(x, '#e9e7e0', x0, ry, B, 3); }
+          else { for (let i = 0; i < B; i += 5) { fill(x, '#2b2f31', x0 + i, ry, 1.5, rail); H(200, x0 + i, ry, 1.5, rail); } fill(x, '#2b2f31', x0, ry, B, 3); }
+          if (rand() < 0.3) { fill(x, '#4c6b33', x0 + B * (0.1 + rand() * 0.6), ry - F * 0.12, B * 0.18, F * 0.14); }  // plantes
+          fill(x, '#f4f2ec', x0, y0 + F - slab, B, slab); H(255, x0, y0 + F - slab, B, slab); R(200, x0, y0 + F - slab, B, slab);   // nez de dalle
+          fill(x, 'rgba(0,0,0,0.35)', x0, y0, B, F * 0.035);                                           // ombre sous la dalle du dessus
+        } else if (style === 'classic') {
+          const wx = x0 + B * 0.3, ww = B * 0.4, wy = y0 + F * 0.18, wh = F * 0.62;
+          fill(x, shade(1.08), wx - 3, wy - 5, ww + 6, wh + 8); H(190, wx - 3, wy - 5, ww + 6, wh + 8);   // encadrement
+          glass(wx, wy, ww, wh); x.fillStyle = shade(1.1); x.fillRect(wx + ww / 2 - 1, wy, 2, wh); x.fillRect(wx, wy + wh * 0.4, ww, 2);
+          const shut = rand();
+          for (const sx of shut < 0.75 ? [wx - ww * 0.5 - 3, wx + ww + 3] : []) { fill(x, accent, sx, wy, ww * 0.5, wh); for (let i = 3; i < wh; i += 4) fill(x, 'rgba(0,0,0,0.22)', sx, wy + i, ww * 0.5, 1.2); H(185, sx, wy, ww * 0.5, wh); }
+          if (shut > 0.85) { fill(x, accent, wx, wy, ww, wh); for (let i = 3; i < wh; i += 4) fill(x, 'rgba(0,0,0,0.22)', wx, wy + i, ww, 1.2); H(185, wx, wy, ww, wh); R(200, wx, wy, ww, wh); }
+          if (fj % 2 === 0) { const by = wy + wh * 0.72; fill(x, '#2a2c2c', wx - 6, by, ww + 12, 2); for (let i = 0; i < ww + 12; i += 4) fill(x, '#2a2c2c', wx - 6 + i, by, 1.2, wy + wh - by); fill(x, shade(1.1), wx - 8, wy + wh, ww + 16, 4); H(230, wx - 8, wy + wh, ww + 16, 4); }
+          fill(x, shade(1.12), x0, y0 + F - 4, B, 4); H(220, x0, y0 + F - 4, B, 4);                      // bandeau d'étage
+          fill(x, 'rgba(0,0,0,0.12)', x0, y0 + F, B, 2);
+        } else { // loggia
+          const lx = x0 + B * 0.1, lw = B * 0.8, ly = y0 + F * 0.08, lh = F * 0.78;
+          fill(x, shade(0.42), lx, ly, lw, lh); H(30, lx, ly, lw, lh);
+          glass(lx + lw * 0.1, ly + lh * 0.12, lw * 0.8, lh * 0.88);
+          fill(x, 'rgba(0,0,0,0.45)', lx, ly, lw, lh * 0.16); fill(x, 'rgba(0,0,0,0.3)', lx, ly, lw * 0.08, lh);
+          if (rand() < 0.35) awning(lx, ly, lw, lh * (0.25 + rand() * 0.3), awnCols[Math.floor(rand() * awnCols.length)]);
+          fill(x, shade(1.05), lx, ly + lh * 0.62, lw, lh * 0.38); H(200, lx, ly + lh * 0.62, lw, lh * 0.38);   // allège pleine
+        }
+      }
+    }
+    const hd = hx.getImageData(0, 0, W, W).data, h = new Float32Array(W * W);
+    for (let i = 0; i < W * W; i++) h[i] = hd[i * 4] / 255;
+    return { map: toTexture(c), normalMap: normalFromHeight(h, W, 3), roughnessMap: toTexture(rc, false) };
+  };
+  // Rez-de-chaussée commerçant (tuile = 4 commerces de 6 m × 4,8 m de haut) : vitrines, enseignes, stores
+  T.shops = (seedv) => {
+    seed = seedv; const W = S, Hh = S / 4, B = W / 4;
+    const c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+    x.fillStyle = '#e6dccb'; x.fillRect(0, 0, W, Hh);
+    const signs = ['#1d2b36', '#6b1f24', '#2e4a35', '#f1ede2', '#2a2a2a', '#7a5a2a'];
+    for (let i = 0; i < 4; i++) {
+      const x0 = i * B + B * 0.06, w = B * 0.88;
+      x.fillStyle = signs[Math.floor(rand() * signs.length)]; x.fillRect(x0, Hh * 0.08, w, Hh * 0.16);
+      x.fillStyle = 'rgba(255,255,255,0.75)'; for (let k = 0; k < 6; k++) x.fillRect(x0 + w * (0.2 + k * 0.1), Hh * 0.13, w * 0.06, Hh * 0.06);
+      const g = x.createLinearGradient(0, Hh * 0.28, 0, Hh); g.addColorStop(0, '#5d7383'); g.addColorStop(0.5, '#27323b'); g.addColorStop(1, '#1a2026');
+      x.fillStyle = g; x.fillRect(x0, Hh * 0.28, w, Hh * 0.72);
+      x.fillStyle = 'rgba(240,220,170,0.35)'; for (let k = 0; k < 5; k++) x.fillRect(x0 + rand() * w * 0.8, Hh * (0.55 + rand() * 0.3), w * 0.12, Hh * 0.12); // articles en vitrine
+      x.fillStyle = '#cfcac0'; x.fillRect(x0 + w * 0.48, Hh * 0.28, 3, Hh * 0.72); x.fillRect(x0, Hh * 0.28, w, 3);
+      if (rand() < 0.55) { const col = ['#1e4d6b', '#8a2a2a', '#2f5a3e', '#d9692a'][Math.floor(rand() * 4)]; x.fillStyle = col; x.fillRect(x0 - 2, Hh * 0.26, w + 4, Hh * 0.1); x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(x0 - 2, Hh * 0.36, w + 4, Hh * 0.05); }
+    }
+    return toTexture(c);
+  };
   // Verre du Grimaldi Forum
   {
     const [c, x] = canvas(128);
@@ -231,6 +316,12 @@ export function makeTextures(q) {
       x.beginPath(); x.moveTo(128, i); x.lineTo(128 + len, i + 30); x.stroke();
     }
     T.frond = toTexture(c, true, false);
+  }
+  // Aiguilles de pin (taches claires/sombres pour casser les volumes)
+  {
+    const h = fbm(128, 16, 3);
+    const [c] = paint(128, h, (v) => { const n = v + (rand() - 0.5) * 0.5; const g = 150 + n * 140; return [g * 0.92, g, g * 0.8]; });
+    T.needles = toTexture(c);
   }
   // Tronc de palmier
   {

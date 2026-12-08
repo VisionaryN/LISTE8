@@ -18,7 +18,7 @@ import * as M from './mapdata.js';
 const $ = (id) => document.getElementById(id);
 const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
 const PRESETS = {
-  pc: { mobile: false, texSize: 512, shadowMap: 4096, shadowArea: 45, pixelRatio: Math.min(devicePixelRatio, 2), post: true, ao: true, water: 'mirror', far: 4000, fog: 0.0002 },
+  pc: { mobile: false, texSize: 512, shadowMap: 4096, shadowArea: 45, pixelRatio: Math.min(devicePixelRatio, 2), post: true, ao: true, water: 'mirror', far: 4500, fog: 0.00026 },
   phone: { mobile: true, texSize: 256, shadowMap: 1024, shadowArea: 25, pixelRatio: Math.min(devicePixelRatio, 1.3), post: false, ao: false, water: 'simple', far: 2200, fog: 0.0008 },
 };
 let pref = null; try { pref = localStorage.getItem('larvotto-quality'); } catch {}
@@ -44,32 +44,43 @@ function start(q) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, q.far);
-  scene.fog = new THREE.FogExp2(0xaec8dc, q.fog);
+  scene.fog = new THREE.FogExp2(0xb9cde0, q.fog);
 
-  // Ciel de fin d'après-midi, soleil au sud-ouest au-dessus de la mer
-  const sky = new Sky(); sky.scale.setScalar(10000);
-  const su = sky.material.uniforms;
-  { // ciel visible : dégradé bleu méditerranéen (le Sky physique ne sert qu'à l'éclairage d'ambiance)
+  // Ciel : HDRI photographique (Poly Haven « kloofendal_48d_partly_cloudy », CC0), soleil à 48° au sud-ouest au-dessus de la mer.
+  // En attendant son chargement : dégradé bleu + ciel physique pour l'éclairage d'ambiance.
+  const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 48), -1.91);
+  let skyMesh;
+  {
     const g = new THREE.SphereGeometry(100, 32, 16), p = g.attributes.position, col = new Float32Array(p.count * 3);
     const zen = new THREE.Color(0.09, 0.27, 0.78), hor = new THREE.Color(0.62, 0.80, 1.0), low = new THREE.Color(0.45, 0.62, 0.82), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const e = p.getY(i) / 100; if (e >= 0) c.copy(hor).lerp(zen, Math.pow(e, 0.55)); else c.copy(low); c.multiplyScalar(1.7); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const sm = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
-    sm.renderOrder = -1; sm.frustumCulled = false; sm.onBeforeRender = (r, sc, cam) => sm.matrixWorld.setPosition(cam.position); scene.add(sm); window.__skyMesh = sm;
-  }
-  su.turbidity.value = 0.9; su.rayleigh.value = 3.6; su.mieCoefficient.value = 0.0018; su.mieDirectionalG.value = 0.86;
-  const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 38), -1.91);
-  su.sunPosition.value.copy(sun);
-  {
+    skyMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
+    skyMesh.renderOrder = -1; skyMesh.frustumCulled = false; skyMesh.onBeforeRender = (r, sc, cam) => skyMesh.matrixWorld.setPosition(cam.position); scene.add(skyMesh);
     const pm = new THREE.PMREMGenerator(renderer); const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(10000);
-    Object.assign(s2.material.uniforms, {}); for (const k of Object.keys(su)) s2.material.uniforms[k].value = su[k].value; envScene.add(s2);
-    scene.environment = pm.fromScene(envScene, 0.02).texture; scene.environmentIntensity = 0.7;
+    const su = s2.material.uniforms; su.turbidity.value = 0.9; su.rayleigh.value = 3.6; su.mieCoefficient.value = 0.0018; su.mieDirectionalG.value = 0.86; su.sunPosition.value.copy(sun);
+    envScene.add(s2); scene.environment = pm.fromScene(envScene, 0.02).texture; scene.environmentIntensity = 0.7; pm.dispose();
   }
-  const dl = new THREE.DirectionalLight(0xffe7cc, 2.7); dl.castShadow = true;
+  {
+    // soleil de l'HDRI : u = 0,5947, élévation 48,2° → rotation autour de y pour l'aligner sur la lumière directionnelle
+    const phiTex = (0.5947 - 0.5) * Math.PI * 2, phiSun = Math.atan2(sun.z, sun.x);
+    const rot = window.__skyRot ?? (phiTex - phiSun);
+    // image du ciel encodée en sRGB (valeurs HDR ÷ 2,4) : on rend l'intensité via backgroundIntensity
+    new THREE.TextureLoader().load(q.mobile ? 'assets/sky_1k.jpg' : 'assets/sky_2k.jpg', (tex) => {
+      tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace;
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromEquirectangular(tex).texture; pm.dispose();
+      scene.environmentIntensity = window.__envI ?? 1.3;
+      scene.environmentRotation.set(0, rot, 0); scene.backgroundRotation.set(0, rot, 0);
+      scene.background = tex; scene.backgroundIntensity = window.__bgI ?? (q.post ? 2.0 : 1.6);
+      skyMesh.visible = false; window.__skyReady = true;
+    });
+  }
+  const dl = new THREE.DirectionalLight(0xfff0dc, 3.4); dl.castShadow = true;
   dl.shadow.mapSize.set(q.shadowMap, q.shadowMap);
   const A = q.shadowArea; Object.assign(dl.shadow.camera, { left: -A, right: A, top: A, bottom: -A, near: 1, far: 400 });
   dl.shadow.bias = -0.0003; dl.shadow.normalBias = 0.03; scene.add(dl, dl.target);
-  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0xc2a27c, 0.55));
+  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0xc2a27c, 0.25));
 
   const T = makeTextures(q);
   const world = buildWorld(scene, T, q);
@@ -77,7 +88,7 @@ function start(q) {
   // Mer
   let water;
   if (q.water === 'mirror') {
-    water = new Water(new THREE.PlaneGeometry(8000, 8000), { textureWidth: 1024, textureHeight: 1024, waterNormals: T.waterNormals, sunDirection: sun.clone(), sunColor: 0xfff1dd, waterColor: 0x08708c, distortionScale: 2.0, fog: true, alpha: 0.88 });
+    water = new Water(new THREE.PlaneGeometry(8000, 8000), { textureWidth: 1024, textureHeight: 1024, waterNormals: T.waterNormals, sunDirection: sun.clone(), sunColor: 0xfff1dd, waterColor: 0x0a7a8a, distortionScale: 2.0, fog: true, alpha: 0.74 });
     water.material.transparent = true; water.material.uniforms.size.value = 3;
     water.material.fragmentShader = water.material.fragmentShader.replace('float rf0 = 0.3;', 'float rf0 = 0.08;').replace('reflectionSample * 0.9 + reflectionSample * specularLight ), reflectance)', 'reflectionSample * 0.75 * vec3(0.72, 0.9, 1.0) + reflectionSample * specularLight ), reflectance * 0.8)');
   } else {
@@ -144,6 +155,13 @@ function start(q) {
     camera.fov = fov; camera.updateProjectionMatrix();
     // ombres centrées sur le joueur
     dl.position.copy(player.pos).addScaledVector(sun, 150); dl.target.position.copy(player.pos);
+    // caméra libre (mode photo / comparaison avec les photos d'époque)
+    const fc = window.__game && window.__game.freeCam;
+    if (fc) {
+      camera.position.set(fc.x, fc.y, fc.z); camera.rotation.set(fc.pitch, fc.yaw, 0, 'YXZ'); camera.fov = fc.fov; camera.updateProjectionMatrix();
+      const f = new THREE.Vector3(-Math.sin(fc.yaw), 0, -Math.cos(fc.yaw)).multiplyScalar(30).add(camera.position);
+      dl.position.copy(f).addScaledVector(sun, 150); dl.target.position.copy(f);
+    }
   }
 
   // Boucle

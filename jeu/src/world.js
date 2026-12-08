@@ -4,11 +4,35 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import * as M from './mapdata.js';
 import { rand } from './textures.js';
+import OSM from './osm_buildings.json';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// Relief derrière l'avenue : plat sur le premier rang, puis la pente de Monaco/Beausoleil (~22 %), puis la montagne
+export function hillY(z) { const d = Math.min(z, 720) - 75; return M.Y_UP + (d <= 0 ? 0 : d < 60 ? 0.22 * d * d / 120 : 0.22 * (d - 30)); }
+// bruit de valeur 2D (relief et couleurs de la montagne)
+function hn(i, j) { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vn(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hn(i, j) * (1 - a) + hn(i + 1, j) * a) * (1 - b) + (hn(i, j + 1) * (1 - a) + hn(i + 1, j + 1) * a) * b; }
+function fbm2(x, z, o = 5) { let s = 0, amp = 0.5, f = 1, n = 0; for (let k = 0; k < o; k++) { s += vn(x * f, z * f) * amp; n += amp; amp *= 0.5; f *= 2.03; } return s / n; }
+function backY(x, z) {
+  const t = Math.min(1, Math.max(0, (z - 640) / 850));
+  const t2 = Math.min(1, Math.max(0, (z - 1900) / 900)) * Math.min(1, Math.max(0, (x + 200) / 900)); // Mont Agel, plus loin au nord-est
+  const ridge = 640 + Math.sin(x * 0.0035 + 1) * 120 + Math.sin(x * 0.009) * 50 + Math.sin(x * 0.027 + 2) * 18 + t2 * 420;
+  const rough = fbm2(x / 260, z / 260) - 0.5, cr = Math.abs(fbm2(x / 90 + 7, z / 90) - 0.5);
+  const m = 135 + Math.pow(t, 0.7) * (ridge - 135) + rough * 260 * t + (0.25 - cr) * 70 * t;
+  return Math.max(hillY(z), z > 700 ? m : 0);
+}
+// Textures photo PBR (Poly Haven, CC0) chargées depuis assets/tex
+const texLoader = new THREE.TextureLoader(); const texCache = {};
+function PBR(name, srgb) {
+  if (texCache[name]) return texCache[name];
+  const t = texLoader.load('assets/tex/' + name + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8;
+  return (texCache[name] = t);
+}
 
 // UV en coordonnées monde : densité de texture constante quelle que soit la taille de l'objet
 function worldUV(g, scale) {
@@ -36,18 +60,18 @@ export function buildWorld(scene, T, q) {
     pavers: std({ map: T.pavers.map, normalMap: T.pavers.normalMap, roughness: 0.85, normalScale: new THREE.Vector2(0.6, 0.6) }),
     concrete: std({ map: T.concrete.map, normalMap: T.concrete.normalMap, roughness: 0.9 }),
     asphalt: std({ map: T.asphalt.map, normalMap: T.asphalt.normalMap, roughness: 0.75 }),
-    wood: std({ map: T.wood.map, normalMap: T.wood.normalMap, roughness: 0.7 }),
-    rock: std({ map: T.rock.map, normalMap: T.rock.normalMap, roughness: 0.95, normalScale: new THREE.Vector2(1.5, 1.5) }),
+    wood: std({ map: PBR('wood_diff', 1), normalMap: PBR('wood_nor', 0), color: 0xd8c0a8, roughness: 0.75 }),
+    rock: std({ map: PBR('rock_diff', 1), normalMap: PBR('rock_nor', 0), color: 0xe6ddd0, roughness: 0.95, normalScale: new THREE.Vector2(1.5, 1.5) }),
     marble: std({ map: T.marble.map, normalMap: T.marble.normalMap, roughness: 0.18, metalness: 0.0, envMapIntensity: 1.2 }),
-    stucco: std({ color: 0xf2ede4, map: T.concrete.map, roughness: 0.92 }),
+    stucco: std({ color: 0xf2ede4, map: T.concrete.map, normalMap: PBR('plaster_nor', 0), roughness: 0.92 }),
     stone: std({ color: 0xd9cbb4, map: T.concrete.map, normalMap: T.concrete.normalMap, roughness: 0.8 }),
     metal: std({ color: 0xb9c0c6, metalness: 0.9, roughness: 0.3 }),
     darkmetal: std({ color: 0x2c3a33, metalness: 0.6, roughness: 0.45 }),
-    white: std({ color: 0xf7f6f2, roughness: 0.6 }),
+    white: std({ color: 0xf7f6f2, normalMap: PBR('plaster_nor', 0), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.6 }),
     pool: std({ color: 0x29b6d8, roughness: 0.05, metalness: 0.1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x9fc4d8, map: T.glass, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.82, envMapIntensity: 1.6, clearcoat: 1 }),
     leaf: std({ color: 0x3f6b2a, roughness: 0.9 }),
-    redwood: std({ color: 0xa8322a, roughness: 0.6 }),
+    redwood: std({ map: PBR('wood_diff', 1), normalMap: PBR('wood_nor', 0), color: 0x7a5a48, roughness: 0.7 }),
     roof: std({ color: 0x3a3a3a, roughness: 0.8 }),
     esplanade: std({ map: T.esplanade.map, normalMap: T.esplanade.normalMap, roughness: 0.45, envMapIntensity: 1.0, normalScale: new THREE.Vector2(0.5, 0.5) }),
     wallstone: std({ map: T.wallstone.map, normalMap: T.wallstone.normalMap, roughness: 0.85 }),
@@ -58,7 +82,7 @@ export function buildWorld(scene, T, q) {
     gold: std({ color: 0xd4af37, metalness: 1, roughness: 0.25 }),
     pine: std({ color: 0x2f4f23, roughness: 0.95 }),
   };
-  const uvScale = { marble: 2, pavers: 4, concrete: 6, asphalt: 28, wood: 4, rock: 5, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4, esplanade: 3, wallstone: 2.4, whitestone: 3, bronze: 1, spray: 1, canvas: 3, gold: 1, pine: 2 };
+  const uvScale = { marble: 2, pavers: 4, concrete: 6, asphalt: 28, wood: 2.5, rock: 4, stucco: 6, stone: 4, metal: 1, darkmetal: 1, white: 2, pool: 4, glass: 4, leaf: 2, redwood: 2, roof: 4, esplanade: 3, wallstone: 2.4, whitestone: 3, bronze: 1, spray: 1, canvas: 3, gold: 1, pine: 2 };
 
   // Lots de géométries par matériau (fusionnés à la fin → peu d'appels de rendu)
   const batches = {}; const solidCol = []; const stairCol = [];
@@ -416,7 +440,7 @@ export function buildWorld(scene, T, q) {
     if (x >= 110) bench(x, Y_UP, 26.7, 27.45); else bench(x, Y_UP, 28.4, 29.15);
   }
   for (let x = -60, i = 0; x < 595; x += 10, i++) if (Math.abs(x - M.carousel.x) > 7) (i % 3 ? pineSpots : palmSpots).push([x + (i % 2) * 1.5, Y_UP, 37.2 - (i % 2) * 1.2, 1]);
-  for (let x = -140; x < 780; x += 22) pineSpots.push([x + 8, Y_UP, 58, 1]);
+  for (let x = -140; x < 780; x += 11) pineSpots.push([x + 8 + (x % 3), Y_UP, 58.3 + (x % 2) * 0.8, 1]);
   for (let x = -140; x < 780; x += 22) palmSpots.push([x, Y_UP, 57.5, 0.9]);
   const lamps = [];
   for (let x = -60; x < 780; x += 25) lamps.push([x, 39.3]);
@@ -518,12 +542,7 @@ export function buildWorld(scene, T, q) {
 
   // ---------- Le Méridien Beach Plaza ----------
   {
-    const T2 = T.facade('#f1efe8', '#c9d3d8', 99); T2.repeat.set(1, 1);
-    const fm = std({ map: T2, roughness: 0.7 });
-    const g = facadeBox(600, 690, M.Y_BEACH, 34, 2, 40);
-    const m = new THREE.Mesh(g, fm); m.castShadow = m.receiveShadow = true; root.add(m); solidCol.push(g);
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(22, 3), std({ map: T.sign('LE MÉRIDIEN', '#ffffff', '#1d1d1d') }));
-    sg.position.set(645, 31, 1.95); sg.rotation.y = Math.PI; root.add(sg);
+    // le bâtiment lui-même vient des empreintes OSM (plus bas)
     // piscines
     for (const [x0, x1, z0, z1] of [[605, 625, -6, 0], [640, 670, -6.5, 0]]) {
       box(x0, x1, M.Y_BEACH, M.Y_BEACH + 0.4, z0, z1, 'white');
@@ -552,68 +571,123 @@ export function buildWorld(scene, T, q) {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return g;
   }
+  // Immeubles réels (empreintes OpenStreetMap, © contributeurs OpenStreetMap, ODbL) posés sur le relief
   {
-    const palette = [['#efe3c8', '#5f7f5a'], ['#f3d9b1', '#7a4f2a'], ['#f4f1ea', '#4d6a8a'], ['#e9c7a9', '#4b6b55'], ['#dcd5c9', '#6d6d6d'], ['#f2e0cf', '#a0522d']];
-    const fmats = palette.map(([b, a], i) => std({ map: T.facade(b, a, 50 + i), roughness: 0.75 }));
-    const groups = fmats.map(() => []);
+    const PAL = {
+      balcony: [['#f1ece2', '#d9692a'], ['#e8dcc4', '#3e6e8f'], ['#d9c3a0', '#6f8a4a'], ['#e6c9b0', '#c8a24a']],
+      classic: [['#e3b98a', '#5f7f5a'], ['#e9c2a6', '#8d8f88'], ['#efe0c2', '#5f7f5a'], ['#f0d79a', '#6b4a33'], ['#d99c7a', '#4d6a8a']],
+      loggia: [['#ece6da', '#d9692a'], ['#d8c6a8', '#3e6e8f']],
+    };
+    const fmat = {}; let sd = 300;
+    for (const [st, list] of Object.entries(PAL)) list.forEach(([w, a], i) => { const t = T.tower(st, w, a, sd++); fmat[st + i] = std({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, roughness: 1, normalScale: new THREE.Vector2(1.2, 1.2), envMapIntensity: 0.8 }); });
+    fmat.shops = std({ map: T.shops(77), roughness: 0.35, envMapIntensity: 1.2 });
+    fmat.roofs = std({ color: 0xb9b3a8, map: T.concrete.map, roughness: 0.95 });
+    const buf = {}; const front = [];
+    const bucket = (k) => (buf[k] = buf[k] || { p: [], n: [], u: [] });
+    const quad = (k, a, b, ya, yb, u0, u1, v0, v1, nx, nz) => {
+      const B = bucket(k);
+      B.p.push(a[0], ya, a[1], a[0], yb, a[1], b[0], ya, b[1], b[0], ya, b[1], a[0], yb, a[1], b[0], yb, b[1]);
+      B.u.push(u0, v0, u0, v1, u1, v0, u1, v0, u0, v1, u1, v1);
+      for (let i = 0; i < 6; i++) B.n.push(nx, 0, nz);
+    };
+    const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    function building(P, sy, top, style, shopH, uOff, collide) {
+      let A = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q2 = P[(i + 1) % P.length]; A += p[0] * q2[1] - q2[0] * p[1]; }
+      if (A < 0) P = P.slice().reverse();
+      const base = sy - 2; let per = uOff * 14.4; const y1 = sy + shopH;
+      const colStart = collide ? (bucket(style).p.length) : 0;
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
+        const nx = dz / L, nz = -dx / L;
+        if (shopH > 0) { quad('shops', a, b, base, y1, per / 24, (per + L) / 24, (base - sy) / 4.8, 1, nx, nz); if (collide) front.push([a, b, base, top]); }
+        quad(style, a, b, shopH > 0 ? y1 : base, top, per / 14.4, (per + L) / 14.4, ((shopH > 0 ? y1 : base) - sy - shopH) / 12, (top - sy - shopH) / 12, nx, nz);
+        if (collide && !(shopH > 0)) front.push([a, b, base, top]);
+        per += L;
+      }
+      const tris = THREE.ShapeUtils.triangulateShape(P.map(([x, z]) => new THREE.Vector2(x, z)), []);
+      const R = bucket('roofs');
+      for (const [i, j, k] of tris) {
+        const t = [P[i], P[j], P[k]]; const cy = (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]);
+        const o = cy >= 0 ? [0, 1, 2] : [0, 2, 1];
+        for (const m of o) { R.p.push(t[m][0], top, t[m][1]); R.n.push(0, 1, 0); R.u.push(t[m][0] / 6, t[m][1] / 6); }
+      }
+      // local technique sur le toit
+      const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length;
+      if (Math.abs(A) > 800 && top - sy > 18 && inPoly(P, cx, cz) && inPoly(P, cx + 4, cz + 3) && inPoly(P, cx - 4, cz - 3)) {
+        const r = [[cx - 4, cz - 3], [cx + 4, cz - 3], [cx + 4, cz + 3], [cx - 4, cz + 3]];
+        for (let i = 0; i < 4; i++) { const a2 = r[i], b2 = r[(i + 1) % 4], dx = b2[0] - a2[0], dz = b2[1] - a2[1], L = Math.hypot(dx, dz); quad('roofs', a2, b2, top, top + 3, 0, L / 6, 0, 0.5, dz / L, -dx / L); }
+        for (const [x, z] of [[cx - 4, cz - 3], [cx + 4, cz - 3], [cx + 4, cz + 3], [cx - 4, cz - 3], [cx + 4, cz + 3], [cx - 4, cz + 3]]) { R.p.push(x, top + 3, z); R.n.push(0, 1, 0); R.u.push(x / 6, z / 6); }
+      }
+    }
+    const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+    const pick = (st, h) => st + (h % PAL[st].length);
+    OSM.forEach((b, idx) => {
+      let P = b.p.map(([x, z]) => [x, z]);
+      const mer = b.n.includes('Méridien');
+      if (mer) P = P.map(([x, z]) => [x, Math.min(z, 38)]);
+      const zs = P.map((p) => p[1]), zmin = Math.min(...zs), cz = zs.reduce((s, v) => s + v, 0) / zs.length;
+      let h = b.n === 'Tour Odéon' ? 170 : b.h;
+      const hv = (hash(b.n || ('#' + idx)) ^ Math.imul(idx + 1, 2654435761)) >>> 0;
+      const nm = b.n || '';
+      let st;
+      if (mer) st = 'balcony0';
+      else if (b.c === 'white') st = h > 55 ? 'loggia0' : 'balcony0';
+      else if (/Villa|Palais|Château|Palace|Église|Church|Sanctuaire|Grand|Saint|Maison/.test(nm) && h < 60) st = pick('classic', hv);
+      else if (h >= 55) st = (hv % 5 < 3) ? pick('balcony', hv >>> 3) : pick('loggia', hv >>> 3);
+      else st = (hv % 9 < 5) ? pick('balcony', hv >>> 3) : pick('classic', hv >>> 3);
+      const sy = mer ? M.Y_BEACH : hillY(zmin);
+      const frontRow = !mer && zmin < 80;
+      building(P, sy, sy + h, st, frontRow ? 4.8 : 0, (hv % 97) / 97 * 4, frontRow || mer);
+    });
+    // Beausoleil et les quartiers hors des données (procéduraux, même style)
     seedRand(21);
-    let x = -150;
-    while (x < 780) {
-      const w = 25 + rand() * 35, h = 18 + Math.floor(rand() * 14) * 3, d = 22 + rand() * 18;
-      const g = facadeBox(x, x + w, M.Y_UP, M.Y_UP + h, 62, 62 + d);
-      const k = Math.floor(rand() * fmats.length); groups[k].push(g); solidCol.push(g);
-      x += w + 6 + rand() * 10;
+    const keys = Object.keys(fmat).filter((k) => k !== 'shops' && k !== 'roofs');
+    const zones = [[-1100, -310, 62, 650], [1100, 1800, 62, 650], [-310, 1100, 485, 720]];
+    for (const [x0, x1, z0, z1] of zones) {
+      const n = Math.round((x1 - x0) * (z1 - z0) / (q.mobile ? 5200 : 2600));
+      for (let i = 0; i < n; i++) {
+        const w = 16 + rand() * 26, d = 14 + rand() * 18, bx = x0 + rand() * (x1 - x0 - w), bz = z0 + rand() * (z1 - z0 - d);
+        const a = (rand() - 0.5) * 0.5, c = Math.cos(a), s = Math.sin(a), cx = bx + w / 2, cz = bz + d / 2;
+        const P = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [cx + u * c - v * s, cz + u * s + v * c]);
+        const h = 12 + rand() * 30 + (rand() < 0.12 ? 40 : 0);
+        building(P, hillY(bz), hillY(bz) + h, keys[Math.floor(rand() * keys.length)], 0, rand() * 4, false);
+      }
     }
-    // ville en arrière-plan (sans collision)
-    for (let i = 0; i < (q.mobile ? 120 : 320); i++) {
-      const bx = -400 + rand() * 1500, bz = 110 + rand() * 420, w = 15 + rand() * 30, h = 12 + rand() * 60 + (bz - 110) * 0.15;
-      const g = facadeBox(bx, bx + w, M.Y_UP + (bz - 110) * 0.35, M.Y_UP + (bz - 110) * 0.35 + h, bz, bz + 15 + rand() * 20);
-      groups[Math.floor(rand() * fmats.length)].push(g);
+    for (const [k, B] of Object.entries(buf)) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
+      const m = new THREE.Mesh(g, fmat[k]); m.castShadow = true; m.receiveShadow = true; root.add(m);
     }
-    // Immeubles repères (photos 2007-2011) : grande tour ronde, tours ocre, barre à stores orange, villa Belle Époque
+    // collisions : façades du premier rang et du Méridien
+    for (const [a, b, y0, y1] of front) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([a[0], y0, a[1], a[0], y1, a[1], b[0], y0, b[1], b[0], y0, b[1], a[0], y1, a[1], b[0], y1, b[1]], 3)); solidCol.push(g); }
+    // au nord-est, côté mer : hôtel Monte-Carlo Bay et la rotonde du Sporting (hors des données OSM retenues)
     {
       const add2 = (g, mat) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; root.add(m); };
-      const towerM = std({ map: T.facade('#e9e6df', '#7d8b99', 71), roughness: 0.6 });
-      const ochreM = std({ map: T.facade('#d9b98a', '#8a6a44', 72), roughness: 0.75 });
-      const orangeM = std({ map: T.facade('#cfc6b8', '#d2572b', 73), roughness: 0.75 });
       const belleM = std({ map: T.arcade(), roughness: 0.8 });
-      // tour ronde (type Millefiori)
-      { const g = new THREE.CylinderGeometry(20, 20, 112, 40, 1, false); g.translate(330, Y_UP + 56, 125); const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
-        for (let i = 0; i < p.count; i++) uv.setXY(i, uv.getX(i) * (2 * Math.PI * 20) / 3.5, (p.getY(i) - Y_UP) / 3); add2(g, towerM); }
-      for (const [x, z, w, d, h, m] of [[150, 115, 26, 22, 105, ochreM], [470, 140, 28, 24, 118, ochreM], [560, 95, 24, 20, 72, towerM], [90, 140, 30, 24, 86, towerM], [640, 120, 26, 22, 95, ochreM]]) add2(facadeBox(x, x + w, Y_UP, Y_UP + h, z, z + d), m);
-      add2(facadeBox(-20, 120, Y_UP, Y_UP + 54, 64, 92), orangeM);   // longue barre à stores orange (côté ouest)
-      add2(facadeBox(230, 300, Y_UP, Y_UP + 42, 66, 90), orangeM);
-      add2(facadeBox(395, 440, Y_UP, Y_UP + 22, 64, 84), belleM);    // villa Belle Époque crème
-      for (const x of [397, 438]) { const t = new THREE.CylinderGeometry(3, 3, 6, 16); t.translate(x, Y_UP + 25, 64); add2(t, belleM); const dm = new THREE.ConeGeometry(3.4, 3, 16); dm.translate(x, Y_UP + 29.5, 64); add2(dm, std({ color: 0x4f5a5e, roughness: 0.6 })); }
-      // au nord-est : hôtel Monte-Carlo Bay (crème, tours carrées) et le Sporting (rotonde à arcades)
       add2(facadeBox(720, 860, M.Y_BEACH, 28, -30, 20), belleM);
       for (const x of [722, 790, 852]) add2(facadeBox(x - 6, x + 6, 28, 40, -30, -16), belleM);
       { const g = new THREE.CylinderGeometry(26, 28, 14, 40); g.translate(700, M.Y_BEACH + 7, -70); add2(g, belleM); }
     }
-    groups.forEach((gs, i) => { if (!gs.length) return; const m = new THREE.Mesh(mergeGeometries(gs), fmats[i]); m.castShadow = true; m.receiveShadow = true; root.add(m); });
   }
 
-  // ---------- Montagne en toile de fond (Tête de Chien, Mont Agel) : falaises calcaires ----------
+  // ---------- Colline urbaine puis montagne (Tête de Chien, Mont Agel) : jardins, garrigue, falaises calcaires ----------
   {
-    const g = new THREE.PlaneGeometry(4000, 1800, q.mobile ? 100 : 220, q.mobile ? 50 : 110); g.rotateX(-Math.PI / 2); g.translate(300, 0, 1250);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      const t = Math.min(1, Math.max(0, (z - 380) / 900));
-      const ridge = 520 + Math.sin(x * 0.004 + 1) * 90 + Math.sin(x * 0.011) * 45 + Math.sin(x * 0.03 + 2) * 18;
-      const cliff = Math.pow(t, 0.6) * ridge + Math.max(0, Math.sin(x * 0.02 + z * 0.01)) * 30 * t;
-      p.setY(i, Math.max(0, cliff) - 10);
-    }
+    const g = new THREE.PlaneGeometry(4400, 3000, q.mobile ? 140 : 300, q.mobile ? 90 : 190); g.rotateX(-Math.PI / 2); g.translate(300, 0, 61 + 1500);
+    const p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, backY(x, z)); uv.setXY(i, x / 70, z / 70); }
     g.computeVertexNormals();
     const n = g.attributes.normal, col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
-      const steep = 1 - n.getY(i), y = p.getY(i), x = p.getX(i);
-      const rock = Math.min(1, Math.max(0, (steep - 0.28) * 3.2 + Math.sin(x * 0.07 + y * 0.05) * 0.15));
-      const g0 = [0.28, 0.36, 0.2], r0 = [0.78, 0.75, 0.68];
-      for (let k = 0; k < 3; k++) col[i * 3 + k] = g0[k] * (1 - rock) + r0[k] * rock;
+      const steep = 1 - n.getY(i), y = p.getY(i), x = p.getX(i), z = p.getZ(i);
+      const nz = fbm2(x / 35, z / 35, 4) - 0.5, nb = fbm2(x / 140 + 3, z / 140, 3) - 0.5;
+      const rock = Math.min(1, Math.max(0, (steep - 0.16) * 2.6 + nb * 1.2 + nz * 0.7 + Math.max(0, y - 200) / 380));
+      const urb = Math.min(1, Math.max(0, (720 - z) / 200));
+      const green = [0.07 + nz * 0.05, 0.1 + nz * 0.06, 0.05 + nz * 0.03], stone = [0.27 + nz * 0.14, 0.26 + nz * 0.14, 0.24 + nz * 0.12], town = [0.42, 0.39, 0.35];
+      for (let k = 0; k < 3; k++) { let v = green[k] * (1 - rock) + stone[k] * rock; v = v * (1 - urb * 0.7) + town[k] * urb * 0.7; col[i * 3 + k] = v; }
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    root.add(new THREE.Mesh(g, std({ vertexColors: true, roughness: 1 })));
+    const m = new THREE.Mesh(g, std({ vertexColors: true, roughness: 1 }));
+    m.receiveShadow = true; root.add(m);
   }
 
   // ---------- Terrain : sable des anses et fonds marins ----------
@@ -635,10 +709,10 @@ export function buildWorld(scene, T, q) {
       const x = p.getX(i), z = p.getZ(i); const { y } = terrainH(x, z); p.setY(i, y);
       const d = Math.min(1, Math.max(0, (M.WATER + 0.2 - y) / 4));
       col[i * 3] = 1 - d * 0.55; col[i * 3 + 1] = 1 - d * 0.1; col[i * 3 + 2] = 1 - d * 0.05;
-      uv.setXY(i, x / 8, z / 8);
+      uv.setXY(i, x / 1.8, z / 1.8);
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, std({ map: T.sand.map, normalMap: T.sand.normalMap, vertexColors: true, roughness: 0.95 }));
+    const m = new THREE.Mesh(g, std({ map: PBR('sand_diff', 1), normalMap: PBR('sand_nor', 0), normalScale: new THREE.Vector2(0.45, 0.45), color: 0xfff6ea, vertexColors: true, roughness: 0.95 }));
     m.receiveShadow = true; root.add(m);
   }
 
@@ -673,29 +747,51 @@ export function buildWorld(scene, T, q) {
     root.add(trunks, fronds);
   }
 
-  // ---------- Pins parasols (instanciés) ----------
+  // ---------- Pins parasols (instanciés) : tronc penché, fourche de branches, couronne en ombrelle ----------
   if (pineSpots.length) {
-    const n = pineSpots.length, C = 11;
+    const n = pineSpots.length, C = q.mobile ? 14 : 34, NB = 3;
     const trunkG = new THREE.CylinderGeometry(0.2, 0.32, 1, 7, 1); trunkG.translate(0, 0.5, 0);
+    const brG = new THREE.CylinderGeometry(0.07, 0.13, 1, 5, 1); brG.translate(0, 0.5, 0);
     const crownG = new THREE.IcosahedronGeometry(1, 1);
-    const trunks = new THREE.InstancedMesh(trunkG, std({ map: T.trunk, color: 0x8a6a55, roughness: 0.95 }), n);
-    const crowns = new THREE.InstancedMesh(crownG, mats.pine, n * C);
-    const mtx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
-    seedRand(9); let k = 0;
+    { // amas d'aiguilles irrégulier, plus sombre dessous
+      const p = crownG.attributes.position, col = new Float32Array(p.count * 3); seedRand(13);
+      const off = new Map();
+      for (let i = 0; i < p.count; i++) {
+        const key = p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3);
+        if (!off.has(key)) off.set(key, 0.8 + rand() * 0.4);
+        const s = off.get(key); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * (p.getY(i) < 0 ? 0.55 : 1), p.getZ(i) * s);
+      }
+      for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (p.getY(i) + 0.6) / 1.4)); const v = 0.45 + t * 0.6; col.set([v, v, v * 0.95], i * 3); }
+      crownG.setAttribute('color', new THREE.BufferAttribute(col, 3)); crownG.computeVertexNormals();
+    }
+    const barkM = std({ map: PBR('bark_diff', 1), normalMap: PBR('bark_nor', 0), color: 0xa08070, roughness: 0.95 });
+    const trunks = new THREE.InstancedMesh(trunkG, barkM, n), branches = new THREE.InstancedMesh(brG, barkM, n * NB);
+    const crowns = new THREE.InstancedMesh(crownG, std({ color: 0xffffff, vertexColors: true, map: T.needles, roughness: 0.9, envMapIntensity: 0.5 }), n * C);
+    const mtx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), up = V(0, 1, 0), cl = new THREE.Color();
+    const greens = ['#2d4a22', '#35552a', '#3d5f2c', '#2a4320', '#46662f'];
+    seedRand(9); let k = 0, kb = 0;
     pineSpots.forEach(([x, y, z], i) => {
-      const h = 9 + rand() * 3, lean = (rand() - 0.5) * 0.25;
-      e.set(lean, 0, (rand() - 0.5) * 0.2); q4.setFromEuler(e); sc.set(1, h, 1);
+      const h = 7.5 + rand() * 3.5, lean = (rand() - 0.5) * 0.3, R = 4 + rand() * 1.8;
+      e.set(lean, 0, (rand() - 0.5) * 0.3); q4.setFromEuler(e); sc.set(1, h, 1);
       mtx.compose(V(x, y, z), q4, sc); trunks.setMatrixAt(i, mtx);
-      const top = V(x + Math.sin(-e.z) * h * 0.2, y + h, z + Math.sin(e.x) * h);
+      const top = V(0, h, 0).applyQuaternion(q4).add(V(x, y, z));
+      const base = top.clone().add(V(0, 2.2, 0));
+      for (let bI = 0; bI < NB; bI++) { // branches vers la couronne
+        const a = bI / NB * 6.28 + rand(), tip = base.clone().add(V(Math.cos(a) * R * 0.55, 0.3, Math.sin(a) * R * 0.55));
+        const d = tip.clone().sub(top), L = d.length(); q4.setFromUnitVectors(up, d.normalize()); sc.set(1, L, 1);
+        mtx.compose(top, q4, sc); branches.setMatrixAt(kb++, mtx);
+      }
       for (let c = 0; c < C; c++) {
-        const a = (c / C) * 6.28 + rand() * 0.6, r = c ? 2.2 + rand() * 2.6 : 0;
-        q4.setFromEuler(e.set(0, rand() * 6, 0)); sc.set(2.2 + rand() * 1.0, 0.7 + rand() * 0.4, 2.0 + rand() * 1.0);
-        mtx.compose(V(top.x + Math.cos(a) * r, top.y + (c ? -0.6 - r * 0.12 + rand() * 0.6 : 0.5), top.z + Math.sin(a) * r), q4, sc); crowns.setMatrixAt(k++, mtx);
+        const t = c / C, a = c * 2.4 + rand() * 0.5, r = Math.sqrt(t) * R;
+        const yy = base.y + 0.6 - (r / R) * (r / R) * 1.4 + rand() * 0.35;
+        q4.setFromEuler(e.set(0, rand() * 6, 0)); const s0 = q.mobile ? 1.35 : 1; sc.set((1.15 + rand() * 0.6) * s0, (0.6 + rand() * 0.3) * s0, (1.1 + rand() * 0.6) * s0);
+        mtx.compose(V(base.x + Math.cos(a) * r, yy, base.z + Math.sin(a) * r), q4, sc); crowns.setMatrixAt(k, mtx);
+        crowns.setColorAt(k++, cl.set(greens[Math.floor(rand() * greens.length)]));
       }
       solidCol.push(new THREE.CylinderGeometry(0.3, 0.3, h, 6).translate(x, y + h / 2, z));
     });
-    trunks.castShadow = crowns.castShadow = true; crowns.receiveShadow = true;
-    root.add(trunks, crowns);
+    trunks.castShadow = crowns.castShadow = branches.castShadow = true; crowns.receiveShadow = true;
+    root.add(trunks, branches, crowns);
   }
 
   // ---------- Parasols, transats, lampadaires (instanciés) ----------
@@ -708,8 +804,18 @@ export function buildWorld(scene, T, q) {
     parasols.forEach(([x, z, col, yy], i) => {
       const y = yy ?? terrainH(x, z).y; mtx.makeTranslation(x, y, z); poles.setMatrixAt(i, mtx); tops.setMatrixAt(i, mtx); tops.setColorAt(i, c.set(col));
     });
-    const lg = new THREE.BoxGeometry(0.7, 0.3, 1.9); lg.translate(0, 0.3, 0);
-    const lou = new THREE.InstancedMesh(lg, mats.white, loungers.length);
+    // transat : cadre en teck, matelas blanc, dossier relevé côté terre
+    const lg = (() => {
+      const parts = []; const teak = [0.55, 0.36, 0.22], cream = [0.96, 0.95, 0.91];
+      const pb = (sx, sy, sz, x, y, z, c, rx = 0) => { const g = new THREE.BoxGeometry(sx, sy, sz); if (rx) g.rotateX(rx); g.translate(x, y, z); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g); };
+      pb(0.64, 0.05, 1.95, 0, 0.3, 0, teak);
+      for (const [x, z] of [[-0.28, -0.88], [0.28, -0.88], [-0.28, 0.88], [0.28, 0.88]]) pb(0.05, 0.3, 0.05, x, 0.15, z, teak);
+      pb(0.6, 0.07, 1.25, 0, 0.36, -0.33, cream);
+      pb(0.6, 0.07, 0.72, 0, 0.55, 0.62, cream, -0.65);
+      pb(0.64, 0.05, 0.74, 0, 0.5, 0.64, teak, -0.65);
+      return mergeGeometries(parts);
+    })();
+    const lou = new THREE.InstancedMesh(lg, std({ vertexColors: true, roughness: 0.8 }), loungers.length);
     loungers.forEach(([x, z], i) => { mtx.makeTranslation(x, terrainH(x, z).y, z + 1.2); lou.setMatrixAt(i, mtx); });
     const lpG = new THREE.CylinderGeometry(0.07, 0.1, 5, 8); lpG.translate(0, 2.5, 0);
     const lhG = new THREE.SphereGeometry(0.28, 12, 8); lhG.translate(0, 5.1, 0);
