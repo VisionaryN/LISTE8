@@ -258,6 +258,8 @@ export function makeTextures(q) {
     y.fillText(text, 256, 68, 480);
     const t = toTexture(c, true, false); return t;
   };
+  // Drapeau de Monaco
+  T.flagMC = () => { const [c, x] = canvas(64); x.fillStyle = '#ce1126'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#ffffff'; x.fillRect(0, 32, 64, 32); return toTexture(c, true, false); };
   // Dessous de planche
   {
     const [c, x] = canvas(256);

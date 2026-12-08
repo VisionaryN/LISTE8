@@ -18,7 +18,7 @@ import * as M from './mapdata.js';
 const $ = (id) => document.getElementById(id);
 const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
 const PRESETS = {
-  pc: { mobile: false, texSize: 512, shadowMap: 4096, shadowArea: 45, pixelRatio: Math.min(devicePixelRatio, 2), post: true, ao: true, water: 'mirror', far: 4000, fog: 0.00028 },
+  pc: { mobile: false, texSize: 512, shadowMap: 4096, shadowArea: 45, pixelRatio: Math.min(devicePixelRatio, 2), post: true, ao: true, water: 'mirror', far: 4000, fog: 0.0002 },
   phone: { mobile: true, texSize: 256, shadowMap: 1024, shadowArea: 25, pixelRatio: Math.min(devicePixelRatio, 1.3), post: false, ao: false, water: 'simple', far: 2200, fog: 0.0008 },
 };
 let pref = null; try { pref = localStorage.getItem('larvotto-quality'); } catch {}
@@ -44,13 +44,21 @@ function start(q) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, q.far);
-  scene.fog = new THREE.FogExp2(0xc9d8e2, q.fog);
+  scene.fog = new THREE.FogExp2(0xaec8dc, q.fog);
 
   // Ciel de fin d'après-midi, soleil au sud-ouest au-dessus de la mer
-  const sky = new Sky(); sky.scale.setScalar(10000); scene.add(sky);
+  const sky = new Sky(); sky.scale.setScalar(10000);
   const su = sky.material.uniforms;
-  su.turbidity.value = 1.6; su.rayleigh.value = 2.6; su.mieCoefficient.value = 0.003; su.mieDirectionalG.value = 0.86;
-  const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 30), -1.91);
+  { // ciel visible : dégradé bleu méditerranéen (le Sky physique ne sert qu'à l'éclairage d'ambiance)
+    const g = new THREE.SphereGeometry(100, 32, 16), p = g.attributes.position, col = new Float32Array(p.count * 3);
+    const zen = new THREE.Color(0.09, 0.27, 0.78), hor = new THREE.Color(0.62, 0.80, 1.0), low = new THREE.Color(0.45, 0.62, 0.82), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const e = p.getY(i) / 100; if (e >= 0) c.copy(hor).lerp(zen, Math.pow(e, 0.55)); else c.copy(low); c.multiplyScalar(1.7); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const sm = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
+    sm.renderOrder = -1; sm.frustumCulled = false; sm.onBeforeRender = (r, sc, cam) => sm.matrixWorld.setPosition(cam.position); scene.add(sm); window.__skyMesh = sm;
+  }
+  su.turbidity.value = 0.9; su.rayleigh.value = 3.6; su.mieCoefficient.value = 0.0018; su.mieDirectionalG.value = 0.86;
+  const sun = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 38), -1.91);
   su.sunPosition.value.copy(sun);
   {
     const pm = new THREE.PMREMGenerator(renderer); const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(10000);

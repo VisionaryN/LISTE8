@@ -48,3 +48,43 @@
 
 ## Photos téléchargées (dossier references_spot/)
 Photos libres de Wikimedia Commons (licences CC BY / CC BY-SA, voir liste_photos.csv) et carte postale envoyée par l'utilisateur.
+
+## Recherche approfondie (décembre 2026) : ce qui a été intégré à la map
+
+### Disposition lue sur les photos Commons 2007-2011 (dossier references_spot/)
+- **Digue centrale** : elle part du milieu de la plage et sépare une **anse sud-ouest en croissant très marqué** de l'anse nord-est. On y voit :
+  - une rangée de **mâts aux drapeaux monégasques** le long du parapet côté large ;
+  - une **passerelle en bois à cordes** qui enjambe une coupure ;
+  - un ponton à **pédalos** ;
+  - une tête en enrochement avec une **voile blanche** ;
+  - à sa racine, un **poste de maître-nageur vitré** sur un mât.
+  - Photos : MONACO_BEACH 4 à 10.
+- **En fond de plage**, une rangée continue de **pavillons de plage bas et blancs**, avec des **chapiteaux pointus** et des **parasols carrés serrés** : rouges à l'ouest (Rose des Vents), blancs au centre, jaunes au nord-est.
+- **Au-dessus**, la promenade avec main courante, puis une masse de **pins parasols** et quelques palmiers.
+- **Derrière**, les tours de l'avenue Princesse Grace :
+  - une grande tour ronde ;
+  - des tours ocre ;
+  - une longue barre à stores orange ;
+  - une villa Belle Époque crème.
+- **Puis la falaise calcaire** de la Tête de Chien.
+- **Au nord-est** : l'hôtel Monte-Carlo Bay (crème, tours carrées) et la rotonde du Sporting.
+
+### Sources écrites (recherche web)
+- **Commerçants « historiques »** (gouv.mc, mai 2021) :
+  - les plages La Rose des Vents, Le Neptune, La Note Bleue et Miami Plage ;
+  - le Glacier Mullot, La Licorne, Le Palais du Maillot, le Larvotto Gym Center et l'École Bleue.
+  - https://en.gouv.mc/Policy-Practice/The-Economy/News/Larvotto-beach-resort-to-reopen-with-fully-refurbished-beach-and-return-of-incumbent-traders
+- **La Rose des Vents** était à l'extrémité ouest, près du Grimaldi Forum. Sa gérance s'est terminée le 30/09/2019 (Journal de Monaco).
+- **Miami Plage** était « juste derrière La Note Bleue » (HelloMonaco) : les deux étaient voisins.
+- **La Spiaggia**, plage avec un grand trampoline, était « tout au bout de la plage », probablement à l'est (HelloMonaco, Tripadvisor).
+- **Promenade inférieure** : des « cellules » commerciales numérotées. Les cellules 42-43 font environ 241 m², dans la partie ouest (Journal de Monaco 2013).
+- **Promenade haute** : trois restaurants et un kiosque à journaux (Monaco-Matin). Un article plus ancien cite aussi un **manège fermé**.
+- **Fontaine de Lartigue** : bassin de 17 m de long, 4 m de haut, vasques de bronze, cuivre et laiton. Elle a été remise en 2022 « à son emplacement d'origine, au bout de la promenade », côté est. C'est donc la fontaine de la capture MonacoInfo n° 5.
+  - https://en.gouv.mc/Policy-Practice/Culture/News/Official-unveiling-of-Lartigue-fountain-as-it-returns-to-Larvotto
+- **Plage** : 400 à 450 m, deux épis, une digue centrale et trois brise-lames d'environ 70 m au large (L'Observateur de Monaco).
+
+### Encore incertain
+- La position exacte du Neptune.
+- L'emplacement du manège.
+- Le nombre exact d'escaliers.
+- Les « 4 marches de la Rose des Vents » : je n'ai trouvé aucune trace écrite. La disposition suit ta description.
