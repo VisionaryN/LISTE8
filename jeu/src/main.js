@@ -9,7 +9,8 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { makeTextures } from './textures.js';
-import { buildWorld } from './world.js';
+import { buildWorld, meshStats } from './world.js';
+import { MeshoptSimplifier } from 'meshoptimizer';
 import { Player } from './player.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
@@ -32,7 +33,7 @@ $('play').addEventListener('click', () => {
   try { localStorage.setItem('larvotto-quality', chosen); } catch {}
   sfx.init(); sfx.resume();
   $('start').classList.add('loading'); $('play').textContent = 'Chargement de la map…';
-  setTimeout(() => start(PRESETS[chosen]), 30);
+  setTimeout(() => MeshoptSimplifier.ready.catch(() => {}).then(() => start(PRESETS[chosen])), 30);
 });
 
 function start(q) {
@@ -84,6 +85,7 @@ function start(q) {
 
   const T = makeTextures(q);
   const world = buildWorld(scene, T, q);
+  console.log(`meshoptimizer : ${meshStats.before} → ${meshStats.after} triangles`);
 
   // Mer
   let water;
@@ -132,6 +134,9 @@ function start(q) {
       else if (e === 'bail') { sfx.bail(); ui.popup(d, true); } else if (e === 'splash') sfx.splash();
     },
   });
+  // Passants (Recast/Detour), chargés après le démarrage
+  let crowd = null;
+  setTimeout(() => import('./crowd.js').then((m) => m.startCrowd(scene, world, q, () => player)).then((c) => { crowd = c; window.__crowd = c; }).catch((e) => console.warn('passants indisponibles', e)), 400);
   const sp = M.spawns.find((s) => s.name.startsWith('Les 4 marches')) || M.spawns[0]; player.spawn(sp.p, sp.h);
   ui.spawns((s) => { player.spawn(s.p, s.h); camYaw = s.h; resume(); });
 
@@ -187,6 +192,7 @@ function start(q) {
     const STEP = 1 / 120; let first = true;
     while (acc >= STEP) { player.update(STEP, first ? inp : { ...inp, pop: null, respawn: false }, time); first = false; acc -= STEP; }
     updateCamera(dt);
+    if (crowd) crowd.update(dt);
     if (water.material.uniforms) water.material.uniforms.time.value += dt * 0.5; else water.material.normalMap.offset.set(time * 0.01, time * 0.006);
     const nearSea = Math.max(0, Math.min(1, 1 - (player.pos.z - 0) / 60));
     sfx.update(time, player.speed, player.surface, player.state, nearSea);
@@ -203,7 +209,7 @@ function makeUI(world) {
   const comboEl = $('combo'), pop = $('popup'), zone = $('zone'), spd = $('speed');
   // mini-carte
   const mm = $('minimap'), ctx = mm.getContext('2d');
-  const X0 = -90, X1 = 720, Z0 = -110, Z1 = 70;
+  const X0 = -175, X1 = 720, Z0 = -110, Z1 = 70;
   const W = mm.width, H = mm.height; const sx = W / (X1 - X0), sz = H / (Z1 - Z0);
   const px = (x) => (x - X0) * sx, pz = (z) => (Z1 - z) * sz;
   const base = document.createElement('canvas'); base.width = W; base.height = H; const b = base.getContext('2d');
@@ -211,9 +217,9 @@ function makeUI(world) {
   b.fillStyle = '#e8d3a2';
   for (let x = X0; x < X1; x += 2) for (let z = Z0; z < 8; z += 2) { const t = world.terrainH(x, z); if (t.sand && t.y > M.WATER) b.fillRect(px(x), pz(z), 2 * sx + 0.5, 2 * sz + 0.5); }
   for (const [x0, x1, z0, z1, , m] of M.slabs) { b.fillStyle = m === 'asphalt' ? '#4a4d52' : m === 'wood' ? '#a77b52' : m === 'esplanade' ? '#f4f1ea' : '#d8cfc3'; b.fillRect(px(x0), pz(z1), (x1 - x0) * sx, (z1 - z0) * sz); }
-  b.fillStyle = '#7d8f9c'; b.fillRect(px(-65), pz(24), 110 * sx, 64 * sz);
+  b.fillStyle = '#9aa8b2'; b.beginPath(); M.GRIMALDI.forEach(([x, z], i) => (i ? b.lineTo(px(x), pz(z)) : b.moveTo(px(x), pz(z)))); b.closePath(); b.fill();
   b.fillStyle = '#f4f2ec'; b.fillRect(px(600), pz(40), 90 * sx, 38 * sz);
-  b.fillStyle = '#6e9a4f'; b.fillRect(px(62), pz(20), 42 * sx, 20 * sz);
+  b.fillStyle = '#6e9a4f'; b.fillRect(px(-153), pz(20), 42 * sx, 20 * sz);
   for (const r of M.restaurants) { b.fillStyle = r.color; b.fillRect(px(r.x0), pz(8), (r.x1 - r.x0) * sx, 13 * sz); }
   let fpsShown = false;
   const api = {

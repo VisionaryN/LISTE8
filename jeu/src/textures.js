@@ -125,7 +125,7 @@ export function makeTextures(q) {
     x.fillStyle = '#e8e6da';
     const lane = (v, dashed) => { for (let u = 0; u < S; u += dashed ? S / 4 : S) x.fillRect(u, v * S - 2, dashed ? S / 8 : S, 4); };
     lane(0.04, false); lane(0.96, false); lane(0.27, true); lane(0.73, true);
-    x.fillStyle = '#d9b43a'; x.fillRect(0, S / 2 - 5, S, 3); x.fillRect(0, S / 2 + 2, S, 3);
+    x.fillRect(0, S / 2 - 2, S, 4); // ligne blanche continue au milieu (pas de jaune à Monaco)
     T.asphalt = { map: toTexture(c), normalMap: normalFromHeight(h.map((v) => v + rand() * 0.2), S, 3) };
   }
   // Bois de terrasse
@@ -345,6 +345,7 @@ export function makeTextures(q) {
     const [c, x] = canvas(512); c.height = 128;
     const y = c.getContext('2d');
     y.fillStyle = bg; y.fillRect(0, 0, 512, 128);
+    y.translate(512, 0); y.scale(-1, 1); // texte écrit à l'envers : l'image du jeu est retournée (voir mapdata.js)
     y.fillStyle = fg; y.font = 'bold 64px Georgia, serif'; y.textAlign = 'center'; y.textBaseline = 'middle';
     y.fillText(text, 256, 68, 480);
     const t = toTexture(c, true, false); return t;
@@ -356,7 +357,7 @@ export function makeTextures(q) {
     const [c, x] = canvas(256);
     const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, '#e2412f'); g.addColorStop(0.5, '#f2b632'); g.addColorStop(1, '#1f7fb8');
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    x.fillStyle = '#fff'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center'; x.fillText('LARVOTTO', 128, 140);
+    x.fillStyle = '#fff'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center'; x.save(); x.translate(256, 0); x.scale(-1, 1); x.fillText('LARVOTTO', 128, 140); x.restore();
     T.deck = toTexture(c, true, false);
   }
   return T;

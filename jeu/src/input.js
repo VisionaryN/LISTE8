@@ -95,7 +95,8 @@ export class Input {
       if (this.pad.active) { const r = this.pad.move(rx, ry, t); if (r) { this.pop = r.trick; this.charge = r.charge; } if (Math.hypot(rx, ry) < 12) this.pad.end(); }
       crouch = crouch || this.pad.crouch;
     }
-    steer = Math.max(-1, Math.min(1, steer));
+    // l'image est retournée horizontalement (voir mapdata.js) : on inverse la direction pour que « droite » tourne à droite à l'écran
+    steer = -Math.max(-1, Math.min(1, steer));
     const out = { steer, push, brake, manual, crouch, pop: this.pop, charge: this.charge, balance: steer, respawn: this.respawn };
     this.pop = null; this.charge = 0; this.respawn = false;
     return out;

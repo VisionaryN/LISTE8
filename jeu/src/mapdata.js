@@ -2,6 +2,11 @@
 // Unités : mètres. Axe x : du Grimaldi Forum (sud-ouest) vers le Méridien (nord-est).
 // Axe z : positif vers l'intérieur des terres (avenue Princesse Grace), négatif vers la mer. y : hauteur.
 // Les positions sont approximatives : à corriger avec les photos et le plan de 2019.
+// ATTENTION : ce repère (x vers le nord-est, z vers le nord-ouest, y vers le haut) est un repère « miroir »
+// par rapport à la réalité. Plutôt que de tout recalculer, l'image du jeu est retournée horizontalement
+// (canvas#c en scaleX(-1) dans index.html), la direction est inversée (input.js), les textes sont écrits
+// à l'envers (textures.js). La mini-carte (vue de dessus, x à droite, z en haut) est déjà dans le bon sens. Résultat : face à la mer,
+// le Grimaldi Forum est bien à droite (sud-ouest) et le Méridien à gauche (nord-est), comme en vrai.
 
 export const Y_UP = 7.15;   // niveau haut : promenade le long de l'avenue Princesse Grace
 export const Y_LOW = 4.15;  // niveau du milieu : la grande esplanade (le spot), 3 m sous la promenade haute
@@ -21,11 +26,12 @@ export const coves = [
 
 // Dalles praticables : [x0, x1, z0, z1, y, matériau]
 export const slabs = [
-  [-70, 598, 26, 40, Y_UP, 'pavers'],          // promenade haute
-  [-70, 55, 24, 26, Y_UP, 'pavers'],           // parvis du Grimaldi Forum (raccord)
-  [55, 110, -5, 26, Y_UP, 'pavers'],           // plateau du jardin japonais
-  [-150, 780, 40, 54, Y_UP - 0.15, 'asphalt'], // avenue Princesse Grace
-  [-150, 780, 54, 61, Y_UP, 'concrete'],       // trottoir côté immeubles
+  [-170, 598, 32, 40, Y_UP, 'pavers'],         // promenade haute (le long du Grimaldi Forum puis au-dessus du mur rose)
+  [86, 598, 26, 32, Y_UP, 'pavers'],           // promenade haute, côté esplanade
+  [96, 110, -5, 26, Y_UP, 'pavers'],           // parvis au bout du Grimaldi Forum (au-dessus de la digue sud)
+  [-170, -92, -5, 32, Y_UP, 'pavers'],         // plateau du jardin japonais (au sud-ouest du Forum, comme en vrai)
+  [-170, 780, 40, 54, Y_UP - 0.15, 'asphalt'], // avenue Princesse Grace
+  [-170, 780, 54, 61, Y_UP, 'concrete'],       // trottoir côté immeubles
   [598, 780, 26, 40, Y_UP, 'concrete'],        // trottoir devant le Méridien
   [110, 578, 8, 26, Y_LOW, 'esplanade'],       // la grande esplanade en pierre polie
   [112, 132, -55, 8, Y_BEACH, 'concrete'],     // digue sud
@@ -34,6 +40,13 @@ export const slabs = [
   [338, 346, -43, 0, Y_BEACH + 0.3, 'concrete'],   // digue centrale (racine)
   [598, 700, -8, 2, Y_BEACH, 'wood'],          // terrasse du Méridien
 ];
+
+// Grimaldi Forum : empreinte réelle (OpenStreetMap, © contributeurs OSM, ODbL), dans le repère du jeu.
+// Le bâtiment occupe toute la pointe entre le jardin japonais et le début de l'esplanade.
+export const GRIMALDI = [[86.7, 32.4], [-42.6, 32.1], [-51, 17.8], [-54.1, 13.6], [-57.3, 16.8], [-72.2, 17.6], [-79, 23.8], [-90.1, 9.2],
+  [-87.7, -4], [-84.8, -16.6], [-80.6, -20.9], [-47.4, -52.9], [-34.1, -37.8], [-25.1, -45.3], [-7.9, -48.1], [8.5, -59.7], [15.7, -55.9],
+  [21.4, -55.9], [34.5, -65.5], [51.3, -51.4], [58.5, -47.2], [65.6, -45.4], [72.7, -36.5], [88.2, -33.8], [102.1, -28.6], [106.3, -22.2],
+  [106.8, -15.6], [93.9, 28.2]];
 
 // Têtes de digues arrondies : [x, z, rayon]
 export const jettyHeads = [[122, -55, 10], [588, -55, 10]];
@@ -95,16 +108,16 @@ export const spawns = [
   { name: 'L\'esplanade (vue vers l\'est)', p: [215, Y_LOW, 18], h: Math.PI / 2 },
   { name: 'La fontaine de Lartigue', p: [530, Y_LOW, 17], h: Math.PI / 2 },
   { name: 'Promenade haute', p: [270, Y_UP, 31], h: Math.PI / 2 },
-  { name: 'Parvis du Grimaldi Forum', p: [0, Y_UP, 33], h: Math.PI / 2 },
-  { name: 'Jardin japonais', p: [82, Y_UP, 20], h: Math.PI / 2 },
+  { name: 'Parvis du Grimaldi Forum', p: [20, Y_UP, 36], h: Math.PI / 2 },
+  { name: 'Jardin japonais', p: [-132, Y_UP, 26], h: Math.PI / 2 },
   { name: 'Plage du Larvotto', p: [300, Y_BEACH + 0.3, -14], h: Math.PI / 2 },
   { name: 'Digue centrale (drapeaux)', p: [342, Y_BEACH + 0.3, -4], h: Math.PI },
   { name: 'Terrasse du Méridien', p: [610, Y_BEACH, -3], h: Math.PI / 2 },
 ];
 
 export function zoneName(x, y, z) {
-  if (x < 50) return 'Grimaldi Forum';
-  if (x < 112 && y > 5) return 'Jardin japonais';
+  if (x < -95 && y > 5) return 'Jardin japonais';
+  if (x < 110) return 'Grimaldi Forum';
   if (x > 598) return 'Le Méridien Beach Plaza';
   if (z > 40 && y > 5) return 'Avenue Princesse Grace';
   if (y > Y_UP - 0.6 && z > 25.9) return 'Promenade haute';

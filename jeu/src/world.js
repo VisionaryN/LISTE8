@@ -1,10 +1,24 @@
 // Construction du monde 3D à partir de mapdata.js : géométrie, matériaux, collisions, rails.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import * as M from './mapdata.js';
 import { rand } from './textures.js';
 import OSM from './osm_buildings.json';
+import { MeshoptSimplifier } from 'meshoptimizer';
+
+// Simplification meshoptimizer (zeux/meshoptimizer, MIT) : supprime les triangles inutiles des grandes grilles
+// (fonds marins plats, pentes régulières) en gardant l'erreur sous `err` mètres. Les attributs (UV, couleurs,
+// normales) restent ceux des sommets d'origine : seul l'index change.
+export const meshStats = { before: 0, after: 0 };
+function simplifyGrid(g, err) {
+  if (!MeshoptSimplifier.supported) return g;
+  const idx = new Uint32Array(g.index.array), pos = g.attributes.position.array;
+  const [out] = MeshoptSimplifier.simplify(idx, pos instanceof Float32Array ? pos : new Float32Array(pos), 3, 0, err, ['ErrorAbsolute', 'LockBorder']);
+  meshStats.before += idx.length / 3; meshStats.after += out.length / 3;
+  g.setIndex(new THREE.BufferAttribute(out, 1));
+  return g;
+}
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -129,8 +143,8 @@ export function buildWorld(scene, T, q) {
   }
   const { Y_UP, Y_LOW, Y_BEACH } = M;
   // Bordures de trottoir (grindables)
-  rail(V(-150, Y_UP, 40.02), V(780, Y_UP, 40.02), 'ledge');
-  rail(V(-150, Y_UP, 53.98), V(780, Y_UP, 53.98), 'ledge');
+  rail(V(-170, Y_UP, 40.02), V(780, Y_UP, 40.02), 'ledge');
+  rail(V(-170, Y_UP, 53.98), V(780, Y_UP, 53.98), 'ledge');
   for (const [x, z, r] of M.jettyHeads) cyl(x, z, -3, Y_BEACH, r, 'concrete', {}, 40);
   // Bords des digues
   rail(V(112.05, Y_BEACH, -55), V(112.05, Y_BEACH, 8), 'ledge'); rail(V(131.95, Y_BEACH, -55), V(131.95, Y_BEACH, 8), 'ledge');
@@ -238,7 +252,7 @@ export function buildWorld(scene, T, q) {
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), std({ map: T.awning(sh.fg), side: THREE.DoubleSide, roughness: 0.8 }));
     aw.material.map.repeat.set(3, 1); aw.position.set(x, Y_LOW + 2.35, z - 0.65); aw.rotation.x = -Math.PI / 2 + 0.9; root.add(aw);
   }
-  // Mur de soutènement côté ouest (sous le jardin japonais)
+  // Mur de soutènement côté ouest (sous le parvis du bout du Forum)
   box(108, 110, -3, Y_UP, -5, 26, 'wallstone');
 
   // ---------- Esplanade : bancs, rebords du spot, flatbar ----------
@@ -434,16 +448,16 @@ export function buildWorld(scene, T, q) {
   }
 
   // ---------- Promenade haute : bancs, kiosques, sculptures ----------
-  for (let x = -50; x < 595; x += 22) {
+  for (let x = -160; x < 595; x += 22) {
     if (M.sculptures.some((s) => Math.abs(s.x - x) < 6) || M.kiosks.some((k) => Math.abs(k.x - x) < 6)) continue;
     if (openings.some(([a, b]) => x > a - 3 && x < b + 3)) continue;
-    if (x >= 110) bench(x, Y_UP, 26.7, 27.45); else bench(x, Y_UP, 28.4, 29.15);
+    if (x >= 110) bench(x, Y_UP, 26.7, 27.45); else if (x < 86) bench(x, Y_UP, 33.0, 33.75);
   }
-  for (let x = -60, i = 0; x < 595; x += 10, i++) if (Math.abs(x - M.carousel.x) > 7) (i % 3 ? pineSpots : palmSpots).push([x + (i % 2) * 1.5, Y_UP, 37.2 - (i % 2) * 1.2, 1]);
+  for (let x = -165, i = 0; x < 595; x += 10, i++) if (Math.abs(x - M.carousel.x) > 7) (i % 3 ? pineSpots : palmSpots).push([x + (i % 2) * 1.5, Y_UP, 37.2 - (i % 2) * 1.2, 1]);
   for (let x = -140; x < 780; x += 11) pineSpots.push([x + 8 + (x % 3), Y_UP, 58.3 + (x % 2) * 0.8, 1]);
   for (let x = -140; x < 780; x += 22) palmSpots.push([x, Y_UP, 57.5, 0.9]);
   const lamps = [];
-  for (let x = -60; x < 780; x += 25) lamps.push([x, 39.3]);
+  for (let x = -160; x < 780; x += 25) lamps.push([x, 39.3]);
   for (const k of M.kiosks) {
     box(k.x - k.w / 2, k.x + k.w / 2, Y_UP, Y_UP + 2.8, k.z - k.d / 2, k.z + k.d / 2, 'stucco');
     const s = new THREE.Mesh(new THREE.PlaneGeometry(k.w, 0.9), std({ map: T.sign(k.name, k.color, '#5a2a35') }));
@@ -495,24 +509,75 @@ export function buildWorld(scene, T, q) {
     }
   }
 
-  // ---------- Grimaldi Forum ----------
-  box(-65, 45, -3, 9, -40, 24, 'stone');
+  // ---------- Grimaldi Forum (empreinte OSM réelle) ----------
+  // Socle blanc à bandeaux vitrés posé sur la mer, toit-terrasse au niveau de la promenade,
+  // et la grande verrière inclinée en « proue » qui regarde l'avenue et le Larvotto.
   {
-    const s = new THREE.Shape([new THREE.Vector2(-20, 9), new THREE.Vector2(35, 9), new THREE.Vector2(10, 24)]);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 100, bevelEnabled: false });
-    g.rotateY(Math.PI / 2); g.translate(-60, 0, 0); // profil dans le plan z-y, extrudé selon x
-    const pg = worldUV(g, 4);
-    const m = new THREE.Mesh(pg, mats.glass); m.castShadow = true; root.add(m);
-    // structure métallique (montants)
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(20, 2.4), std({ map: T.sign('GRIMALDI FORUM', '#ffffff', '#1d2a36') }));
-    sign.position.set(-10, M.Y_UP + 3, 24.05); root.add(sign);
-    box(-20, 0, M.Y_UP, 9.2, 23, 24.2, 'glass', { collide: true }); // entrée vitrée
+    let P = M.GRIMALDI.slice(); let A = 0;
+    for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; }
+    if (A < 0) P = P.reverse();
+    const yTop = M.Y_UP + 1.2, yb = -3;
+    const walls = (y0, y1, mat, out, collide) => {
+      const pos = [], uv = []; let per = 0;
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+        const nx = dz / L * out, nz = -dx / L * out;
+        const ax = a[0] + nx, az = a[1] + nz, bx = b[0] + nx, bz = b[1] + nz;
+        pos.push(ax, y0, az, ax, y1, az, bx, y0, bz, bx, y0, bz, ax, y1, az, bx, y1, bz);
+        uv.push(per / 4, y0 / 4, per / 4, y1 / 4, (per + L) / 4, y0 / 4, (per + L) / 4, y0 / 4, per / 4, y1 / 4, (per + L) / 4, y1 / 4); per += L;
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+      add(g, mat, { uvDone: true, collide });
+    };
+    walls(yb, yTop, 'white', 0, true);
+    walls(M.Y_BEACH + 1.2, M.Y_BEACH + 3.6, 'glass', 0.06, false); // bandeaux vitrés
+    walls(M.Y_BEACH + 4.4, M.Y_UP - 0.2, 'glass', 0.06, false);
+    walls(yTop, yTop + 0.25, 'darkmetal', 0.1, false);            // couvertine
+    // toit-terrasse
+    const tris = THREE.ShapeUtils.triangulateShape(P.map(([x, z]) => new THREE.Vector2(x, z)), []);
+    const rp = [];
+    for (const [i, j, k] of tris) { const t = [P[i], P[j], P[k]]; const cy = (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]); for (const m of (cy >= 0 ? [0, 1, 2] : [0, 2, 1])) rp.push(t[m][0], yTop, t[m][1]); }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.computeVertexNormals();
+    add(rg, 'stone');
+    // jardinières vertes sur le toit
+    for (const [x0, x1, z0, z1] of [[-70, -20, -20, 5], [-10, 40, -35, -12], [55, 85, -25, -5]]) box(x0, x1, yTop, yTop + 0.5, z0, z1, 'leaf', { collide: false });
+    // la verrière : triangle incliné (haut côté avenue, bas vers la mer) avec ses faces verticales vitrées
+    const Va = [-36, 30.5], Vb = [88, 30], Vc = [42, -22];
+    const ha = yTop + 21, hb = yTop + 12, hc = yTop;
+    const gp = [
+      Va[0], ha, Va[1], Vc[0], hc, Vc[1], Vb[0], hb, Vb[1],                          // pan incliné
+      Va[0], yTop, Va[1], Vb[0], yTop, Vb[1], Va[0], ha, Va[1], Vb[0], yTop, Vb[1], Vb[0], hb, Vb[1], Va[0], ha, Va[1], // façade côté avenue
+      Vb[0], yTop, Vb[1], Vc[0], hc, Vc[1], Vb[0], hb, Vb[1],                        // pignon est
+      Vc[0], hc, Vc[1], Va[0], yTop, Va[1], Va[0], ha, Va[1],                        // pignon ouest
+    ];
+    const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); vg.computeVertexNormals();
+    const vm = new THREE.Mesh(worldUV(vg, 3), new THREE.MeshPhysicalMaterial({ color: 0xb4d8cc, map: T.glass, metalness: 0.35, roughness: 0.03, transparent: true, opacity: 0.7, envMapIntensity: 1.8, clearcoat: 1, side: THREE.DoubleSide }));
+    root.add(vm); solidCol.push(vg);
+    // ossature : montants de la façade et arêtes
+    const beam = (a, b, r = 0.18) => { const d = b.clone().sub(a), L = d.length(); const g = new THREE.CylinderGeometry(r, r, L, 6); g.translate(0, L / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); add(g, 'metal', { collide: false }); };
+    beam(V(Va[0], ha, Va[1]), V(Vb[0], hb, Vb[1]), 0.35); beam(V(Va[0], ha, Va[1]), V(Vc[0], hc, Vc[1]), 0.35); beam(V(Vb[0], hb, Vb[1]), V(Vc[0], hc, Vc[1]), 0.35);
+    for (let t = 0.0625; t < 1; t += 0.0625) {
+      const x = Va[0] + (Vb[0] - Va[0]) * t, z = Va[1] + (Vb[1] - Va[1]) * t, h = ha + (hb - ha) * t;
+      beam(V(x, yTop, z + 0.05), V(x, h, z + 0.05), 0.08);
+      beam(V(x, h, z), V(Vc[0] + (x - Vc[0]) * 0.02, hc, Vc[1] + (z - Vc[1]) * 0.02), 0.07);
+    }
+    // drapeaux devant l'entrée (photo 2006)
+    for (let x = -30; x <= 70; x += 8) { cyl(x, 33.2, M.Y_UP, M.Y_UP + 11, 0.07, 'metal', { collide: false }, 8); const f = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.2), std({ map: T.flagMC(), side: THREE.DoubleSide, roughness: 0.8 })); f.position.set(x + 0.75, M.Y_UP + 9.6, 33.2); root.add(f); }
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(22, 2.4), std({ map: T.sign('GRIMALDI FORUM', '#ffffff', '#1d2a36'), roughness: 0.5 }));
+    sign.position.set(20, yTop + 2.2, 31.1); sign.rotation.y = 0.004; root.add(sign);
+    // enrochement au pied, côté mer
+    const rk = new THREE.Group();
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length]; if ((a[1] + b[1]) / 2 > 0) continue;
+      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = dz / L, nz = -dx / L;
+      for (let t = 0; t < L; t += 4) { const r = 1.6 + ((i * 7 + t) % 5) * 0.3; const g = new THREE.IcosahedronGeometry(r, 0); g.translate(a[0] + dx * t / L + nx * 2.2, -0.4, a[1] + dz * t / L + nz * 2.2); add(g, 'rock', { collide: false }); }
+    }
   }
 
   // ---------- Jardin japonais ----------
   {
-    const x0 = 62, x1 = 104, z0 = 0, z1 = 20, h = 0.5;
-    const gaps = [[80, 86]];
+    const x0 = -153, x1 = -111, z0 = 0, z1 = 20, h = 0.5;
+    const gaps = [[-135, -129]];
     // murets (ledges) avec entrées
     const wall = (a, b, z) => { let x = a; for (const [g0, g1] of gaps) { if (z === z1 && g0 > x) { box(x, g0, M.Y_UP, M.Y_UP + h, z - 0.3, z + 0.3, 'stone'); rail(V(x, M.Y_UP + h, z), V(g0, M.Y_UP + h, z), 'ledge'); x = g1; } } box(x, b, M.Y_UP, M.Y_UP + h, z - 0.3, z + 0.3, 'stone'); rail(V(x, M.Y_UP + h, z), V(b, M.Y_UP + h, z), 'ledge'); };
     wall(x0, x1, z1); wall(x0, x1, z0);
@@ -522,22 +587,21 @@ export function buildWorld(scene, T, q) {
     lawn.rotation.x = -Math.PI / 2; lawn.position.set((x0 + x1) / 2, M.Y_UP + 0.02, (z0 + z1) / 2); lawn.receiveShadow = true; root.add(lawn);
     // bassin
     const pond = new THREE.Mesh(new THREE.CircleGeometry(6, 40), std({ color: 0x2d6b74, roughness: 0.05, metalness: 0.2 }));
-    pond.rotation.x = -Math.PI / 2; pond.scale.set(1.4, 1, 1); pond.position.set(78, M.Y_UP + 0.04, 9); root.add(pond);
-    cyl(78, 9, M.Y_UP, M.Y_UP + 0.25, 0.1, 'stone', { collide: false });
+    pond.rotation.x = -Math.PI / 2; pond.scale.set(1.4, 1, 1); pond.position.set(-137, M.Y_UP + 0.04, 9); root.add(pond);
+    cyl(-137, 9, M.Y_UP, M.Y_UP + 0.25, 0.1, 'stone', { collide: false });
     // pont rouge
-    const br = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.25, 8, 24, Math.PI), mats.redwood); br.position.set(78, M.Y_UP - 1.4, 9); br.scale.set(1, 0.6, 1); br.rotation.y = Math.PI / 2; root.add(br);
+    const br = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.25, 8, 24, Math.PI), mats.redwood); br.position.set(-137, M.Y_UP - 1.4, 9); br.scale.set(1, 0.6, 1); br.rotation.y = Math.PI / 2; root.add(br);
     // lanternes de pierre, arbres taillés
-    for (const [x, z] of [[68, 4], [68, 16], [92, 5], [96, 15], [88, 11]]) { cyl(x, z, M.Y_UP, M.Y_UP + 1.2, 0.18, 'stone'); box(x - 0.45, x + 0.45, M.Y_UP + 1.2, M.Y_UP + 1.6, z - 0.45, z + 0.45, 'stone'); }
-    for (const [x, z, r] of [[65, 10, 1.6], [100, 4, 1.9], [99, 17, 1.4], [72, 18, 1.2], [90, 2, 1.3]]) {
+    for (const [x, z] of [[-147, 4], [-147, 16], [-123, 5], [-119, 15], [-127, 11]]) { cyl(x, z, M.Y_UP, M.Y_UP + 1.2, 0.18, 'stone'); box(x - 0.45, x + 0.45, M.Y_UP + 1.2, M.Y_UP + 1.6, z - 0.45, z + 0.45, 'stone'); }
+    for (const [x, z, r] of [[-150, 10, 1.6], [-115, 4, 1.9], [-116, 17, 1.4], [-143, 18, 1.2], [-125, 2, 1.3]]) {
       cyl(x, z, M.Y_UP, M.Y_UP + 1.4, 0.15, 'roof');
       const t = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mats.leaf); t.scale.set(1.3, 0.6, 1.3); t.position.set(x, M.Y_UP + 1.8, z); t.castShadow = true; root.add(t);
     }
     // maison de thé
-    box(94, 101, M.Y_UP, M.Y_UP + 2.6, 8, 13, 'wood');
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.5, 2, 4), mats.roof); roof.rotation.y = Math.PI / 4; roof.position.set(97.5, M.Y_UP + 3.6, 10.5); roof.scale.set(1, 1, 0.8); roof.castShadow = true; root.add(roof);
+    box(-121, -114, M.Y_UP, M.Y_UP + 2.6, 8, 13, 'wood');
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(5.5, 2, 4), mats.roof); roof.rotation.y = Math.PI / 4; roof.position.set(-117.5, M.Y_UP + 3.6, 10.5); roof.scale.set(1, 1, 0.8); roof.castShadow = true; root.add(roof);
     // garde-corps côté mer
-    box(55, 110, M.Y_UP, M.Y_UP + 0.95, -5.2, -4.9, 'darkmetal'); rail(V(55, M.Y_UP + 0.95, -5.05), V(110, M.Y_UP + 0.95, -5.05));
-    railVisual(V(55, M.Y_UP + 0.95, -5.05), V(110, M.Y_UP + 0.95, -5.05));
+    for (const [a, b] of [[-170, -92], [96, 110]]) { box(a, b, M.Y_UP, M.Y_UP + 0.95, -5.2, -4.9, 'darkmetal'); rail(V(a, M.Y_UP + 0.95, -5.05), V(b, M.Y_UP + 0.95, -5.05)); railVisual(V(a, M.Y_UP + 0.95, -5.05), V(b, M.Y_UP + 0.95, -5.05)); }
   }
 
   // ---------- Le Méridien Beach Plaza ----------
@@ -554,7 +618,7 @@ export function buildWorld(scene, T, q) {
     for (let z = -12; z > -26; z -= 4.5) for (let x = 600; x < 695; x += 5) { parasols.push([x, z, '#f4f1ea']); loungers.push([x + 1.2, z, 0]); }
   }
   // Limites invisibles
-  box(-82, -80, -3, 40, -40, 70, 'concrete', { collide: true }); batches.concrete.pop();
+  box(-172, -170, -3, 40, -40, 70, 'concrete', { collide: true }); batches.concrete.pop();
   box(770, 772, -3, 40, -40, 70, 'concrete', { collide: true }); batches.concrete.pop();
 
   // ---------- Immeubles le long de l'avenue ----------
@@ -672,7 +736,7 @@ export function buildWorld(scene, T, q) {
 
   // ---------- Colline urbaine puis montagne (Tête de Chien, Mont Agel) : jardins, garrigue, falaises calcaires ----------
   {
-    const g = new THREE.PlaneGeometry(4400, 3000, q.mobile ? 140 : 300, q.mobile ? 90 : 190); g.rotateX(-Math.PI / 2); g.translate(300, 0, 61 + 1500);
+    const g = new THREE.PlaneGeometry(4400, 3000, q.mobile ? 220 : 400, q.mobile ? 150 : 270); g.rotateX(-Math.PI / 2); g.translate(300, 0, 61 + 1500);
     const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, backY(x, z)); uv.setXY(i, x / 70, z / 70); }
     g.computeVertexNormals();
@@ -685,7 +749,7 @@ export function buildWorld(scene, T, q) {
       const green = [0.07 + nz * 0.05, 0.1 + nz * 0.06, 0.05 + nz * 0.03], stone = [0.27 + nz * 0.14, 0.26 + nz * 0.14, 0.24 + nz * 0.12], town = [0.42, 0.39, 0.35];
       for (let k = 0; k < 3; k++) { let v = green[k] * (1 - rock) + stone[k] * rock; v = v * (1 - urb * 0.7) + town[k] * urb * 0.7; col[i * 3 + k] = v; }
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); simplifyGrid(g, q.mobile ? 2.5 : 0.6);
     const m = new THREE.Mesh(g, std({ vertexColors: true, roughness: 1 }));
     m.receiveShadow = true; root.add(m);
   }
@@ -702,7 +766,7 @@ export function buildWorld(scene, T, q) {
     return { y: z < -150 ? -9 : -5, sand: false };
   }
   {
-    const W = 950, D = 520, sx = q.mobile ? 320 : 640, sz = q.mobile ? 170 : 340;
+    const W = 950, D = 520, sx = q.mobile ? 480 : 760, sz = q.mobile ? 260 : 420; // grille fine, allégée ensuite par meshoptimizer
     const g = new THREE.PlaneGeometry(W, D, sx, sz); g.rotateX(-Math.PI / 2); g.translate(325, 0, 12 - D / 2);
     const p = g.attributes.position; const col = new Float32Array(p.count * 3); const uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {
@@ -711,7 +775,7 @@ export function buildWorld(scene, T, q) {
       col[i * 3] = 1 - d * 0.55; col[i * 3 + 1] = 1 - d * 0.1; col[i * 3 + 2] = 1 - d * 0.05;
       uv.setXY(i, x / 1.8, z / 1.8);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); simplifyGrid(g, 0.03);
     const m = new THREE.Mesh(g, std({ map: PBR('sand_diff', 1), normalMap: PBR('sand_nor', 0), normalScale: new THREE.Vector2(0.45, 0.45), color: 0xfff6ea, vertexColors: true, roughness: 0.95 }));
     m.receiveShadow = true; root.add(m);
   }
@@ -752,7 +816,7 @@ export function buildWorld(scene, T, q) {
     const n = pineSpots.length, C = q.mobile ? 14 : 34, NB = 3;
     const trunkG = new THREE.CylinderGeometry(0.2, 0.32, 1, 7, 1); trunkG.translate(0, 0.5, 0);
     const brG = new THREE.CylinderGeometry(0.07, 0.13, 1, 5, 1); brG.translate(0, 0.5, 0);
-    const crownG = new THREE.IcosahedronGeometry(1, 1);
+    let crownG = new THREE.IcosahedronGeometry(1, 1);
     { // amas d'aiguilles irrégulier, plus sombre dessous
       const p = crownG.attributes.position, col = new Float32Array(p.count * 3); seedRand(13);
       const off = new Map();
@@ -762,7 +826,16 @@ export function buildWorld(scene, T, q) {
         const s = off.get(key); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * (p.getY(i) < 0 ? 0.55 : 1), p.getZ(i) * s);
       }
       for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (p.getY(i) + 0.6) / 1.4)); const v = 0.45 + t * 0.6; col.set([v, v, v * 0.95], i * 3); }
-      crownG.setAttribute('color', new THREE.BufferAttribute(col, 3)); crownG.computeVertexNormals();
+      crownG.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      if (q.mobile && MeshoptSimplifier.supported) { // téléphone : couronnes allégées de moitié par meshoptimizer
+        crownG.deleteAttribute('normal'); crownG.deleteAttribute('uv');
+        const mg = mergeVertices(crownG, 1e-3);
+        const [out] = MeshoptSimplifier.simplify(new Uint32Array(mg.index.array), mg.attributes.position.array, 3, 42 * 3, 0.2);
+        meshStats.before += mg.index.count / 3 * pineSpots.length * C; meshStats.after += out.length / 3 * pineSpots.length * C;
+        mg.setIndex(new THREE.BufferAttribute(out, 1)); crownG = mg.toNonIndexed();
+        const u = new Float32Array(crownG.attributes.position.count * 2); crownG.setAttribute('uv', new THREE.BufferAttribute(u.map((_, i) => crownG.attributes.position.array[Math.floor(i / 2) * 3 + (i % 2 ? 1 : 0)] * 0.5 + 0.5), 2));
+      }
+      crownG.computeVertexNormals();
     }
     const barkM = std({ map: PBR('bark_diff', 1), normalMap: PBR('bark_nor', 0), color: 0xa08070, roughness: 0.95 });
     const trunks = new THREE.InstancedMesh(trunkG, barkM, n), branches = new THREE.InstancedMesh(brG, barkM, n * NB);
@@ -907,7 +980,25 @@ export function buildWorld(scene, T, q) {
   });
   function railsNear(x, z) { const k = key(Math.floor(x / 20), Math.floor(z / 20)); return (grid.get(k) || []).map((i) => rails[i]); }
 
-  return { root, groundAt, wallHit, cameraBlock, railsNear, rails, terrainH, signs };
+  // Géométrie praticable pour le navmesh des passants (crowd.js) : collisions du décor + sable émergé des anses
+  function navGeometry() {
+    const parts = [solid.geometry, stairsM.geometry];
+    const sp = [];
+    for (const c of M.coves) {
+      for (let x = c.x0; x < c.x1; x += 2) for (let z = -60; z < c.back; z += 2) {
+        const h = [[x, z], [x + 2, z], [x, z + 2], [x + 2, z + 2]].map(([a, b]) => terrainH(a, b));
+        if (h.some((t) => !t.sand || t.y < M.WATER + 0.25)) continue;
+        const [a, b, cc, d] = h.map((t) => t.y);
+        sp.push(x, a, z, x, cc, z + 2, x + 2, b, z, x + 2, b, z, x, cc, z + 2, x + 2, d, z + 2);
+      }
+    }
+    const sand = new THREE.BufferGeometry(); sand.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    const g = mergeGeometries(parts.map((p) => { const c = new THREE.BufferGeometry(); c.setAttribute('position', p.attributes.position); return c; }).concat([sand]));
+    const positions = g.attributes.position.array; const indices = new Uint32Array(positions.length / 3); for (let i = 0; i < indices.length; i++) indices[i] = i;
+    return { positions, indices };
+  }
+
+  return { root, groundAt, wallHit, cameraBlock, railsNear, rails, terrainH, signs, navGeometry };
 }
 
 function seedRand(s) { for (let i = 0; i < s * 3; i++) rand(); }
