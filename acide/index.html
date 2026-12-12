@@ -150,6 +150,8 @@ footer p{margin:0 0 4px}
 
   <section class="seq">
     <p class="lbl">Séquence</p>
+    <p class="chipl" style="margin-top:0">Presets de morceau</p>
+    <div class="chips" id="pres" style="margin-bottom:18px"></div>
     <div class="tabs" id="tabs"></div>
     <div class="bar" id="bar"></div>
     <div class="grid" id="grid"></div>
@@ -249,7 +251,7 @@ const P={
   ['len','Longueur',.5,pc,'Durée du souffle. Un charleston fermé le coupe net, comme sur une vraie batterie.','Longueur à fond et un seul coup en fin de mesure.'],
   ['vol','Volume',.55,pc,'Niveau du charleston ouvert.','']]};
 const PAD={acid:['cut','res'],bass:['cut','drive'],kick:['tune','len'],clap:['tone','space'],hat:['tone','len'],open:['tone','len']};
-const G=[['bpm','Tempo',70,170,1,v=>v+' bpm','Vitesse du morceau. Tu peux aussi toucher le chiffre en haut plusieurs fois en rythme.','L’acid classique vit entre 125 et 140. À 150 et plus, ça devient de la hard.'],
+const G=[['bpm','Tempo',70,200,1,v=>v+' bpm','Vitesse du morceau. Tu peux aussi toucher le chiffre en haut plusieurs fois en rythme.','L’acid classique vit entre 125 et 140. À 150 et plus, ça devient de la hard.'],
  ['swing','Swing',0,.6,.01,pc,'Retarde un pas sur deux : le groove balance au lieu d’être droit.','Entre 10 et 25 % ça roule, au-delà ça devient shuffle.'],
  ['pump','Pompe',0,1,.01,pc,'À chaque kick, l’acide et la basse baissent puis remontent. C’est ce qui fait respirer le mix.','À fond avec une basse tenue : un effet de vague très techno.'],
  ['fb','Retours d’écho',0,.9,.01,pc,'Combien de fois l’écho se répète.','Au-dessus de 70 % les répétitions s’empilent, garde un doigt sur Coupure.']];
@@ -274,7 +276,7 @@ const HELP={
  'mode:slb':['Tenue','La note de basse tient jusqu’au prochain pas allumé au lieu de s’arrêter.','Une seule note tenue sur le premier pas, en Sub : un tapis de grave sous tout le morceau.'],
  mute:['Muet','Coupe la piste choisie sans effacer ses pas.','Coupe le kick pendant 8 mesures, puis rends-le d’un coup.'],
  clr:['Effacer','Vide la piste choisie dans ce motif. Annuler la ramène.',''],
- pat:['Motifs A B C D','Quatre motifs complets, toutes pistes comprises. Pendant la lecture, le changement attend la fin de la mesure pour tomber juste ; les pointillés montrent le motif en attente.','D pour l’intro, A pour le groove, B pour la montée, C pour le sommet.'],
+ pat:['Motifs A B C D','Quatre motifs complets, toutes pistes comprises. Pendant la lecture, le changement attend la fin de la mesure pour tomber juste ; les pointillés montrent le motif en attente.','D pour l’intro, A pour le groove, C pour le break, B pour le sommet.'],
  copy:['Copier','Copie le motif actuel dans le suivant et y passe : parfait pour faire une version légèrement différente.',''],
  undo:['Annuler','Revient en arrière sur les dernières modifications des pas, jusqu’à 40.',''],
  'chips:acid':['Mélodies toutes faites','Des lignes acid simples et répétitives, écrites pour sonner tout de suite. Elles suivent la tonique et la gamme.','Charge Sirène, puis passe la gamme en Dorien : même mélodie, autre couleur.'],
@@ -289,6 +291,7 @@ const HELP={
  'g:rise':['Montée','Un souffle qui monte pendant 8 secondes, avec charlestons serrés. Relâche au moment du drop.',''],
  'g:under':['Sous l’eau','Ferme un filtre sur tout le mix : le son passe comme à travers un mur. Relâche : retour plein pot.','Tiens-le pendant que tu changes de motif.'],
  'g:solo':['Solo basse','Ne garde que le kick et la basse tant que tu tiens.','Le meilleur moment pour juger si ta basse est assez grosse.'],
+ pres:['Presets de morceau','Charge un morceau entier : tempo, tonalité, sons des six pistes et les quatre motifs. Tes motifs actuels sont remplacés, Annuler les ramène.','Pfandfrei : D pour l’intro, A pour la boucle principale, C pour le break, B pour le sommet.'],
  root:['Tonique','La note de base de tout le morceau. L’acide et la basse la suivent.','La, Fa et Sol sonnent bien dans le grave.'],
  scale:['Gamme','Phrygien : sombre et tendu, le son acid typique. Mineur : mélancolique. Dorien : plus lumineux. Penta : cinq notes, ça sonne toujours.',''],
  etime:['Temps d’écho','Écart entre les répétitions : 1/8 serré, 3/16 décalé (le classique qui fait rebondir), 1/4 large.',''],
@@ -314,6 +317,25 @@ snd0.acid.wave='sawtooth';snd0.bass.type='grogne';snd0.bass.oct=0;
 const DEF={bpm:134,swing:.08,pump:.55,fb:.4,etime:.75,root:9,scale:'phry',track:'acid',mode:'note',pat:'A',mute:{},snd:snd0,
  pats:{A:mkPat('Tunnel','Roulante','Quatre','Deux et quatre','Galop','Contretemps'),B:mkPat('Ressort','Contretemps','Quatre','Fantôme','Galop','Contretemps'),C:mkPat('Spirale','Marche','Rebond','Deux et quatre','Doubles','Contretemps'),D:mkPat('Minimale','Tenue','Quatre','Rien','Croches','Rien')}};
 TRACKS.forEach(([t])=>DEF.mute[t]=false);
+/* presets de morceau : A boucle principale, B sommet, C break, D intro */
+const raw=a=>({acid:parseMel(a[0]),bass:parseMel(a[1]),kick:parseDr(a[2]),clap:parseDr(a[3]),hat:parseDr(a[4]),open:parseDr(a[5])});
+const XX='x x x x x x x x x x x x x x x x',ROL='x 0 0 0 x 0 0 0 x 0 0 0 x 0 0 0',NO='................';
+const PRESETS=[
+ {nom:'Pfandfrei · hardtek',g:{bpm:176,swing:0,pump:.65,fb:.45,etime:.75,root:5,scale:'phry'},
+  snd:{acid:{cut:.3,res:.82,env:.68,dec:.28,acc:.75,dist:.62,echo:.22,space:.12,vol:.7,wave:'sawtooth'},bass:{cut:.42,drive:.62,len:.3,glide:0,vol:.85,type:'grogne',oct:0},kick:{tune:.22,len:.32,punch:.85,drive:.9,vol:.95},clap:{tone:.72,len:.18,space:.25,vol:.6},hat:{tone:.75,len:.2,vol:.55},open:{tone:.6,len:.35,vol:.5}},
+  pats:{A:['0a x 0 0 1s 0 x 0 0a x 0 0 7s 0 1 0',ROL,'x...x...x...x...','....x.......x...','xx.xxx.xxx.xxx.x','..x...x...x...x.'],
+   B:['0a 0 7s 0 1a 0 7s 0 0a 0 7s 0 1a 0 8s 7',ROL,'x...x...x...x.x.','....x.......x.xx','xxxxxxxxxxxxxxxx','..x...x...x...x.'],
+   C:['0a x x 0 x x 0s 1 0a x x 0 x x 3s 1','0s x x x x x x x x x x x x x x x',NO,NO,'..x...x...x...x.',NO],
+   D:[XX,ROL,'x...x...x...x...',NO,'x.x.x.x.x.x.x.x.','..x...x...x...x.']}},
+ {nom:'Départ · acid 134',g:{bpm:134,swing:.08,pump:.55,fb:.4,etime:.75,root:9,scale:'phry'},snd:null,pats:null}];
+function loadPreset(i){
+  const pr=PRESETS[i];mark();
+  Object.assign(S,pr.g);
+  const s=clone(DEF.snd);if(pr.snd)for(const t in pr.snd)Object.assign(s[t],pr.snd[t]);S.snd=s;
+  S.pats=pr.pats?Object.fromEntries(LET.map(k=>[k,raw(pr.pats[k])])):clone(DEF.pats);
+  S.pat='A';S.queued=null;S.track='acid';lastSl=false;
+  applyAll();syncGlob();render();save();
+}
 
 let S=clone(DEF);
 function load(d){
@@ -665,6 +687,8 @@ function renderPad(){
 function render(){renderTabs();renderBar();renderGrid();renderPats();renderPad();renderSon()}
 
 /* ---------- interactions ---------- */
+$('#pres').innerHTML=PRESETS.map((p,i)=>`<button data-pr="${i}" data-h="pres">${p.nom}</button>`).join('');
+$('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b)loadPreset(+b.dataset.pr)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.track=b.dataset.t;render();save()});
 $('#bar').addEventListener('click',e=>{
   const m=e.target.closest('[data-m]');if(m){S.mode=m.dataset.m;renderBar();save();return}
@@ -727,7 +751,7 @@ $('#etime').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if
 let taps=[];
 $('#tap').addEventListener('click',()=>{
   const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);
-  if(taps.length>1){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);S.bpm=Math.max(70,Math.min(170,Math.round(60000/iv)));apply('g','bpm');syncGlob();save()}
+  if(taps.length>1){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);S.bpm=Math.max(70,Math.min(200,Math.round(60000/iv)));apply('g','bpm');syncGlob();save()}
 });
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,select'))return;
