@@ -1,0 +1,18 @@
+# ACIDE VN.8: build settings (fm1-base tools/build.py)
+name = "ACIDE"
+id_prefix = "FM-1_58"          # package identity (this firmware's own)
+usb_manufacturer = "VN.8"
+usb_product = "ACIDE FM-1"
+o2 = []
+words = "words.tsv"
+ble = false
+companion = false
+tagline = "acid live, dans la DA VN.8"
+repo = "https://github.com/VisionaryN/LISTE8"
+licence = "MIT"
+credits = "Built on fm1-base by Charles Vestal (MPL-2.0). Poppins by the Poppins Project Authors (SIL OFL 1.1)."
+author = "VN.8"
+description = "Une ligne acid façon 303, une basse, kick, clap et charlestons sur un séquenceur 16 pas, quatre patterns, des gestes live et la transposition au clavier. Écran blanc, Poppins, la charte VN.8."
+tags = ["synth", "groovebox"]
+screenshot = "docs/ecran.png"
+install = "https://github.com/VisionaryN/LISTE8/tree/main/fm1"
