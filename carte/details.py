@@ -156,7 +156,13 @@ for k, (x, y) in enumerate(((fx - 13, fy - 9), (28, 14), (-6, -14.5), (-88, -86)
 for x, y, r_ in ((36.5, 12.8, .6), (-19.5, -31.5, 3.9)): inst('perso_assis_%d' % rd.randrange(3), x, y, ZE + .02, r_, 1)
 
 # ---------- avenue Princesse Grace : circulation, stationnement, signalisation ----------
-def zr(x, y): return sol(x, y) - .115
+from mathutils.bvhtree import BVHTree
+_v, _f = [], []
+for (_o, _m), _q in M.items():
+    if _m == 'asphalte': _b = len(_v); _v += _q.v; _f += [tuple(_b + i for i in f_) for f_ in _q.f]
+BV = BVHTree.FromPolygons(_v, _f)
+def zr(x, y):                                                         # hauteur exacte de la chaussée
+    h_ = BV.ray_cast((x, y, 200), (0, 0, -1))[0]; return h_[2] if h_ else sol(x, y) - .115
 occ = []
 for v in AVN:
     L = v['p']; long_ = LineString(L).length
@@ -179,7 +185,8 @@ for v in AVN:                                                         # passages
         if not(-250 < x < 200): continue
         for k in np.arange(-8, 8, 1.0):
             c_ = (x - uy * k, y + ux * k)
-            if ROUT.buffer(-.35).contains(Point(c_)): p = rect(c_, (ux, uy), 3.2, .5); tri('details', 'marquage', [(*q, zr(*q) + .006) for q in p], [(0, 1, 2, 3)])
+            if ROUT.buffer(-.35).contains(Point(c_)): 
+                p = [(c_[0] + ux * a - uy * b, c_[1] + uy * a + ux * b) for a in np.linspace(-1.6, 1.6, 9) for b in (-.25, 0, .25)]; tri('details', 'marquage', [(*q, zr(*q) + .012) for q in p], [(i * 3 + j, (i + 1) * 3 + j, (i + 1) * 3 + j + 1, i * 3 + j + 1) for i in range(8) for j in (0, 1)])
         for sg in (-1, 1):
             for k in np.arange(3, 12, .5):
                 c_ = (x - uy * k * sg + ux * 2.1, y + ux * k * sg + uy * 2.1)

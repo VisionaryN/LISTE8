@@ -26,7 +26,7 @@ MATS = {
     'fac_blanc': dict(tex='facade_blanc', tuile=12, c=h('ffffff'), r=.7), 'fac_ocre': dict(tex='facade_ocre', tuile=12, c=h('ffffff'), r=.7), 'fac_rose': dict(tex='facade_rose', tuile=12, c=h('ffffff'), r=.7), 'fac_gris': dict(tex='facade_gris', tuile=12, c=h('ffffff'), r=.7),
     # nature
     'roche': dict(tex='roche', tuile=3, c=h('c2b6a2'), k=1.7, r=.95), 'ecorce': dict(tex='ecorce', tuile=1.5, c=h('7d6450'), k=1.3, r=.95), 'tronc_palmier': dict(tex='tronc_palmier', tuile=1, c=h('85715c'), k=1.8, r=.95),
-    'aiguilles': dict(masque='aiguilles', c=h('ffffff'), r=.8), 'feuilles': dict(masque='feuilles', c=h('ffffff'), r=.75), 'palme': dict(masque='palme', c=h('ffffff'), r=.65), 'haie': dict(c=h('2c3d1e'), r=.95),
+    'aiguilles': dict(masque='aiguilles', k=2.0, c=h('ffffff'), r=.8), 'feuilles': dict(masque='feuilles', k=1.5, c=h('ffffff'), r=.75), 'palme': dict(masque='palme', c=h('ffffff'), r=.65), 'haie': dict(c=h('2c3d1e'), r=.95),
     # commerces, rue, plage
     'toile_vert_pale': dict(c=h('c9d3a4'), r=.85), 'toile_vert': dict(c=h('2c5a44'), r=.85), 'toile_rayee': dict(c=h('e8a27a'), r=.85), 'tapis_rouge': dict(c=h('8e3a31'), r=1), 'carton': dict(c=h('e7dcc6'), r=.9), 'paille': dict(tex='paille', tuile=1.5, c=h('ffffff'), r=1), 'galet': dict(c=h('e6e2d8'), r=.7), 'cire': dict(c=h('5d554b'), r=.35),
     'neon': dict(c=h('fff1cf'), r=.4, e=2.5), 'feu_rouge': dict(c=h('a3161a'), r=.2, e=.4), 'phare': dict(c=h('f3f6fa'), r=.1, e=.5), 'plaque': dict(c=h('f2f2ee'), r=.4), 'panneau_bleu': dict(c=h('1b57a6'), r=.4), 'panneau_rouge': dict(c=h('c3202a'), r=.4), 'panneau_jaune': dict(c=h('e9b91c'), r=.4),
@@ -35,7 +35,7 @@ MATS = {
     'serviette_bleu': dict(c=h('3b7fb5'), r=1), 'serviette_rose': dict(c=h('d8788f'), r=1), 'serviette_jaune': dict(c=h('e6bd4a'), r=1), 'serviette_vert': dict(c=h('5fa37a'), r=1), 'serviette_blanc': dict(c=h('ece8df'), r=1), 'maillot_noir': dict(c=h('20222a'), r=.8), 'maillot_bleu': dict(c=h('26599a'), r=.8), 'maillot_rouge': dict(c=h('b32a2f'), r=.8), 'maillot_vert': dict(c=h('2f7f6b'), r=.8), 'peau_2': dict(c=h('8a5a3e'), r=.55), 'peau_3': dict(c=h('cf9b78'), r=.55), 'cheveux_2': dict(c=h('8a6237'), r=.8),
     'bractee': dict(masque='bractee', c=h('ffffff'), r=.8), 'pin_cote': dict(masque='pin_cote', c=h('ffffff'), r=.8), 'fleur': dict(masque='fleur', c=h('ffffff'), r=.7), 'brin': dict(c=h('5f7d38'), r=.8), 'brin_clair': dict(c=h('7f9a4c'), r=.8), 'agave': dict(c=h('6f8a7a'), r=.6),
     # skateur et planche
-    'jean': dict(c=h('2b3a55'), r=.95), 'tshirt': dict(c=h('e4dfd3'), r=.95), 'peau': dict(c=h('b67e5c'), r=.55), 'cheveux': dict(c=h('2a1d14'), r=.8), 'casquette': dict(c=h('7d1f1c'), r=.9), 'chaussure': dict(c=h('23252b'), r=.9), 'semelle': dict(c=h('e9e2d0'), r=.8),
+    'jean': dict(tex='denim', tuile=.5, c=h('33456a'), r=.95), 'jean_clair': dict(tex='denim', tuile=.5, c=h('7d92ad'), r=.95), 'tshirt': dict(tex='jersey', tuile=.4, c=h('e4dfd3'), r=.95), 'tissu_blanc': dict(tex='jersey', tuile=.4, c=h('e6e3da'), r=.95), 'tissu_corail': dict(tex='jersey', tuile=.4, c=h('d2715c'), r=.95), 'tissu_bleu': dict(tex='jersey', tuile=.4, c=h('4d7396'), r=.95), 'tissu_noir': dict(tex='jersey', tuile=.4, c=h('2b2b2f'), r=.95), 'tissu_carton': dict(tex='jersey', tuile=.4, c=h('b7a68a'), r=.95), 'levres': dict(c=h('96544a'), r=.5), 'oeil': dict(c=h('e6e2da'), r=.08), 'iris': dict(c=h('2a1c12'), r=.05), 'peau': dict(c=h('b67e5c'), r=.55), 'cheveux': dict(c=h('2a1d14'), r=.8), 'casquette': dict(c=h('7d1f1c'), r=.9), 'chaussure': dict(c=h('23252b'), r=.9), 'semelle': dict(c=h('e9e2d0'), r=.8),
     'grip': dict(c=h('1a1a1b'), r=1), 'erable': dict(c=h('c69a63'), r=.5), 'dessous_planche': dict(c=h('b5281f'), r=.35), 'roue': dict(c=h('efe9d6'), r=.5),
     'eau': dict(c=h('0f4a5c'), r=.05, a=.8, spec=1, eau=1), 'drapeau_rouge': dict(c=h('ce1126'), r=.8), 'drapeau_blanc': dict(c=h('f6f6f4'), r=.8),
 }
@@ -44,3 +44,5 @@ for _f in _g.glob(_o.path.dirname(_o.path.abspath(__file__)) + '/textures/scan_*
     _n = _o.path.basename(_f).rsplit('_diff.', 1); MATS[_n[0]] = dict(tuile=1, r=.8, c=h('ffffff'), **({'masque': _n[0]} if _n[1] == 'png' else {'tex': _n[0]}))
 for _n in MATS:
     if 'boulder' in _n: MATS[_n].update(gris=.62, c=h('fff4e2'), k=1.35)                              # roche d'ici : calcaire gris-beige
+    if 'pine_sapling' in _n: MATS[_n].update(k=1.7, r=.75)
+    if 'searsia' in _n: MATS[_n].update(k=1.25, r=.65)

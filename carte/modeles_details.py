@@ -5,7 +5,7 @@ for f in sorted(glob.glob(ICI + '/scans/*.npz')):
     for k, m in enumerate(mats_): t = d['f'][d['m'] == k]; uv = d['uv'][d['m'] == k]; tri('A:' + nom, m, d['v'][t].reshape(-1, 3).tolist(), np.arange(len(t) * 3).reshape(-1, 3).tolist(), uv=uv.reshape(-1, 2).tolist())
 r = random.Random(9)
 def dresse(ob, mat, x, y, z, h, l, a, inc=0.0):                        # carte plantée debout, inclinée vers l'extérieur
-    d = np.array((math.cos(a), math.sin(a), 0)); u = (-math.sin(a), math.cos(a), 0); v = np.array((0, 0, math.cos(inc))) + d * math.sin(inc); c = np.array((x, y, z)) + v * h / 2; carte(ob, mat, tuple(c), u, tuple(v), l, h)
+    d = np.array((math.cos(a), math.sin(a), 0)); u = (-math.sin(a), math.cos(a), 0); v = np.array((0, 0, math.cos(inc))) + d * math.sin(inc); c = np.array((x, y, z)) + v * h / 2; i0 = len(M[(ob, mat)].v); carte(ob, mat, tuple(c), u, tuple(v), l, h); vers_dehors(ob, mat, i0, (0, 0, -.1 if z >= 0 else z - .3))
 ob = 'A:buis'; boule(ob, 'haie', (0, 0, .30), .24, .30, r, 8, 5)
 for k in range(26): d = dirh(r); d[2] = abs(d[2]) * .9; dresse(ob, 'feuilles', d[0] * .17, d[1] * .17, .06 + d[2] * .26, .42, .42, r.uniform(0, 6.28), r.uniform(.1, .9))
 ob = 'A:boule_buis'; boule(ob, 'haie', (0, 0, .55), .55, .52, r, 12, 8, .05); couronne(ob, 'feuilles', (0, 0, .55), .60, .57, 90, .42, r, 0, .92)
@@ -33,71 +33,40 @@ for i in range(3):                                                     # touffe 
         tri(ob, 'brin' if r.random() < .7 else 'brin_clair', [(x - s_[0], y - s_[1], -.02), (x + s_[0], y + s_[1], -.02), (x + bx_ * .4 + s_[0] * .8, y + by_ * .4 + s_[1] * .8, h * .62), (x + bx_ * .4 - s_[0] * .8, y + by_ * .4 - s_[1] * .8, h * .62), (x + bx_, y + by_, h)], [(0, 1, 2, 3), (3, 2, 4)])
 
 # ---------- personnages (pièces du skateur) ----------
-def repere(z, dv): z = np.array(z, float); z /= np.linalg.norm(z); y = -np.array(dv, float); y -= z * y.dot(z); y /= np.linalg.norm(y); return np.c_[np.cross(y, z), y, z]
-PIECES = {}
-for (ob_, mat), m in list(M.items()):
-    if ob_.startswith('A:sk_'): PIECES.setdefault(ob_[5:], []).append((mat, np.array(m.v), list(m.f)))
-def perso(nom, J, face, regard, hab, taille=1.0):                      # J : hanche, buste, tete, genou/pied/epaule/coude/main ×2
-    J = {k: np.array(v, float) for k, v in J.items()}; ob = 'A:perso_' + nom
-    def met(pc, p, R_, larg=1.0):
-        for mat, v, f in PIECES[pc]: mm = hab.get((pc, mat), hab.get(mat, mat)); mm and tri(ob, mm, ((v * (larg, larg, 1)) @ R_.T * taille + np.array(p) * taille).tolist(), f)
-    b = J['buste'] - J['hanche']; w = hab.get('larg', 1); met('buste', J['hanche'], repere(b, face), w); met('bassin', J['hanche'], repere(b, face), w); hz = J.get('axe_tete', np.array((0, 0, 1.))); met('tete', J['tete'] - hz / np.linalg.norm(hz) * .1, repere(hz, regard)); lat = np.cross(repere(b, face)[:, 1], b / np.linalg.norm(b)) * -1
-    for i, s in ((0, 1), (1, -1)):
-        h = J['hanche'] + repere(b, face)[:, 0] * s * .088; g, p = J[f'genou{i}'], J[f'pied{i}']; met('cuisse', h, repere(g - h, face), w); met('mollet', g, repere(p - g, face), w); met('chaussure', p, repere(J.get('axe_pied', np.array((0, 0, 1.))), J.get('dir_pied', np.array(face, float)))); e = J['buste'] + repere(b, face)[:, 0] * s * .19 * w; c, m = J[f'coude{i}'], J[f'main{i}']; met('bras', e, repere(c - e, face)); met('avant_bras', c, repere(m - c, face))
-def tenue(k):                                                          # vêtements variés ; k >= 4 : maillot de bain
-    pe = ('peau', 'peau_3', 'peau_2', 'peau', 'peau_3', 'peau')[k % 6]; ch = ('cheveux', 'cheveux_2', 'cheveux')[k % 3]; h = {'peau': pe, 'cheveux': ch, 'casquette': 'casquette' if k in (0,) else 'toile_paille' if k == 2 else ch, ('tete', 'semelle'): 'semelle'}
-    if k < 4: h.update({'tshirt': ('serviette_blanc', 'maillot_bleu', 'toile_creme', 'maillot_noir')[k], 'jean': ('jean', 'carton', 'jean', 'maillot_vert')[k], 'chaussure': ('semelle', 'chaussure')[k % 2]})
-    else: h.update({'tshirt': pe if k % 2 == 0 else 'maillot_noir', 'jean': pe, ('bassin', 'jean'): ('maillot_bleu', 'maillot_noir', 'maillot_rouge', 'maillot_vert')[k % 4], 'chaussure': pe, 'semelle': pe, 'larg': .9})
-    if k >= 4 and k % 2 == 0: h[('cuisse', 'jean')] = h[('bassin', 'jean')]
-    return h
+sys.path.insert(0, ICI); import corps as CO
+def allege(V, F, cible):                                               # décimation d'une pièce de vêtement ou de peau
+    if len(F) * 2 <= cible: return V, [tuple(f) for f in F]
+    me = bpy.data.meshes.new('t'); me.from_pydata(V.tolist(), [], F.tolist()); o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = cible / (len(F) * 2); bpy.context.view_layer.update(); q = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); v = np.array([x.co[:] for x in q.vertices]); f = [tuple(p.vertices) for p in q.polygons]; bpy.data.objects.remove(o); return v, f
+LEGER = {}
+def perso(nom, J, face, regard, k, taille=1.0, bronze=False):          # J : hanche, buste, tete, genou/pied/coude/main ×2
+    fem, ten, hab = tenue(k); cle = (fem, tuple(ten.items())); ax = np.array(J.pop('axe_tete', (0, 0, 1.)), float); ap = np.array(J.pop('axe_pied', (0, 0, 1.)), float); dp = J.pop('dir_pied', None); J = CO.complete(J, face); JR = CO.squelette(fem)
+    if cle not in LEGER: H = CO.habille(fem, ten); tot = sum(len(F) for _, V, F, W in H) * 2; LEGER[cle] = [(r_, *allege(V, F, max(60, int(9000 * len(F) * 2 / tot * (1.7 if V[:, 2].min() > 1.5 else 1))))) for r_, V, F, W in H]
+    for r_, V, F in LEGER[cle]: P = CO.pose(V, CO.poids(V.astype('f4'), JR), CO.REPOS[fem], CO.reperes(J, face, regard, ax, ap, None if dp is None else (dp, dp))); tri('A:perso_' + nom, 'bronze' if bronze else hab[r_], (P * taille).tolist(), F)
+def tenue(k):                                                          # 0-3 : habillés ; 4-9 : plage
+    pe = ('peau', 'peau_3', 'peau_2')[(k * 2 + k // 3) % 3]; fem = k % 2 == 1; hab = dict(peau=pe, levres='levres', oeil='oeil', iris='iris', cheveux=('cheveux', 'cheveux_2', 'cheveux')[k % 3], coiffe='toile_paille' if k % 4 == 2 else 'casquette', semelle='semelle', chaussure=('chaussure', 'semelle')[k % 2])
+    if k < 4: ten = dict(haut=('tshirt', 'debardeur', 'tshirt', 'tshirt')[k], bas=('jean', 'short', 'short', 'jean')[k], pieds='chaussure', tete=('casquette', 'long', 'chapeau', 'long')[k]); hab.update(haut=('tissu_blanc', 'tissu_corail', 'tissu_bleu', 'tissu_noir')[k], bas=('jean', 'tissu_carton', 'tissu_carton', 'jean_clair')[k])
+    else: ten = dict(bas='bikini' if fem else 'maillot', tete='long' if fem else ('cheveux', 'chapeau')[k % 4 // 2]); m_ = ('maillot_bleu', 'maillot_noir', 'maillot_rouge', 'maillot_vert')[k % 4]; hab.update(bas=m_, haut=m_)
+    return fem, ten, hab
 for k in range(6):                                                     # debout, face à -y
-    s = 1 if k % 2 else -1; perso(f'debout_{k}', dict(hanche=(0, 0, .97), buste=(.01 * s, -.02, 1.47), tete=(.01, -.05, 1.70), genou0=(.10, -.03, .52), pied0=(.12, .01, .125), genou1=(-.12, -.05 - .03 * s, .52), pied1=(-.15, .02, .125), coude0=(.27, .04, 1.21), main0=(.22, -.12 - .08 * (k % 3), 1.00 + .16 * (k % 3)), coude1=(-.28, .05, 1.21), main1=(-.25, -.05, .95)), (0, -1, 0), (.3 * s, -1, -.05), tenue(k), (1, .95, 1.03, .97, 1.02, .93)[k])
+    s = 1 if k % 2 else -1; perso(f'debout_{k}', dict(hanche=(0, 0, .97), buste=(.01 * s, -.02, 1.47), tete=(.01, -.05, 1.70), genou0=(.10, -.03, .52), pied0=(.12, .01, .105), genou1=(-.12, -.05 - .03 * s, .52), pied1=(-.15, .02, .105), coude0=(.27, .04, 1.21), main0=(.22, -.12 - .08 * (k % 3), 1.00 + .16 * (k % 3)), coude1=(-.28, .05, 1.21), main1=(-.25, -.05, .95)), (0, -1, 0), (.3 * s, -1, -.05), k, (1, .95, 1.03, .97, 1.02, .93)[k])
 for k in range(5):
-    perso(f'marche_{k}', dict(hanche=(0, 0, .95), buste=(0, -.05, 1.45), tete=(0, -.09, 1.68), genou0=(.09, -.22, .55), pied0=(.09, -.36, .16), genou1=(-.09, .02, .49), pied1=(-.09, .34, .20), coude0=(.25, .12, 1.21), main0=(.23, .16, .95), coude1=(-.25, -.08, 1.20), main1=(-.22, -.28, 1.02)), (0, -1, 0), (.05, -1, -.05), tenue(k if k < 4 else 4), (1.01, .96, 1, .94, 1.0)[k])
+    perso(f'marche_{k}', dict(hanche=(0, 0, .95), buste=(0, -.05, 1.45), tete=(0, -.09, 1.68), genou0=(.09, -.22, .55), pied0=(.09, -.36, .16), genou1=(-.09, .02, .49), pied1=(-.09, .34, .20), coude0=(.25, .12, 1.21), main0=(.23, .16, .95), coude1=(-.25, -.08, 1.20), main1=(-.22, -.28, 1.02)), (0, -1, 0), (.05, -1, -.05), k if k < 4 else 4, (1.01, .96, 1, .94, 1.0)[k])
 for k in range(3):                                                     # assis sur une chaise, face à +x
-    perso(f'assis_{k}', dict(hanche=(-.08, 0, .52), buste=(-.16, 0, 1.0), tete=(-.13, 0, 1.24), genou0=(.36, -.10, .55), pied0=(.40, -.12, .125), genou1=(.36, .10, .55), pied1=(.30, .12, .125), coude0=(-.04, -.27, .78), main0=(.20, -.16, .78), coude1=(-.05, .27, .78), main1=(.18, .10, .80 + .1 * k)), (1, 0, 0), (1, .25 * (k - 1), -.1), tenue(k + 1))
+    perso(f'assis_{k}', dict(hanche=(-.08, 0, .52), buste=(-.16, 0, 1.0), tete=(-.13, 0, 1.24), genou0=(.36, -.10, .55), pied0=(.40, -.12, .105), genou1=(.36, .10, .55), pied1=(.30, .12, .105), coude0=(-.04, -.27, .78), main0=(.20, -.16, .78), coude1=(-.05, .27, .78), main1=(.18, .10, .80 + .1 * k)), (1, 0, 0), (1, .25 * (k - 1), -.1), k + 1)
 for k in range(4):                                                     # allongé sur la serviette, tête vers +x
     dos = k % 2 == 0; f_ = (0, 0, 1) if dos else (0, 0, -1); s = 1 if dos else -1
-    perso(f'couche_{k}', dict(hanche=(0, 0, .13), buste=(.50, 0, .13), tete=(.72, 0, .13), axe_tete=(1, 0, .02), genou0=(-.45, .10, .17 if not dos else .13 + .22 * (k // 2)), pied0=(-.89 + .1 * (k // 2), .12, .10), genou1=(-.45, -.10, .13), pied1=(-.90, -.13, .10), axe_pied=(1, 0, .25 * s), dir_pied=(0, 0, 1) if dos else (-1, 0, -.4), coude0=(.32, .33, .08), main0=(.58, .36, .07) if not dos else (.08, .30, .08), coude1=(.34, -.33, .08), main1=(.60, -.30, .07) if not dos else (.10, -.32, .08)), f_, (.05, .35 * (1 if k < 2 else -1), s), tenue(4 + k), .97)
+    perso(f'couche_{k}', dict(hanche=(0, 0, .13), buste=(.50, 0, .13), tete=(.72, 0, .13), axe_tete=(1, 0, .02), genou0=(-.45, .10, .17 if not dos else .13 + .22 * (k // 2)), pied0=(-.89 + .1 * (k // 2), .12, .10), genou1=(-.45, -.10, .13), pied1=(-.90, -.13, .10), axe_pied=(1, 0, .25 * s), dir_pied=(0, 0, 1) if dos else (-1, 0, -.4), coude0=(.32, .33, .08), main0=(.58, .36, .07) if not dos else (.08, .30, .08), coude1=(.34, -.33, .08), main1=(.60, -.30, .07) if not dos else (.10, -.32, .08)), f_, (.05, .35 * (1 if k < 2 else -1), s), 4 + k, .97)
 for k in range(3):                                                     # assis sur le sable
-    perso(f'sable_{k}', dict(hanche=(0, 0, .13), buste=(-.18, 0, .58), tete=(-.17, 0, .82), genou0=(.34, .11, .45), pied0=(.62, .12, .11), genou1=(.40, -.11, .30 + .12 * (k % 2)), pied1=(.72, -.13, .11), axe_pied=(-.2, 0, 1), coude0=(-.30, .28, .34), main0=(-.42, .26, .07), coude1=(-.04, -.28, .40), main1=(.20, -.18, .42)), (1, 0, .1), (1, .3 * (k - 1), -.05), tenue(4 + k), .97)
-h = {m: 'bronze' for m in ('peau', 'tshirt', 'jean', 'casquette', 'cheveux', 'chaussure', 'semelle')}; perso('x', dict(hanche=(-.1, 0, .16), buste=(.40, 0, .17), tete=(.60, .04, .22), axe_tete=(1, .1, .1), genou0=(-.55, .09, .12), pied0=(-.98, .10, .10), genou1=(-.54, -.10, .12), pied1=(-.98, -.08, .10), axe_pied=(1, 0, -.2), dir_pied=(-1, 0, -.3), coude0=(.62, .30, .08), main0=(.80, .10, .10), coude1=(.62, -.30, .08), main1=(.80, -.06, .10)), (0, 0, -1), (0, .8, .5), h, 1.25)
+    perso(f'sable_{k}', dict(hanche=(0, 0, .13), buste=(-.18, 0, .58), tete=(-.17, 0, .82), genou0=(.34, .11, .45), pied0=(.62, .12, .11), genou1=(.40, -.11, .30 + .12 * (k % 2)), pied1=(.72, -.13, .11), axe_pied=(-.2, 0, 1), coude0=(-.30, .28, .34), main0=(-.42, .26, .07), coude1=(-.04, -.28, .40), main1=(.20, -.18, .42)), (1, 0, .1), (1, .3 * (k - 1), -.05), 4 + k, .97)
+perso('x', dict(hanche=(-.1, 0, .16), buste=(.40, 0, .17), tete=(.60, .04, .22), axe_tete=(1, .1, .1), genou0=(-.55, .09, .12), pied0=(-.98, .10, .10), genou1=(-.54, -.10, .12), pied1=(-.98, -.08, .10), axe_pied=(1, 0, -.2), dir_pied=(-1, 0, -.3), coude0=(.62, .30, .08), main0=(.80, .10, .10), coude1=(.62, -.30, .08), main1=(.80, -.06, .10)), (0, 0, -1), (0, .8, .5), 5, 1.25, True)
 for (ob_, mat) in [k for k in M if k[0] == 'A:perso_x']: M[('A:dormeuse', mat)] = M.pop((ob_, mat))
 
 # ---------- véhicules ----------
-def lisse(xs, pts): return np.interp(xs, *zip(*pts))
-def auto(ob, peinture, L, W, prof_bas, prof_haut, zceint, xpb, xpa, rr_=.33, empat=None):
-    # coque : sections transversales ; prof_haut = profil du capot/coffre, xpb..xpa : habitacle (pare-brise, lunette, toit)
-    nx, ny = 46, 13; xs = np.linspace(-L / 2, L / 2, nx); bout = np.minimum(1, (1 - np.abs(xs) / (L / 2)) / .13 + .001) ** .42; zb = lisse(xs, prof_bas); zh_ = lisse(xs, prof_haut); p = []
-    for i, x in enumerate(xs):
-        w = W / 2 * (.80 + .20 * bout[i]); z0, z1 = zb[i], zh_[i]; z1 = z0 + (z1 - z0) * (.62 + .38 * bout[i])
-        for q in np.linspace(-1, 1, ny):
-            a = q * math.pi / 2; e = abs(q); y = w * math.copysign(1 - max(0, (1 - e) - .0) ** 2.6 if e < 1 else 1, q) if False else w * math.copysign(min(1, abs(math.sin(a * 1.0)) ** .55 * (1.0)), q); z = z0 + (z1 - z0) * (abs(math.cos(a)) ** .42 if e < 1 else 0); w2 = 1 - .06 * max(0, (z - z0) / (z1 - z0) - .55) * 2; p.append((x, y * w2, z))
-    f = [(i * ny + j, (i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1) for i in range(nx - 1) for j in range(ny - 1)]; tri(ob, peinture, p, f + [tuple(range(ny))[::-1][::-1], tuple(range((nx - 1) * ny, nx * ny))[::-1]])
-    tri(ob, 'plastique_noir', [(x, s * W / 2 * .8, z + .02) for x, z in zip(xs, zb) for s in (-1, 1)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(nx - 1)] + [(i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1) for i in range(nx - 1)])
-    (xf, xtf, xtb, xb), zt = xpa, xpb                                 # base pare-brise, avant toit, arrière toit, base lunette ; hauteur
-    g = lambda x, s, h_: (x, s, h_); wb, wt = W / 2 * .93, W / 2 * .70; zc = zceint
-    A_ = [(xf, wb * .86, zc), (xtf, wt * .94, zt - .02), (xtb, wt * .94, zt - .03), (xb, wb * .84, zc + .02)]
-    def pan(q, mat): tri(ob, mat, q, [(0, 1, 2, 3), (3, 2, 1, 0)])
-    pan([(xf, -wb * .86, zc), (xf + .02, wb * .86, zc), (xtf, wt * .94, zt - .02), (xtf, -wt * .94, zt - .02)], 'verre_auto'); pan([(xb, -wb * .84, zc), (xb, wb * .84, zc), (xtb, wt * .94, zt - .03), (xtb, -wt * .94, zt - .03)], 'verre_auto')
-    for s in (-1, 1):
-        pan([(xf, s * wb * .87, zc), (xb, s * wb * .85, zc), (xtb, s * wt * .95, zt - .04), (xtf, s * wt * .95, zt - .04)], 'verre_auto')
-        for x0_, x1_ in ((xf, xtf), ((xf * .44 + xb * .56), (xtf * .44 + xtb * .56)), (xb, xtb)): poutre(ob, peinture, (x0_, s * wb * .87, zc - .02), (x1_, s * wt * .96, zt - .02), .07, .06)
-        boite(ob, peinture, (xf - .28, s * (W / 2 + .06)), (1, 0), .16, .16, zc + .02, zc + .15)
-        for xw in empat: 
-            for r_, e, m in ((rr_, .21, 'pneu'), (rr_ * .68, .225, 'jante')): n_ = 22; yc = s * (W / 2 - .09); p = [(xw + math.cos(k * 6.2832 / n_) * r_, yc + t * e / 2, rr_ + math.sin(k * 6.2832 / n_) * r_) for t in (-1, 1) for k in range(n_)]; tri(ob, m, p, [(k, n_ + k, n_ + (k + 1) % n_, (k + 1) % n_) for k in range(n_)] + [tuple(range(n_)), tuple(range(n_, 2 * n_))[::-1]] + [tuple(range(n_))[::-1], tuple(range(n_, 2 * n_))])
-            tri(ob, 'plastique_noir', [(xw, s * (W / 2 + .004), rr_ + .02)] + [(xw + math.cos(k * math.pi / 14) * (rr_ + .055), s * (W / 2 + .004), rr_ + .02 + math.sin(k * math.pi / 14) * (rr_ + .05)) for k in range(15)], [(0, k + 1, k + 2) for k in range(14)] + [(0, k + 2, k + 1) for k in range(14)])
-        zf = lisse([L / 2 - .12], prof_haut)[0]; boite(ob, 'phare', (L / 2 - .10, s * W * .345), (1, 0), .13, .34, zf - .20, zf - .06); boite(ob, 'feu_rouge', (-L / 2 + .08, s * W * .345), (1, 0), .12, .34, zc - .24, zc - .08)
-    p = [(x, y, zt + .035 * (1 - (y / (wt * .95)) ** 2) - .02 - .05 * max(0, abs((x - (xtf + xtb) / 2) / ((xtf - xtb) / 2)) - .8)) for x in np.linspace(xtf + .04, xtb - .04, 9) for y in np.linspace(-wt * .97, wt * .97, 9)]; f = [(i * 9 + j, i * 9 + j + 1, (i + 1) * 9 + j + 1, (i + 1) * 9 + j) for i in range(8) for j in range(8)]; tri(ob, peinture, p, f + [q[::-1] for q in f])
-    for s in (-1, 1): boite(ob, 'plaque', (s * (L / 2 - .005), 0), (1, 0), .03, .50, .36, .47)
-    boite(ob, 'plastique_noir', (L / 2 - .05, 0), (1, 0), .10, W * .52, .22, .34)
+exec(compile(open(ICI + '/vehicules.py').read(), 'vehicules.py', 'exec'))
 G_ = [('carro_noir', 'berline'), ('carro_blanc', 'citadine'), ('carro_gris', 'suv'), ('carro_rouge', 'sport'), ('carro_bleu', 'berline'), ('carro_blanc', 'taxi'), ('carro_noir', 'suv')]
 for i, (c_, t) in enumerate(G_):
     o_ = f'A:auto_{i}'
-    if t in ('berline', 'taxi'): auto(o_, c_, 4.85, 1.85, [(-2.42, .36), (-1.9, .22), (1.9, .20), (2.42, .30)], [(-2.42, .92), (-1.9, 1.0), (-1.1, .98), (.9, .95), (1.9, .84), (2.42, .66)], .95, 1.45, (1.18, .35, -.95, -1.75), .33, (1.45, -1.45))
-    elif t == 'citadine': auto(o_, c_, 3.7, 1.68, [(-1.85, .34), (-1.4, .20), (1.4, .20), (1.85, .30)], [(-1.85, .96), (-1.3, .98), (.6, .94), (1.4, .86), (1.85, .66)], .94, 1.49, (1.05, .30, -1.35, -1.76), .30, (1.18, -1.2))
-    elif t == 'suv': auto(o_, c_, 4.75, 1.95, [(-2.37, .42), (-1.8, .27), (1.8, .27), (2.37, .38)], [(-2.37, 1.08), (-1.8, 1.10), (.9, 1.08), (1.9, 1.02), (2.37, .82)], 1.07, 1.72, (1.12, .42, -1.75, -2.22), .37, (1.42, -1.42))
-    else: auto(o_, c_, 4.55, 1.95, [(-2.27, .30), (-1.8, .15), (1.8, .13), (2.27, .22)], [(-2.27, .86), (-1.6, .92), (-.4, .82), (.8, .76), (1.7, .70), (2.27, .46)], .84, 1.19, (.98, .12, -.55, -1.55), .345, (1.32, -1.28))
+    auto(o_, c_, **FORMES['berline' if t == 'taxi' else t])
     if t == 'taxi': boite(o_, 'neon', (-.3, 0), (0, 1), .5, .16, 1.46, 1.60)
 o_ = 'A:bus'; boite(o_, 'coque', (0, 0), (1, 0), 11.8, 2.5, .34, 1.15); boite(o_, 'verre_auto', (0, 0), (1, 0), 11.74, 2.44, 1.15, 2.45); boite(o_, 'coque', (0, 0), (1, 0), 11.8, 2.5, 2.45, 3.0); boite(o_, 'panneau_rouge', (0, 0), (1, 0), 11.82, 2.52, .85, 1.02); boite(o_, 'neon', (5.9, 0), (1, 0), .06, 1.5, 2.55, 2.85)
 for x in np.arange(-5.6, 5.7, 1.4): boite(o_, 'coque', (x, 0), (1, 0), .10, 2.49, 1.1, 2.5)

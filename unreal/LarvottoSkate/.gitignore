@@ -1,0 +1,10 @@
+Tests/collision.bin
+Tests/rails.txt
+Tests/test_skate
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Content/Larvotto/
+*.xcworkspace
+*.sln

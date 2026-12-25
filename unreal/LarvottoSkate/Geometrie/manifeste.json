@@ -1,0 +1,2313 @@
+{
+ "jeu_sol": {
+  "min": [
+   -167.5,
+   -330.0,
+   -0.5
+  ],
+  "max": [
+   128.05,
+   56.55,
+   6.64
+  ],
+  "triangles": 5372,
+  "matieres": [
+   "esplanade",
+   "marche",
+   "pierre_claire",
+   "pierre_sombre",
+   "dalle_basse"
+  ]
+ },
+ "jeu_mobilier": {
+  "min": [
+   -147.7,
+   -207.2,
+   5.0
+  ],
+  "max": [
+   81.4,
+   49.0,
+   12.5
+  ],
+  "triangles": 6124,
+  "matieres": [
+   "beton_clair",
+   "herbe",
+   "beton",
+   "bois",
+   "inox",
+   "pierre_claire",
+   "bronze",
+   "metal_rouge"
+  ]
+ },
+ "jeu_mobilier_verre": {
+  "min": [
+   71.12,
+   38.72,
+   5.56
+  ],
+  "max": [
+   78.88,
+   46.48,
+   5.56
+  ],
+  "triangles": 38,
+  "matieres": [
+   "eau_bassin"
+  ]
+ },
+ "jeu_murs": {
+  "min": [
+   -140.88,
+   -260.5,
+   0.5
+  ],
+  "max": [
+   128.0,
+   59.4,
+   11.43
+  ],
+  "triangles": 10489,
+  "matieres": [
+   "mur_rose",
+   "beton_clair",
+   "inox",
+   "beton",
+   "marche",
+   "vitre",
+   "metal_blanc",
+   "enduit_creme",
+   "cadre",
+   "toile_bleu",
+   "metal_vert",
+   "enduit_blanc",
+   "pierre_claire",
+   "enduit_saumon",
+   "cuivre_oxyde",
+   "bronze"
+  ]
+ },
+ "jeu_barreaux": {
+  "min": [
+   -133.32,
+   -204.91,
+   5.1
+  ],
+  "max": [
+   66.25,
+   28.28,
+   5.43
+  ],
+  "triangles": 19692,
+  "matieres": [
+   "metal_sombre"
+  ]
+ },
+ "jeu_enseignes": {
+  "min": [
+   -176.12,
+   -416.21,
+   4.01
+  ],
+  "max": [
+   214.82,
+   190.77,
+   57.19
+  ],
+  "triangles": 32964,
+  "matieres": [
+   "enseigne",
+   "enseigne_bleu",
+   "metal_sombre"
+  ]
+ },
+ "plage": {
+  "min": [
+   -129.65,
+   -320.0,
+   -6.48
+  ],
+  "max": [
+   260.0,
+   90.0,
+   1.67
+  ],
+  "triangles": 4057,
+  "matieres": [
+   "sable",
+   "sable_clair",
+   "beton"
+  ]
+ },
+ "fond_marin": {
+  "min": [
+   -129.65,
+   -590.0,
+   -6.48
+  ],
+  "max": [
+   590.0,
+   90.0,
+   1.57
+  ],
+  "triangles": 23950,
+  "matieres": [
+   "fond"
+  ]
+ },
+ "plage_batis": {
+  "min": [
+   -137.36,
+   -240.61,
+   0.4
+  ],
+  "max": [
+   128.4,
+   33.4,
+   11.0
+  ],
+  "triangles": 3927,
+  "matieres": [
+   "bois",
+   "toile_blanc",
+   "metal_blanc",
+   "enduit_blanc",
+   "enduit_creme",
+   "toit_gris",
+   "vitre",
+   "toile_bleu",
+   "beton_clair",
+   "herbe"
+  ]
+ },
+ "digues": {
+  "min": [
+   -120.47,
+   -287.64,
+   -4.0
+  ],
+  "max": [
+   193.06,
+   31.32,
+   9.4
+  ],
+  "triangles": 4148,
+  "matieres": [
+   "beton",
+   "beton_clair",
+   "metal_blanc",
+   "drapeau_rouge",
+   "drapeau_blanc",
+   "bois_sombre",
+   "corde"
+  ]
+ },
+ "grimaldi_forum": {
+  "min": [
+   -232.57,
+   -419.06,
+   4.0
+  ],
+  "max": [
+   -127.85,
+   -251.84,
+   21.9
+  ],
+  "triangles": 6326,
+  "matieres": [
+   "gf_vert",
+   "gf_toit",
+   "metal_blanc",
+   "cadre",
+   "vitre",
+   "enduit_blanc",
+   "pierre_claire",
+   "drapeau_rouge",
+   "drapeau_blanc",
+   "metal_sombre"
+  ]
+ },
+ "grimaldi_forum_verre": {
+  "min": [
+   -227.0,
+   -419.0,
+   6.0
+  ],
+  "max": [
+   -150.7,
+   -305.68,
+   22.0
+  ],
+  "triangles": 83,
+  "matieres": [
+   "verriere"
+  ]
+ },
+ "terrain": {
+  "min": [
+   -592.0,
+   -618.23,
+   -2.41
+  ],
+  "max": [
+   675.12,
+   592.0,
+   235.62
+  ],
+  "triangles": 170079,
+  "matieres": [
+   "ortho",
+   "asphalte",
+   "brique",
+   "herbe",
+   "dallage",
+   "mur_rose",
+   "bordure",
+   "pierre_claire",
+   "marquage"
+  ]
+ },
+ "immeubles_proches": {
+  "min": [
+   -476.72,
+   -625.71,
+   -3.25
+  ],
+  "max": [
+   436.16,
+   362.09,
+   225.9
+  ],
+  "triangles": 771934,
+  "matieres": [
+   "im_creme",
+   "toit_plat",
+   "ortho",
+   "vitre",
+   "cadre",
+   "vitre_rideau",
+   "im_rose",
+   "toit_tuile",
+   "toile_orange",
+   "toile_rouge",
+   "im_blanc",
+   "im_ocre",
+   "toile_blanc",
+   "im_gris",
+   "toile_creme",
+   "im_brun",
+   "garde_corps",
+   "vitre_bleue",
+   "im_sombre",
+   "im_jaune"
+  ]
+ },
+ "immeubles_loin": {
+  "min": [
+   -606.67,
+   -596.46,
+   2.98
+  ],
+  "max": [
+   591.27,
+   597.87,
+   223.38
+  ],
+  "triangles": 18743,
+  "matieres": [
+   "fac_gris",
+   "toit_plat",
+   "fac_blanc",
+   "toit_tuile",
+   "fac_rose",
+   "fac_ocre"
+  ]
+ },
+ "ville_lointaine": {
+  "min": [
+   -1800.0,
+   -1800.0,
+   -4.8
+  ],
+  "max": [
+   1800.0,
+   1800.0,
+   830.5
+  ],
+  "triangles": 224910,
+  "matieres": [
+   "ortho_loin"
+  ]
+ },
+ "montagne": {
+  "min": [
+   -3576.0,
+   -3152.0,
+   -1.0
+  ],
+  "max": [
+   2976.0,
+   4360.0,
+   1137.0
+  ],
+  "triangles": 93480,
+  "matieres": [
+   "ortho_loin"
+  ]
+ },
+ "mer_verre": {
+  "min": [
+   -4000.0,
+   -9000.0,
+   0.12
+  ],
+  "max": [
+   9000.0,
+   4400.0,
+   0.12
+  ],
+  "triangles": 20336,
+  "matieres": [
+   "eau"
+  ]
+ },
+ "details": {
+  "min": [
+   -245.29,
+   -412.24,
+   1.03
+  ],
+  "max": [
+   218.69,
+   203.49,
+   57.39
+  ],
+  "triangles": 27317,
+  "matieres": [
+   "metal_vert",
+   "toile_blanc",
+   "plastique_noir",
+   "inox",
+   "serviette_jaune",
+   "serviette_rose",
+   "serviette_bleu",
+   "carton",
+   "panneau_rouge",
+   "serviette_vert",
+   "tapis_rouge",
+   "beton_clair",
+   "enduit_creme",
+   "toile_vert_pale",
+   "bois",
+   "verre_auto",
+   "toile_bleu",
+   "maillot_noir",
+   "serviette_blanc",
+   "maillot_rouge",
+   "toile_vert",
+   "toile_rayee",
+   "metal_blanc",
+   "enduit_blanc",
+   "metal_sombre",
+   "pont_teck",
+   "toile_rouge",
+   "paille",
+   "bois_sombre",
+   "toile_creme",
+   "toit_gris",
+   "beton",
+   "galet",
+   "cire",
+   "marquage",
+   "corde",
+   "panneau_bleu",
+   "panneau_jaune"
+  ]
+ },
+ "plage_batis_verre_verre": {
+  "min": [
+   -129.0,
+   -233.4,
+   1.77
+  ],
+  "max": [
+   127.68,
+   32.77,
+   2.85
+  ],
+  "triangles": 288,
+  "matieres": [
+   "verriere"
+  ]
+ },
+ "modele_pin_0": {
+  "min": [
+   -3.23,
+   -4.01,
+   -0.01
+  ],
+  "max": [
+   5.1,
+   4.6,
+   8.45
+  ],
+  "triangles": 2594,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "aiguilles"
+  ]
+ },
+ "modele_pin_1": {
+  "min": [
+   -4.55,
+   -4.39,
+   -0.01
+  ],
+  "max": [
+   3.74,
+   4.55,
+   8.38
+  ],
+  "triangles": 2594,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "aiguilles"
+  ]
+ },
+ "modele_pin_2": {
+  "min": [
+   -3.49,
+   -5.13,
+   -0.01
+  ],
+  "max": [
+   4.9,
+   3.25,
+   8.41
+  ],
+  "triangles": 2594,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "aiguilles"
+  ]
+ },
+ "modele_phenix": {
+  "min": [
+   -3.07,
+   -2.89,
+   -0.01
+  ],
+  "max": [
+   3.16,
+   3.06,
+   7.11
+  ],
+  "triangles": 1692,
+  "matieres": [
+   "tronc_palmier",
+   "palme"
+  ]
+ },
+ "modele_washingtonia": {
+  "min": [
+   -1.55,
+   -1.54,
+   -0.01
+  ],
+  "max": [
+   1.62,
+   1.78,
+   7.5
+  ],
+  "triangles": 1004,
+  "matieres": [
+   "tronc_palmier",
+   "palme"
+  ]
+ },
+ "modele_feuillu_0": {
+  "min": [
+   -3.08,
+   -3.31,
+   -0.01
+  ],
+  "max": [
+   2.91,
+   3.12,
+   6.96
+  ],
+  "triangles": 2078,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_feuillu_1": {
+  "min": [
+   -2.9,
+   -2.72,
+   -0.01
+  ],
+  "max": [
+   2.86,
+   3.05,
+   6.77
+  ],
+  "triangles": 2078,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_cypres": {
+  "min": [
+   -1.25,
+   -1.08,
+   0.0
+  ],
+  "max": [
+   1.17,
+   1.22,
+   9.11
+  ],
+  "triangles": 986,
+  "matieres": [
+   "ecorce",
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_arbuste": {
+  "min": [
+   -1.62,
+   -1.48,
+   -0.41
+  ],
+  "max": [
+   1.51,
+   1.56,
+   2.27
+  ],
+  "triangles": 270,
+  "matieres": [
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_parasol_rouge": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_rouge"
+  ]
+ },
+ "modele_parasol_blanc": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_blanc"
+  ]
+ },
+ "modele_parasol_creme": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_creme"
+  ]
+ },
+ "modele_parasol_jaune": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_jaune"
+  ]
+ },
+ "modele_parasol_rose": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_rose"
+  ]
+ },
+ "modele_parasol_paille": {
+  "min": [
+   -1.33,
+   -1.33,
+   -0.3
+  ],
+  "max": [
+   1.33,
+   1.33,
+   2.42
+  ],
+  "triangles": 92,
+  "matieres": [
+   "metal_blanc",
+   "toile_paille"
+  ]
+ },
+ "modele_parasol_bleu": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_bleu"
+  ]
+ },
+ "modele_parasol_rayee": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_rayee"
+  ]
+ },
+ "modele_parasol_vert": {
+  "min": [
+   -0.98,
+   -0.98,
+   -0.3
+  ],
+  "max": [
+   0.98,
+   0.98,
+   2.42
+  ],
+  "triangles": 44,
+  "matieres": [
+   "metal_blanc",
+   "toile_vert"
+  ]
+ },
+ "modele_transat": {
+  "min": [
+   -0.96,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.9,
+   0.3,
+   0.73
+  ],
+  "triangles": 48,
+  "matieres": [
+   "toile_blanc",
+   "metal_blanc"
+  ]
+ },
+ "modele_lampadaire": {
+  "min": [
+   -2.05,
+   -0.13,
+   0.0
+  ],
+  "max": [
+   2.55,
+   0.13,
+   9.08
+  ],
+  "triangles": 160,
+  "matieres": [
+   "metal_blanc"
+  ]
+ },
+ "modele_sk_planche": {
+  "min": [
+   -0.4,
+   -0.11,
+   -0.07
+  ],
+  "max": [
+   0.41,
+   0.11,
+   0.07
+  ],
+  "triangles": 2448,
+  "matieres": [
+   "grip",
+   "dessous_planche",
+   "erable",
+   "inox",
+   "roue"
+  ]
+ },
+ "modele_bouee": {
+  "min": [
+   -0.45,
+   -0.43,
+   -0.25
+  ],
+  "max": [
+   0.45,
+   0.43,
+   0.65
+  ],
+  "triangles": 120,
+  "matieres": [
+   "toile_jaune"
+  ]
+ },
+ "modele_ardoise": {
+  "min": [
+   -0.46,
+   -0.38,
+   -0.0
+  ],
+  "max": [
+   0.46,
+   0.38,
+   1.51
+  ],
+  "triangles": 665,
+  "matieres": [
+   "scan_standing_chalkboard_01_frame",
+   "scan_standing_chalkboard_01_board"
+  ]
+ },
+ "modele_chaise_plastique": {
+  "min": [
+   -0.32,
+   -0.31,
+   -0.0
+  ],
+  "max": [
+   0.32,
+   0.31,
+   0.88
+  ],
+  "triangles": 1500,
+  "matieres": [
+   "scan_plastic_monobloc_chair_01"
+  ]
+ },
+ "modele_exotique_0": {
+  "min": [
+   -0.45,
+   -0.57,
+   -0.01
+  ],
+  "max": [
+   0.45,
+   0.57,
+   0.49
+  ],
+  "triangles": 4857,
+  "matieres": [
+   "scan_anthurium_botany_01"
+  ]
+ },
+ "modele_exotique_1": {
+  "min": [
+   -0.38,
+   -0.29,
+   -0.01
+  ],
+  "max": [
+   0.38,
+   0.29,
+   0.47
+  ],
+  "triangles": 4925,
+  "matieres": [
+   "scan_anthurium_botany_01"
+  ]
+ },
+ "modele_gazania_0": {
+  "min": [
+   -0.16,
+   -0.15,
+   -0.0
+  ],
+  "max": [
+   0.16,
+   0.15,
+   0.11
+  ],
+  "triangles": 2728,
+  "matieres": [
+   "scan_flower_gazania"
+  ]
+ },
+ "modele_gazania_1": {
+  "min": [
+   -0.17,
+   -0.16,
+   -0.01
+  ],
+  "max": [
+   0.17,
+   0.16,
+   0.16
+  ],
+  "triangles": 3540,
+  "matieres": [
+   "scan_flower_gazania"
+  ]
+ },
+ "modele_gazania_2": {
+  "min": [
+   -0.12,
+   -0.09,
+   -0.01
+  ],
+  "max": [
+   0.12,
+   0.09,
+   0.1
+  ],
+  "triangles": 2104,
+  "matieres": [
+   "scan_flower_gazania"
+  ]
+ },
+ "modele_jardiniere": {
+  "min": [
+   -0.62,
+   -0.23,
+   -0.0
+  ],
+  "max": [
+   0.62,
+   0.23,
+   0.45
+  ],
+  "triangles": 2498,
+  "matieres": [
+   "scan_planter_box_02"
+  ]
+ },
+ "modele_pachira": {
+  "min": [
+   -0.49,
+   -0.46,
+   -0.01
+  ],
+  "max": [
+   0.49,
+   0.46,
+   1.14
+  ],
+  "triangles": 20551,
+  "matieres": [
+   "scan_pachira_aquatica_01_bark",
+   "scan_pachira_aquatica_01_leaves"
+  ]
+ },
+ "modele_pervenche_0": {
+  "min": [
+   -0.08,
+   -0.07,
+   -0.0
+  ],
+  "max": [
+   0.08,
+   0.07,
+   0.3
+  ],
+  "triangles": 5338,
+  "matieres": [
+   "scan_periwinkle_plant"
+  ]
+ },
+ "modele_pervenche_1": {
+  "min": [
+   -0.08,
+   -0.09,
+   -0.0
+  ],
+  "max": [
+   0.08,
+   0.09,
+   0.26
+  ],
+  "triangles": 4108,
+  "matieres": [
+   "scan_periwinkle_plant"
+  ]
+ },
+ "modele_plaque_egout": {
+  "min": [
+   -0.34,
+   -0.34,
+   -0.03
+  ],
+  "max": [
+   0.34,
+   0.34,
+   0.04
+  ],
+  "triangles": 1186,
+  "matieres": [
+   "scan_water_manhole_cover"
+  ]
+ },
+ "modele_pot_fleuri": {
+  "min": [
+   -0.29,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.29,
+   0.32,
+   1.34
+  ],
+  "triangles": 14866,
+  "matieres": [
+   "scan_potted_plant_01_leaves",
+   "scan_potted_plant_01_pot"
+  ]
+ },
+ "modele_poubelle": {
+  "min": [
+   -0.31,
+   -0.28,
+   0.0
+  ],
+  "max": [
+   0.31,
+   0.28,
+   0.91
+  ],
+  "triangles": 3000,
+  "matieres": [
+   "scan_metal_trash_can"
+  ]
+ },
+ "modele_rocher_0": {
+  "min": [
+   -0.83,
+   -1.05,
+   -0.5
+  ],
+  "max": [
+   0.83,
+   1.05,
+   0.5
+  ],
+  "triangles": 2600,
+  "matieres": [
+   "scan_boulder_03"
+  ]
+ },
+ "modele_rocher_1": {
+  "min": [
+   -1.05,
+   -1.04,
+   -0.79
+  ],
+  "max": [
+   1.05,
+   1.04,
+   0.79
+  ],
+  "triangles": 2600,
+  "matieres": [
+   "scan_boulder_04"
+  ]
+ },
+ "modele_rocher_2": {
+  "min": [
+   -0.73,
+   -1.05,
+   -0.57
+  ],
+  "max": [
+   0.73,
+   1.05,
+   0.57
+  ],
+  "triangles": 2600,
+  "matieres": [
+   "scan_boulder_01"
+  ]
+ },
+ "modele_rocher_3": {
+  "min": [
+   -1.05,
+   -0.57,
+   -0.41
+  ],
+  "max": [
+   1.05,
+   0.57,
+   0.41
+  ],
+  "triangles": 2200,
+  "matieres": [
+   "scan_namaqualand_boulder_05"
+  ]
+ },
+ "modele_table_bistrot": {
+  "min": [
+   -0.37,
+   -0.86,
+   -0.01
+  ],
+  "max": [
+   0.37,
+   0.86,
+   0.85
+  ],
+  "triangles": 4998,
+  "matieres": [
+   "scan_outdoor_table_chair_set_01_chair",
+   "scan_outdoor_table_chair_set_01_table"
+  ]
+ },
+ "modele_ursinia": {
+  "min": [
+   -0.14,
+   -0.13,
+   -0.0
+  ],
+  "max": [
+   0.14,
+   0.13,
+   0.13
+  ],
+  "triangles": 5806,
+  "matieres": [
+   "scan_flower_ursinia"
+  ]
+ },
+ "modele_buis": {
+  "min": [
+   -0.49,
+   -0.45,
+   0.05
+  ],
+  "max": [
+   0.41,
+   0.32,
+   0.71
+  ],
+  "triangles": 132,
+  "matieres": [
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_boule_buis": {
+  "min": [
+   -0.77,
+   -0.78,
+   -0.22
+  ],
+  "max": [
+   0.74,
+   0.8,
+   1.27
+  ],
+  "triangles": 372,
+  "matieres": [
+   "haie",
+   "feuilles"
+  ]
+ },
+ "modele_laurier_rose": {
+  "min": [
+   -1.2,
+   -0.93,
+   0.0
+  ],
+  "max": [
+   1.31,
+   1.08,
+   1.79
+  ],
+  "triangles": 112,
+  "matieres": [
+   "feuilles",
+   "fleur"
+  ]
+ },
+ "modele_bougainvillier": {
+  "min": [
+   -1.52,
+   -0.98,
+   -0.73
+  ],
+  "max": [
+   1.54,
+   0.91,
+   0.98
+  ],
+  "triangles": 140,
+  "matieres": [
+   "feuilles",
+   "bractee"
+  ]
+ },
+ "modele_chamaerops": {
+  "min": [
+   -0.88,
+   -0.85,
+   -0.01
+  ],
+  "max": [
+   0.99,
+   0.91,
+   2.11
+  ],
+  "triangles": 2204,
+  "matieres": [
+   "tronc_palmier",
+   "brin"
+  ]
+ },
+ "modele_agave": {
+  "min": [
+   -0.7,
+   -0.64,
+   0.07
+  ],
+  "max": [
+   0.62,
+   0.74,
+   0.65
+  ],
+  "triangles": 816,
+  "matieres": [
+   "agave"
+  ]
+ },
+ "modele_touffe_0": {
+  "min": [
+   -0.2,
+   -0.21,
+   -0.02
+  ],
+  "max": [
+   0.2,
+   0.23,
+   0.1
+  ],
+  "triangles": 102,
+  "matieres": [
+   "brin_clair",
+   "brin"
+  ]
+ },
+ "modele_touffe_1": {
+  "min": [
+   -0.13,
+   -0.24,
+   -0.02
+  ],
+  "max": [
+   0.23,
+   0.21,
+   0.1
+  ],
+  "triangles": 102,
+  "matieres": [
+   "brin",
+   "brin_clair"
+  ]
+ },
+ "modele_touffe_2": {
+  "min": [
+   -0.23,
+   -0.21,
+   -0.02
+  ],
+  "max": [
+   0.19,
+   0.17,
+   0.1
+  ],
+  "triangles": 102,
+  "matieres": [
+   "brin",
+   "brin_clair"
+  ]
+ },
+ "modele_perso_debout_0": {
+  "min": [
+   -0.31,
+   -0.24,
+   0.0
+  ],
+  "max": [
+   0.3,
+   0.18,
+   1.84
+  ],
+  "triangles": 11136,
+  "matieres": [
+   "tissu_blanc",
+   "jean",
+   "chaussure",
+   "semelle",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "casquette"
+  ]
+ },
+ "modele_perso_debout_1": {
+  "min": [
+   -0.3,
+   -0.34,
+   0.0
+  ],
+  "max": [
+   0.29,
+   0.16,
+   1.75
+  ],
+  "triangles": 9975,
+  "matieres": [
+   "tissu_corail",
+   "tissu_carton",
+   "semelle",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_debout_2": {
+  "min": [
+   -0.32,
+   -0.5,
+   0.0
+  ],
+  "max": [
+   0.3,
+   0.19,
+   1.89
+  ],
+  "triangles": 11214,
+  "matieres": [
+   "tissu_bleu",
+   "tissu_carton",
+   "chaussure",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "toile_paille"
+  ]
+ },
+ "modele_perso_debout_3": {
+  "min": [
+   -0.3,
+   -0.24,
+   0.0
+  ],
+  "max": [
+   0.29,
+   0.18,
+   1.78
+  ],
+  "triangles": 9910,
+  "matieres": [
+   "tissu_noir",
+   "jean_clair",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_debout_4": {
+  "min": [
+   -0.32,
+   -0.36,
+   -0.0
+  ],
+  "max": [
+   0.31,
+   0.15,
+   1.87
+  ],
+  "triangles": 11570,
+  "matieres": [
+   "maillot_bleu",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_debout_5": {
+  "min": [
+   -0.29,
+   -0.45,
+   -0.0
+  ],
+  "max": [
+   0.27,
+   0.13,
+   1.71
+  ],
+  "triangles": 10354,
+  "matieres": [
+   "maillot_noir",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_marche_0": {
+  "min": [
+   -0.29,
+   -0.56,
+   0.06
+  ],
+  "max": [
+   0.29,
+   0.44,
+   1.83
+  ],
+  "triangles": 11136,
+  "matieres": [
+   "tissu_blanc",
+   "jean",
+   "chaussure",
+   "semelle",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "casquette"
+  ]
+ },
+ "modele_perso_marche_1": {
+  "min": [
+   -0.27,
+   -0.52,
+   0.05
+  ],
+  "max": [
+   0.27,
+   0.42,
+   1.74
+  ],
+  "triangles": 9975,
+  "matieres": [
+   "tissu_corail",
+   "tissu_carton",
+   "semelle",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_marche_2": {
+  "min": [
+   -0.29,
+   -0.54,
+   0.05
+  ],
+  "max": [
+   0.29,
+   0.43,
+   1.82
+  ],
+  "triangles": 11214,
+  "matieres": [
+   "tissu_bleu",
+   "tissu_carton",
+   "chaussure",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "toile_paille"
+  ]
+ },
+ "modele_perso_marche_3": {
+  "min": [
+   -0.27,
+   -0.52,
+   0.05
+  ],
+  "max": [
+   0.27,
+   0.41,
+   1.71
+  ],
+  "triangles": 9910,
+  "matieres": [
+   "tissu_noir",
+   "jean_clair",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_marche_4": {
+  "min": [
+   -0.29,
+   -0.53,
+   0.06
+  ],
+  "max": [
+   0.29,
+   0.41,
+   1.81
+  ],
+  "triangles": 11570,
+  "matieres": [
+   "maillot_bleu",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_assis_0": {
+  "min": [
+   -0.28,
+   -0.29,
+   -0.0
+  ],
+  "max": [
+   0.58,
+   0.29,
+   1.38
+  ],
+  "triangles": 9975,
+  "matieres": [
+   "tissu_corail",
+   "tissu_carton",
+   "semelle",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_assis_1": {
+  "min": [
+   -0.32,
+   -0.3,
+   -0.0
+  ],
+  "max": [
+   0.58,
+   0.29,
+   1.38
+  ],
+  "triangles": 11214,
+  "matieres": [
+   "tissu_bleu",
+   "tissu_carton",
+   "chaussure",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "toile_paille"
+  ]
+ },
+ "modele_perso_assis_2": {
+  "min": [
+   -0.28,
+   -0.3,
+   -0.0
+  ],
+  "max": [
+   0.59,
+   0.29,
+   1.38
+  ],
+  "triangles": 9910,
+  "matieres": [
+   "tissu_noir",
+   "jean_clair",
+   "semelle",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_couche_0": {
+  "min": [
+   -1.01,
+   -0.37,
+   -0.02
+  ],
+  "max": [
+   0.83,
+   0.37,
+   0.24
+  ],
+  "triangles": 11570,
+  "matieres": [
+   "maillot_bleu",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_couche_1": {
+  "min": [
+   -1.01,
+   -0.35,
+   -0.05
+  ],
+  "max": [
+   0.83,
+   0.37,
+   0.27
+  ],
+  "triangles": 10354,
+  "matieres": [
+   "maillot_noir",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_couche_2": {
+  "min": [
+   -1.01,
+   -0.37,
+   -0.06
+  ],
+  "max": [
+   0.83,
+   0.37,
+   0.39
+  ],
+  "triangles": 12175,
+  "matieres": [
+   "maillot_rouge",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "toile_paille"
+  ]
+ },
+ "modele_perso_couche_3": {
+  "min": [
+   -1.01,
+   -0.35,
+   -0.05
+  ],
+  "max": [
+   0.83,
+   0.37,
+   0.27
+  ],
+  "triangles": 10354,
+  "matieres": [
+   "maillot_vert",
+   "peau_3",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_sable_0": {
+  "min": [
+   -0.5,
+   -0.29,
+   -0.1
+  ],
+  "max": [
+   0.88,
+   0.31,
+   0.92
+  ],
+  "triangles": 11570,
+  "matieres": [
+   "maillot_bleu",
+   "peau",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux_2"
+  ]
+ },
+ "modele_perso_sable_1": {
+  "min": [
+   -0.5,
+   -0.29,
+   -0.1
+  ],
+  "max": [
+   0.88,
+   0.31,
+   0.93
+  ],
+  "triangles": 10354,
+  "matieres": [
+   "maillot_noir",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux"
+  ]
+ },
+ "modele_perso_sable_2": {
+  "min": [
+   -0.5,
+   -0.29,
+   -0.1
+  ],
+  "max": [
+   0.88,
+   0.31,
+   0.93
+  ],
+  "triangles": 12175,
+  "matieres": [
+   "maillot_rouge",
+   "peau_2",
+   "levres",
+   "oeil",
+   "iris",
+   "cheveux",
+   "toile_paille"
+  ]
+ },
+ "modele_dormeuse": {
+  "min": [
+   -1.39,
+   -0.41,
+   -0.07
+  ],
+  "max": [
+   1.12,
+   0.41,
+   0.38
+  ],
+  "triangles": 10354,
+  "matieres": [
+   "bronze"
+  ]
+ },
+ "modele_auto_0": {
+  "min": [
+   -2.48,
+   -1.03,
+   0.0
+  ],
+  "max": [
+   2.43,
+   1.03,
+   1.45
+  ],
+  "triangles": 11696,
+  "matieres": [
+   "carro_noir",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_auto_1": {
+  "min": [
+   -1.93,
+   -0.96,
+   0.0
+  ],
+  "max": [
+   1.88,
+   0.96,
+   1.5
+  ],
+  "triangles": 11498,
+  "matieres": [
+   "carro_blanc",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_auto_2": {
+  "min": [
+   -2.45,
+   -1.08,
+   0.0
+  ],
+  "max": [
+   2.4,
+   1.08,
+   1.72
+  ],
+  "triangles": 11600,
+  "matieres": [
+   "carro_gris",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_auto_3": {
+  "min": [
+   -2.33,
+   -1.07,
+   0.0
+  ],
+  "max": [
+   2.28,
+   1.07,
+   1.2
+  ],
+  "triangles": 11646,
+  "matieres": [
+   "carro_rouge",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_auto_4": {
+  "min": [
+   -2.48,
+   -1.03,
+   0.0
+  ],
+  "max": [
+   2.43,
+   1.03,
+   1.45
+  ],
+  "triangles": 11696,
+  "matieres": [
+   "carro_bleu",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_auto_5": {
+  "min": [
+   -2.48,
+   -1.03,
+   0.0
+  ],
+  "max": [
+   2.43,
+   1.03,
+   1.6
+  ],
+  "triangles": 11708,
+  "matieres": [
+   "carro_blanc",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque",
+   "neon"
+  ]
+ },
+ "modele_auto_6": {
+  "min": [
+   -2.45,
+   -1.08,
+   0.0
+  ],
+  "max": [
+   2.4,
+   1.08,
+   1.72
+  ],
+  "triangles": 11600,
+  "matieres": [
+   "carro_noir",
+   "plastique_noir",
+   "verre_auto",
+   "phare",
+   "feu_rouge",
+   "pneu",
+   "jante",
+   "metal_sombre",
+   "plaque"
+  ]
+ },
+ "modele_bus": {
+  "min": [
+   -5.91,
+   -1.26,
+   0.01
+  ],
+  "max": [
+   5.93,
+   1.26,
+   3.0
+  ],
+  "triangles": 504,
+  "matieres": [
+   "coque",
+   "verre_auto",
+   "panneau_rouge",
+   "neon",
+   "pneu"
+  ]
+ },
+ "modele_scooter_0": {
+  "min": [
+   -1.09,
+   -0.42,
+   0.0
+  ],
+  "max": [
+   0.91,
+   0.42,
+   1.36
+  ],
+  "triangles": 678,
+  "matieres": [
+   "pneu",
+   "carro_blanc",
+   "plastique_noir",
+   "metal_sombre",
+   "phare",
+   "feu_rouge",
+   "verre_auto",
+   "plaque"
+  ]
+ },
+ "modele_scooter_1": {
+  "min": [
+   -1.09,
+   -0.42,
+   0.0
+  ],
+  "max": [
+   0.91,
+   0.42,
+   1.36
+  ],
+  "triangles": 678,
+  "matieres": [
+   "pneu",
+   "carro_noir",
+   "plastique_noir",
+   "metal_sombre",
+   "phare",
+   "feu_rouge",
+   "verre_auto",
+   "plaque"
+  ]
+ },
+ "modele_scooter_2": {
+  "min": [
+   -1.09,
+   -0.42,
+   0.0
+  ],
+  "max": [
+   0.91,
+   0.42,
+   1.36
+  ],
+  "triangles": 678,
+  "matieres": [
+   "pneu",
+   "carro_rouge",
+   "plastique_noir",
+   "metal_sombre",
+   "phare",
+   "feu_rouge",
+   "verre_auto",
+   "plaque"
+  ]
+ },
+ "modele_voile": {
+  "min": [
+   -1.65,
+   -1.3,
+   0.0
+  ],
+  "max": [
+   1.65,
+   1.3,
+   3.0
+  ],
+  "triangles": 272,
+  "matieres": [
+   "metal_blanc",
+   "toile_vert_pale"
+  ]
+ },
+ "modele_poubelle_ville": {
+  "min": [
+   -0.25,
+   -0.25,
+   0.0
+  ],
+  "max": [
+   0.25,
+   0.25,
+   1.16
+  ],
+  "triangles": 228,
+  "matieres": [
+   "metal_vert",
+   "inox"
+  ]
+ },
+ "modele_panneau_pieton": {
+  "min": [
+   -0.04,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.06,
+   0.3,
+   2.95
+  ],
+  "triangles": 53,
+  "matieres": [
+   "metal_sombre",
+   "panneau_bleu",
+   "plaque",
+   "plastique_noir"
+  ]
+ },
+ "modele_serviette_0": {
+  "min": [
+   -0.95,
+   -0.45,
+   -0.01
+  ],
+  "max": [
+   0.95,
+   0.45,
+   0.01
+  ],
+  "triangles": 132,
+  "matieres": [
+   "serviette_blanc",
+   "serviette_bleu"
+  ]
+ },
+ "modele_serviette_1": {
+  "min": [
+   -0.95,
+   -0.45,
+   -0.01
+  ],
+  "max": [
+   0.95,
+   0.45,
+   0.01
+  ],
+  "triangles": 132,
+  "matieres": [
+   "serviette_jaune",
+   "serviette_rose"
+  ]
+ },
+ "modele_serviette_2": {
+  "min": [
+   -0.95,
+   -0.45,
+   -0.01
+  ],
+  "max": [
+   0.95,
+   0.45,
+   0.01
+  ],
+  "triangles": 132,
+  "matieres": [
+   "serviette_bleu",
+   "serviette_jaune"
+  ]
+ },
+ "modele_serviette_3": {
+  "min": [
+   -0.95,
+   -0.45,
+   -0.01
+  ],
+  "max": [
+   0.95,
+   0.45,
+   0.01
+  ],
+  "triangles": 132,
+  "matieres": [
+   "serviette_blanc",
+   "serviette_vert"
+  ]
+ },
+ "modele_serviette_4": {
+  "min": [
+   -0.95,
+   -0.45,
+   -0.01
+  ],
+  "max": [
+   0.95,
+   0.45,
+   0.01
+  ],
+  "triangles": 132,
+  "matieres": [
+   "serviette_rose",
+   "serviette_blanc"
+  ]
+ },
+ "modele_bouee_plage": {
+  "min": [
+   -0.34,
+   -0.08,
+   -0.34
+  ],
+  "max": [
+   0.34,
+   0.08,
+   0.34
+  ],
+  "triangles": 480,
+  "matieres": [
+   "serviette_blanc",
+   "serviette_rose"
+  ]
+ },
+ "modele_flotteur": {
+  "min": [
+   -0.1,
+   -0.11,
+   -0.11
+  ],
+  "max": [
+   0.11,
+   0.11,
+   0.11
+  ],
+  "triangles": 108,
+  "matieres": [
+   "corde_bouee"
+  ]
+ },
+ "modele_sac_plage": {
+  "min": [
+   -0.26,
+   -0.13,
+   0.0
+  ],
+  "max": [
+   0.26,
+   0.13,
+   0.51
+  ],
+  "triangles": 128,
+  "matieres": [
+   "paille",
+   "corde"
+  ]
+ },
+ "modele_pedalo": {
+  "min": [
+   -1.65,
+   -0.8,
+   -0.18
+  ],
+  "max": [
+   1.81,
+   0.8,
+   1.12
+  ],
+  "triangles": 1888,
+  "matieres": [
+   "coque",
+   "serviette_bleu"
+  ]
+ },
+ "modele_yacht": {
+  "min": [
+   -19.0,
+   -3.9,
+   -1.2
+  ],
+  "max": [
+   21.28,
+   3.9,
+   12.05
+  ],
+  "triangles": 1272,
+  "matieres": [
+   "coque",
+   "pont_teck",
+   "verre_auto",
+   "metal_blanc",
+   "inox"
+  ]
+ },
+ "modele_voilier": {
+  "min": [
+   -5.5,
+   -1.7,
+   -0.6
+  ],
+  "max": [
+   6.16,
+   1.7,
+   15.5
+  ],
+  "triangles": 954,
+  "matieres": [
+   "coque",
+   "pont_teck",
+   "inox",
+   "toile_blanc"
+  ]
+ },
+ "modele_derive": {
+  "min": [
+   -2.15,
+   -0.75,
+   -0.1
+  ],
+  "max": [
+   2.41,
+   0.75,
+   6.4
+  ],
+  "triangles": 966,
+  "matieres": [
+   "coque",
+   "inox",
+   "toile_bleu"
+  ]
+ }
+}
