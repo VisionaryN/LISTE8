@@ -1,21 +1,9 @@
 # Suite de construire_ville.py : modèles répétés (arbres, parasols, rochers...), matières Blender, scène, export.
-from mathutils import noise
-def carte(ob, mat, c, u, v, l, h, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
-    p = [tuple(c[i] + u[i] * a * l / 2 + v[i] * b * h / 2 for i in range(3)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; tri(ob, mat, p, [(0, 1, 2, 3)], uv=uv)
-def dirh(r): v = np.array([r.gauss(0, 1) for _ in range(3)]); return v / np.linalg.norm(v)
-def boule(ob, mat, c, rx, rz, r, n=12, m=7, br=.18):
-    p = []; 
-    for i in range(m + 1):
-        for j in range(n): a, b = math.pi * i / m, 6.2832 * j / n; k = 1 + br * noise.noise((math.sin(a) * math.cos(b) * 1.7 + r.random() * .05 + c[2], math.sin(a) * math.sin(b) * 1.7 + c[0], math.cos(a) * 1.7 + c[1])) * 2; p.append((c[0] + rx * k * math.sin(a) * math.cos(b), c[1] + rx * k * math.sin(a) * math.sin(b), c[2] + rz * k * math.cos(a)))
-    tri(ob, mat, p, [(i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n) for i in range(m) for j in range(n)])
-def couronne(ob, mat, c, rx, rz, nb, t, r, plat=0.0, creux=.45):
-    for _ in range(nb):
-        d = dirh(r); k = creux + (1 - creux) * r.random() ** .5; q = (c[0] + d[0] * rx * k, c[1] + d[1] * rx * k, c[2] + d[2] * rz * k); n = d * .8 + dirh(r) * .7 + np.array((0, 0, plat)); n /= np.linalg.norm(n); u = np.cross(n, dirh(r)); u /= np.linalg.norm(u); e = t * r.uniform(.75, 1.25); carte(ob, mat, q, u, np.cross(n, u), e, e)
 for i in range(3):                                                   # pin parasol, 8 m
     r = random.Random(20 + i); ob = f'A:pin_{i}'; b = r.uniform(-.7, .7), r.uniform(-.7, .7); tr = [(b[0] * t * t, b[1] * t * t, 5.0 * t) for t in np.linspace(0, 1, 6)]; tube(ob, 'ecorce', tr, [.27, .23, .20, .18, .16, .14], 8); lobes = []
     for k in range(6): a = k * 1.047 + r.uniform(-.3, .3); l = r.uniform(1.5, 2.5); e = (tr[-1][0] + math.cos(a) * l, tr[-1][1] + math.sin(a) * l, 6.4 + r.uniform(-.2, .35)); s = tr[3 + k % 3]; tube(ob, 'ecorce', [s, tuple((s[j] + e[j]) / 2 + (0, 0, -.15)[j] for j in range(3)), e], [.10, .08, .04], 6); lobes.append(e)
     lobes.append((tr[-1][0], tr[-1][1], 7.0))
-    for e in lobes: boule(ob, 'haie', (e[0], e[1], e[2] + .1), 1.15, .42, r, 9, 5); couronne(ob, 'aiguilles', (e[0], e[1], e[2] + .22), 1.7, .75, 90, .85, r, .4, .6)
+    for e in lobes: boule(ob, 'haie', (e[0], e[1], e[2] + .1), 1.15, .42, r, 9, 5); couronne(ob, 'aiguilles', (e[0], e[1], e[2] + .22), 1.7, .75, 120, 1.0, r, .45, .55)
 def palme(ob, base, a, el, l, w, r, courb):
     p, uvs = [], []; pos = np.array(base, float); el_ = el; n = 6; s = np.array((-math.sin(a), math.cos(a), 0))
     for k in range(n + 1):
@@ -29,11 +17,11 @@ ob = 'A:washingtonia'; tube(ob, 'tronc_palmier', [(0, 0, 0), (.1, 0, 3), (.05, .
 for k in range(40): palme(ob, (.05, .1, 6.2), k * 2.39996, 1.4 - 2.2 * k / 40, r.uniform(1.4, 1.8), 1.1, r, r.uniform(1.1, 1.7))
 for i in range(2):
     r = random.Random(40 + i); ob = f'A:feuillu_{i}'; tube(ob, 'ecorce', [(0, 0, 0), (.1, 0, 1.4), (0, .1, 3)], [.2, .16, .1], 7)
-    for k in range(5): a = k * 1.257; e = (math.cos(a) * r.uniform(.7, 1.3), math.sin(a) * r.uniform(.7, 1.3), r.uniform(3.4, 5.3)); boule(ob, 'haie', e, 1.2, 1.05, r, 9, 6, .3); couronne(ob, 'feuilles', e, 1.6, 1.4, 130, .85, r, 0, .6)
+    for k in range(5): a = k * 1.257; e = (math.cos(a) * r.uniform(.7, 1.3), math.sin(a) * r.uniform(.7, 1.3), r.uniform(3.4, 5.3)); boule(ob, 'haie', e, 1.2, 1.05, r, 9, 6, .3); couronne(ob, 'feuilles', e, 1.6, 1.4, 150, 1.0, r, 0, .6)
 r = random.Random(60); ob = 'A:cypres'; tube(ob, 'ecorce', [(0, 0, 0), (0, 0, 2)], .15, 6)
 for k in range(7): z = 1.1 + k * 1.15; w = .95 * math.sin(math.pi * (.22 + .78 * (1 - k / 7) * .9)); boule(ob, 'haie', (0, 0, z), w * .8, .8, r, 7, 5); couronne(ob, 'feuilles', (0, 0, z), w, .85, 34, .6, r, 0, .7)
 ob = 'A:arbuste'; boule(ob, 'haie', (0, 0, .8), 1.05, .85, r, 9, 5); couronne(ob, 'feuilles', (0, 0, .9), 1.3, 1.1, 90, .6, r, 0, .7)
-for coul in ('rouge', 'blanc', 'creme', 'jaune', 'rose', 'paille'):  # parasol carré 2 m, 2,3 m de haut
+for coul in ('rouge', 'blanc', 'creme', 'jaune', 'rose', 'paille', 'bleu', 'rayee', 'vert'):  # parasol carré 2 m, 2,3 m de haut
     ob = 'A:parasol_' + coul; tube(ob, 'metal_blanc', [(0, 0, -.3), (0, 0, 2.35)], .025, 6); m = 'toile_' + coul; nb = 4 if coul != 'paille' else 12; q = [(1.38 * math.cos((k + .5) * 6.2832 / nb), 1.38 * math.sin((k + .5) * 6.2832 / nb)) for k in range(nb)]
     p = [(x, y, 1.98) for x, y in q] + [(0, 0, 2.42)] + [(x, y, 1.82) for x, y in q]; tri(ob, m, p, [f for k in range(nb) for f in ((k, (k + 1) % nb, nb), (nb, (k + 1) % nb, k), (nb + 1 + k, nb + 1 + (k + 1) % nb, (k + 1) % nb, k), (k, (k + 1) % nb, nb + 1 + (k + 1) % nb, nb + 1 + k))])
 ob = 'A:transat'; boite(ob, 'toile_blanc', (.25, 0), (1, 0), 1.3, .6, .30, .38); boite(ob, 'toile_blanc', (-.65, 0), (-1, 0), .62, .6, .30, .38, .35)
@@ -47,7 +35,10 @@ for i in range(4):                                                   # rochers a
         for d, h_ in pl: e = q.dot(d) - h_; q = q - d * e if e > 0 else q
         P_.append(tuple(q * (1.15, .95, .8) * (1 + .05 * noise.noise(tuple(q * 3 + i)))))
     tri(f'A:rocher_{i}', 'roche', P_, [tuple(v.index for v in f.verts) for f in bm.faces]); bm.free()
+exec(open(ICI + '/skateur.py').read())
 boule('A:bouee', 'toile_jaune', (0, 0, .2), .45, .45, r, 10, 6, 0)
+
+exec(compile(open(ICI + '/modeles_details.py').read(), 'modeles_details.py', 'exec'))
 
 # ================= matières Blender =================
 def srgb(c): return tuple(((v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4) for v in c)
@@ -61,17 +52,25 @@ def teinte_finale(nom):                                             # n=1 : « c
         a = np.asarray(Image.open(TEX + d['tex'] + '_diff.jpg').convert('RGB').resize((64, 64))).astype(float) / 255; a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4).reshape(-1, 3).mean(0); c = [x / m for x, m in zip(srgb(d.get('c', (255, 255, 255))), a)]
     d['mul'] = [round(x, 4) for x in c]; return c
 NORMALISE = ('enduit', 'beton', 'sable', 'roche', 'bois', 'ecorce', 'tronc_palmier', 'herbe', 'asphalte')
+def ombre_douce(d, N_, L_, b, tx):                                  # relief et lumière traversante des feuilles
+    f = TEX + d['masque'] + '_nor.jpg'
+    if os.path.exists(f): n = N_.new('ShaderNodeNormalMap'); n.inputs[0].default_value = .6; L_.new(tx(f, True).outputs['Color'], n.inputs['Color']); L_.new(n.outputs[0], b.inputs['Normal'])
+    b.inputs['Transmission Weight'].default_value = 0; b.inputs['Subsurface Weight'].default_value = 0
 def matiere(nom):
     d = MATS[nom]; m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; N_, L_ = nt.nodes, nt.links; b = next(n for n in N_ if n.type == 'BSDF_PRINCIPLED'); c = teinte_finale(nom)
     b.inputs['Roughness'].default_value = d['r']; b.inputs['Metallic'].default_value = d.get('m', 0); b.inputs['Base Color'].default_value = (*c, 1); m.diffuse_color = (*[min(1, v) for v in c], 1)
     def tx(f, nc=False): t = N_.new('ShaderNodeTexImage'); t.image = image(f, nc); return t
-    def teinte(t): x = N_.new('ShaderNodeVectorMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = c; L_.new(t.outputs['Color'], x.inputs[0]); return x.outputs[0]
+    def teinte(t):
+        if 'gris' in d: h = N_.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = 1 - d['gris']; L_.new(t.outputs['Color'], h.inputs['Color']); src = h.outputs[0]
+        else: src = t.outputs['Color']
+        x = N_.new('ShaderNodeVectorMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = c; L_.new(src, x.inputs[0]); return x.outputs[0]
     if 'tex' in d:
         p = TEX + d['tex']; L_.new(teinte(tx(p + '_diff.jpg')), b.inputs['Base Color'])
         if os.path.exists(p + '_nor.jpg'): n = N_.new('ShaderNodeNormalMap'); L_.new(tx(p + '_nor.jpg', True).outputs['Color'], n.inputs['Color']); L_.new(n.outputs[0], b.inputs['Normal'])
         if os.path.exists(p + '_rough.jpg'): L_.new(tx(p + '_rough.jpg', True).outputs['Color'], b.inputs['Roughness'])
     if 'ortho' in d: L_.new(teinte(tx(DON + d['ortho'] + '.jpg')), b.inputs['Base Color'])
-    if 'masque' in d: t = tx(TEX + d['masque'] + '.png'); L_.new(teinte(t), b.inputs['Base Color']); L_.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    if 'masque' in d: t = tx(TEX + d['masque'] + ('_diff.png' if d['masque'].startswith('scan_') else '.png')); L_.new(teinte(t), b.inputs['Base Color']); L_.new(t.outputs['Alpha'], b.inputs['Alpha']); ombre_douce(d, N_, L_, b, tx)
+    if 'e' in d: b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = d['e']
     if 'a' in d and 'eau' not in d: b.inputs['Alpha'].default_value = d['a']
     if d.get('eau'):
         at = N_.new('ShaderNodeAttribute'); at.attribute_name = 'Col'; r1 = N_.new('ShaderNodeValToRGB'); L_.new(at.outputs['Fac'], r1.inputs[0]); e = r1.color_ramp.elements; e[0].color = (.13, .36, .32, 1); e[1].color = (.003, .032, .055, 1); x = e.new(.45); x.color = (.012, .13, .135, 1); L_.new(r1.outputs[0], b.inputs['Base Color'])
@@ -87,7 +86,7 @@ for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_)
 MAT = {}; objs = collections.defaultdict(list)
 for (ob, mat), m in M.items(): objs[ob].append((mat, m))
 scn = bpy.context.scene; mesh_ = {}; ntri = 0
-LISSE = ('A:rocher', 'A:pin', 'A:feuillu', 'A:phenix', 'A:washing', 'A:arbuste', 'A:cypres')
+LISSE = ('A:sk_', 'A:perso', 'A:dormeuse', 'A:gazania', 'A:pervenche', 'A:ursinia', 'A:exotique', 'A:pachira', 'A:pot_', 'A:table_b', 'A:chaise', 'A:auto', 'A:laurier', 'A:boug', 'A:buis', 'A:boule_b', 'A:bouee_p', 'A:serviette', 'A:flott', 'A:rocher', 'A:pin', 'A:feuillu', 'A:phenix', 'A:washing', 'A:arbuste', 'A:cypres')
 for ob, L_ in objs.items():
     V, F_, UV, CO, MI, mats_ = [], [], [], [], [], []
     for k, (mat, m) in enumerate(L_):
@@ -98,9 +97,12 @@ for ob, L_ in objs.items():
     if len(CO) == len(UV): ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); ca.data.foreach_set('color', np.array(CO, 'f4').ravel())
     if ob in ('ville_lointaine', 'montagne', 'terrain', 'plage', 'fond_marin', 'mer') or ob.startswith(LISSE): me.polygons.foreach_set('use_smooth', [True] * len(F_))
     me.update(); t = sum(len(f) - 2 for f in F_); ntri += t; print(f'{ob:22} {t:8} triangles', flush=True); mesh_[ob] = me
+    if ob.startswith('A:sk_'): me.use_fake_user = True
     if not ob.startswith('A:'): scn.collection.objects.link(bpy.data.objects.new(ob, me))
 ci = bpy.data.collections.new('instances'); scn.collection.children.link(ci)
 for nom, L_ in INST.items():
+    if len(L_) > 5000:                                                  # gazon : duplication par faces, bien plus légère
+        a_ = np.array(L_, float); c_, s_ = np.cos(a_[:, 3]) * a_[:, 4] / 2, np.sin(a_[:, 3]) * a_[:, 4] / 2; q = np.stack([a_[:, :3] + np.c_[x * c_ - y * s_, x * s_ + y * c_, 0 * c_] for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).reshape(-1, 3); me_ = bpy.data.meshes.new('p_' + nom); me_.from_pydata(q.tolist(), [], np.arange(len(q)).reshape(-1, 4).tolist()); pa = bpy.data.objects.new('p_' + nom, me_); ci.objects.link(pa); pa.instance_type = 'FACES'; pa.use_instance_faces_scale = True; pa.show_instancer_for_render = False; ch = bpy.data.objects.new(nom, mesh_['A:' + nom]); ch.parent = pa; ci.objects.link(ch); continue
     for x, y, z, ro, e, ez in L_: o_ = bpy.data.objects.new(nom, mesh_['A:' + nom]); o_.location = (x, y, z); o_.rotation_euler = (0, 0, ro); o_.scale = (e, e, ez); ci.objects.link(o_)
 print('total', ntri, 'triangles ;', {k: len(v) for k, v in INST.items()})
 json.dump(RAILS, open(DON + 'rails.json', 'w'), separators=(',', ':')); json.dump({k: v for k, v in INST.items()}, open(DON + 'instances.json', 'w'), separators=(',', ':')); json.dump(MATS, open(DON + 'matieres.json', 'w'), indent=1)

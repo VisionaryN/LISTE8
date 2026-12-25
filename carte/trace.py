@@ -111,3 +111,10 @@ MUR_ARCADES = [(78.5, 57.0), (97.5, 34.5)]                        # façade crè
 TERRASSE_MERIDIEN = [(97.0, 35.5), (105.0, 43.0), (113.0, 37.0), (124.5, 27.5), (128.0, 24.5)]
 
 ROCHES_GF = [(-101.0, -262.0), (-108.0, -268.0), (-121.0, -281.0), (-119.0, -300.0), (-116.5, -330.0), (-114.0, -350.0)]
+
+# ---------- commerces d'avant 2019 retrouvés (OpenStreetMap daté 2012-2019, photos aériennes 2012/2017, gouv.mc) ----------
+KIOSQUE_PRESSE = dict(c=(-142.6, -167.4), u=(.45, .89), l=4.6, p=3.2, h=2.7)
+DA_CATERINA = dict(haie=[(-43.5, -57.0), (-27.0, -43.4)], kiosque=[(-52.5, -61.8), (-46.0, -56.0), (-48.2, -53.2), (-54.8, -59.2)])
+CELLULES = {0: 'LE PALAIS DU MAILLOT', 3: 'LA LICORNE', 6: 'SOUVENIRS PLAGE', 24: 'LARVOTTO GYM CENTER', 27: 'ECOLE BLEUE'}   # l'ordre exact des trois premières n'est pas documenté
+ALANG = dict(paillote=(166.0, 86.5, 5.2, 3.8), pont=[(176.2, 93.2), (182.6, 97.4), (185.2, 93.6), (178.6, 89.4)], gris=[(184, 98.6), (193, 104.6), (197.6, 98.0), (188.4, 92.0)])
+AVENUE_31 = (-139.4, -97.3); MAYA_BAY = (212.0, 185.5); CAFE_LLORCA = (-183.2, -400.7); PETIT_CASINO = (-82.3, 162.7)

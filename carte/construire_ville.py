@@ -184,7 +184,7 @@ for x, y, e in ar12:
     if ESP.buffer(.8).contains(p) or P_haut.contains(p) or BASSE.contains(p) or ROUT.buffer(-1.2).contains(p): continue
     z = zp1(x, y) if PROM.contains(p) else float(ZN([x], [y])[0]); q = R(); k = e / 2.6
     if e < 1.6 and q < .5: inst('arbuste', x, y, z, R() * 6, .9 + R() * .4)
-    elif q < .74: inst('pin_%d' % (np_ % 3), x, y, z, R() * 6.28, max(.72, min(1.25, k * 1.05)), random.uniform(.85, 1.12)); np_ += 1
+    elif q < .74: inst('pin_%d' % (np_ % 3), x, y, z, R() * 6.28, max(.78, min(1.3, k * 1.1)), random.uniform(.92, 1.2)); np_ += 1
     elif q < .93: inst('phenix', x, y, z, R() * 6.28, random.uniform(.75, 1.05))
     else: inst('washingtonia', x, y, z, R() * 6.28, random.uniform(.9, 1.4))
 for L_, d_ in ((decale(T.ESP_MUR[4:], 3.0), 24),):                    # lampadaires de la promenade haute
@@ -213,4 +213,5 @@ gx, gy = np.meshgrid(np.arange(-140, 251, 4.0), np.arange(-330, 121, 4.0)); z = 
 prof = np.clip(-z / 6, 0, 1); col = [(float(p), float(p), float(p), 1.0) for p in prof]; k = z[q].min(1) < .1; tri('mer', 'eau', np.c_[gx.ravel(), gy.ravel(), np.full(gx.size, .12)].tolist(), q[k].tolist(), col=col)
 for (a0, b0, a1, b1) in ((-4000, -9000, 9000, -330), (250, -330, 9000, 4400), (-4000, -330, -140, -262)): tri('mer', 'eau', [(a0, b0, .12), (a1, b0, .12), (a1, b1, .12), (a0, b1, .12)], [(0, 1, 2, 3)], col=[(1, 1, 1, 1)] * 4)
 
+exec(open(ICI + '/formes.py').read()); exec(compile(open(ICI + '/details.py').read(), 'details.py', 'exec'))
 exec(open(ICI + '/construire_modeles.py').read())

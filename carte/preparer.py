@@ -136,5 +136,5 @@ ax = np.array(T.ESP_MUR); from shapely import distance as sdist, points as spts
 ok = np.argwhere((dist > .9)); L = sdist(spts(xs[ok[:, 1]], ys[ok[:, 0]]), LineString(T.ESP_MUR)); ok = ok[L < 34]; ok = ok[np.argsort(-dist[ok[:, 0], ok[:, 1]])]; pris = []
 for i, j in ok:
     p = (xs[j], ys[i]); e = float(np.clip(dist[i, j], 1.4, 3.2))
-    if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > (1.9 * max(1.9, min(e, q[2]))) ** 2 for q in pris): pris.append((round(float(p[0]), 1), round(float(p[1]), 1), round(e, 1)))
+    if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > (1.45 * max(1.9, min(e, q[2]))) ** 2 for q in pris): pris.append((round(float(p[0]), 1), round(float(p[1]), 1), round(e, 1)))
 json.dump(pris, open(OUT + 'arbres_2012.json', 'w'), separators=(',', ':')); print('arbres 2012 de la promenade', len(pris))
