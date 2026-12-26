@@ -1,0 +1,22 @@
+"""Images fixes de l'esplanade et de la fontaine. ./mac.sh fontaine   (env : PLANS, LARGEUR, SPP, PERSOS = script local de personnages)
+PLANS = dict nom -> (position, visée, focale, diaphragme, distance de point)"""
+import bpy, os, sys, math, json
+from mathutils import Vector
+os.environ['CARTE'] = os.path.dirname(os.path.abspath(__file__)); E = os.environ.get; bpy.ops.wm.open_mainfile(filepath=sys.argv[1]); sc = bpy.context.scene
+ns = dict(globals()); exec(compile(open(os.environ['CARTE'] + '/scene_fontaine.py').read(), 'scene_fontaine.py', 'exec'), ns); ns['monter']()
+if E('PERSOS'): exec(compile(open(E('PERSOS')).read(), E('PERSOS'), 'exec'), ns)
+PLANS = dict(large=((47.2, 17.6, 6.45), (73.5, 40.6, 7.05), 27, 0, 0), fontaine=((62.5, 38.2, 6.5), (75.6, 43.2, 7.55), 28, 0, 0), mur=((66.5, 32.0, 6.6), (84.5, 48.5, 7.4), 30, 0, 0), banc=((55.0, 21.0, 5.75), (66, 30, 5.6), 35, 0, 0)); PLANS.update(ns.get('PLANS_P', {})); choix = E('PLANS', 'large').split(','); W, N = int(E('LARGEUR', 1280)), int(E('SPP', 64))
+CIEL = E('CIEL'); J = json.load(open(CIEL + '.json')); el, az = math.radians(float(E('HAUT', J['haut']))), math.radians(float(E('SOLEIL', 186)))
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; L = nt.links.new; nt.nodes.clear(); Nn = nt.nodes.new; ou = Nn('ShaderNodeOutputWorld'); tc, mp, te = Nn('ShaderNodeTexCoord'), Nn('ShaderNodeMapping'), Nn('ShaderNodeTexEnvironment'); te.image = bpy.data.images.load(CIEL); mp.inputs['Rotation'].default_value[2] = math.radians(J['angle']) - math.atan2(math.cos(az), math.sin(az)) + math.radians(float(E('NUAGES', 0))); L(tc.outputs['Generated'], mp.inputs[0]); L(mp.outputs[0], te.inputs[0])
+hs = Nn('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(E('SATCIEL', 1.18)); L(te.outputs[0], hs.inputs['Color']); b1, b2, lp, mx = Nn('ShaderNodeBackground'), Nn('ShaderNodeBackground'), Nn('ShaderNodeLightPath'), Nn('ShaderNodeMixShader'); L(te.outputs[0], b1.inputs[0]); L(hs.outputs[0], b2.inputs[0]); b1.inputs[1].default_value = float(E('FOND', 1)) * .42 / J['mediane']; b2.inputs[1].default_value = float(E('CIEL_VU', 1)) * .44 / J['mediane']; L(lp.outputs['Is Camera Ray'], mx.inputs[0]); L(b1.outputs[0], mx.inputs[1]); L(b2.outputs[0], mx.inputs[2]); L(mx.outputs[0], ou.inputs[0])
+l = bpy.data.lights.new('soleil', 'SUN'); l.energy = float(E('FORCE', 6.2)); l.angle = .0093; l.color = (1, .905, .77); lo = bpy.data.objects.new('soleil', l); sc.collection.objects.link(lo); lo.rotation_euler = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))).to_track_quat('Z', 'Y').to_euler()
+r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices(); [setattr(q, 'use', q.type == 'METAL') for q in pr.devices]; cy.device = 'GPU'
+cy.samples = N; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .012; cy.use_denoising = True; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; cy.max_bounces = 10; cy.diffuse_bounces = 4; cy.glossy_bounces = 4; cy.transmission_bounces = 8; cy.transparent_max_bounces = 32; cy.sample_clamp_indirect = 8; cy.caustics_refractive = cy.caustics_reflective = False
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = E('LOOK', 'AgX - High Contrast'); sc.view_settings.exposure = float(E('EXPO', .22)); r.use_persistent_data = True; H = float(E('FORMAT', 1.7778)); r.resolution_x = W; r.resolution_y = round(W / H / 2) * 2; r.resolution_percentage = 100
+hasattr(r.image_settings, 'media_type') and setattr(r.image_settings, 'media_type', 'IMAGE'); r.image_settings.file_format = 'PNG'; r.use_compositing = False; r.use_sequencer = False
+c = bpy.data.cameras.new('c'); c.clip_end = 12000; c.clip_start = .03; o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o
+for n in choix:
+    p, v, foc, fs, di, *ex = PLANS[n]; sc.view_settings.exposure = float(E('EXPO', .22)) + (ex[0] if ex else 0); o.location = p; o.rotation_euler = (Vector(v) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); c.lens = foc; c.dof.use_dof = fs > 0
+    if fs: c.dof.aperture_fstop = fs; c.dof.focus_distance = di or (Vector(v) - Vector(p)).length
+    r.filepath = os.path.join(E('SORTIE', os.path.abspath('sortie')), n + '.png'); bpy.ops.render.render(write_still=True); print('IMAGE', r.filepath, flush=True)
+if E('SAUVE'): bpy.ops.wm.save_as_mainfile(filepath=E('SAUVE'), compress=True)

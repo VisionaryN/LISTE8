@@ -26,6 +26,11 @@ La map (emprises, altitudes, immeubles, esplanade, hubbas, marches, digues) est 
 4. La plage et ses établissements.
 5. L'avenue Princesse Grace.
 
+## Scène 1 : esplanade et fontaine (images en attente de validation)
+- `./mac.sh fontaine` : applique `scene_fontaine.py` sur la scène construite, puis rend (`PLANS`, `LARGEUR`, `SPP`, `SORTIE`).
+- `pins.py` : pins parasols en vraies aiguilles. `planche.py` : planche de skate détaillée.
+- Les personnages ne sont pas dans le dépôt : la variable `PERSOS` pointe vers un script gardé en local.
+
 ## Repères
 - Axes en mètres : x vers l'est, y vers le nord, z = altitude. Origine 43,7470 N / 7,4340 E.
 - `trace.py` : tracé du lieu, seule source à modifier. `construire.py` : fabrique la scène. `rendre.py` : vues et lumière.
