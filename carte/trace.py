@@ -18,14 +18,14 @@ Z_DIGUE = 1.45
 ESP_MER = [(-137.0, -178.6), (-129.5, -163.0), (-123.2, -149.0), (-120.6, -139.5), (-116.0, -130.0), (-111.5, -122.0), (-103.5, -114.5), (-90.3, -101.9), (-80.0, -90.0),
            (-62.0, -74.6), (-45.3, -60.8), (-28.0, -46.4), (-10.0, -31.6), (15.0, -12.2), (43.9, 10.4), (66.6, 28.4)]
 # ---- Bord côté avenue (pied du mur rose), du sud-ouest au nord-est ----
-ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0), (-104.5, -101.0), (-93.0, -89.5), (-80.0, -76.6), (-67.0, -64.4), (-54.8, -55.0),
-           (-38.0, -46.8), (-24.0, -34.0), (-10.0, -17.0), (12.5, 1.7), (40.6, 24.7), (60.6, 39.2)]
+ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0), (-104.5, -101.0), (-93.0, -89.5), (-80.0, -76.6), (-77.0, -71.4), (-66.9, -63.4), (-55.0, -55.2),
+           (-38.0, -46.8), (-24.0, -34.0), (-16.5, -23.0), (-13.7, -17.7), (-1.8, -8.6), (10.9, 2.5), (43.7, 26.7), (60.6, 39.2)]
 
 # ---- Place de la rose des vents ----
 ROSE = dict(c=(-146.0, -188.6), r=12.5, branches=16)
 PLACE_ROSE = [(-140.5, -152.5), (-142.5, -164), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-152.6, -197.5), (-151.4, -205.3),
               (-140.2, -205.3), (-131.2, -205.3), (-133.4, -180.0), (-137.0, -178.6)]
-ROND = dict(c=(-145.8, -205.3), r=5.6, bac=1.9)                 # place ronde et son bac à palmier
+ROND = dict(c=(-145.8, -205.3), r=5.3, bac=1.9)                 # place ronde et son bac à palmier
 MARCHES_ROSE = dict(n=4, giron=0.36)                            # les 4 marches : arc de cercle côté rose des vents
 # Allée claire qui monte de la rose des vents vers le parvis et le Grimaldi Forum
 ALLEE_GF = [(-167.5, -205.0), (-163.0, -211.0), (-152.0, -217.0), (-148.2, -220.0), (-144.0, -231.0), (-139.5, -243.0), (-133.0, -253.5), (-130.0, -262.0),
@@ -99,11 +99,13 @@ BOSQUETS = [  # jardinières avec pins et palmiers sur le sable [contour, espèc
     dict(p=[(-127.5, -192.5), (-116.0, -190.0), (-117.0, -194.0), (-126.0, -196.0)], n=4, e='palmier'),
 ]
 
-# ---- Le mur rose : rampes/escaliers adossés (hubbas). a -> b = sens de la descente, le long du pied du mur ----
+# ---- Le mur rose : deux blocs d'un seul tenant, collés au mur (photos et vidéo de 2013, aériennes 2012/2017) ----
+# a = pied de l'escalier, b = pied de la longue rampe, les deux SUR la ligne du mur. En longueur depuis a : escalier, palier (ouvert sur la promenade haute), rampe.
+# l = largeur du passage entre le mur et le parapet, ep = épaisseur du parapet. baies : (début, fin, bas, haut, sorte) sur la face côté mer.
 HUBBAS = [
-    dict(a=(-55.8, -56.2), b=(-67.6, -65.0), l=2.4),
-    dict(a=(34.6, 17.8), b=(17.3, 3.6), l=2.4),
-    dict(a=(33.2, 14.6), b=(39.6, 19.6), l=2.2),
+    dict(a=(39.2, 23.38), b=(16.9, 6.93), l=1.75, ep=.42, esc=4.42, pal=10.7, ouv=(5.7, 10.4), bout=.34,
+         baies=[(3.55, 4.4, .36, 1.46, 'grille'), (4.95, 5.95, 0, 1.52, 'porte'), (6.5, 7.35, .36, 1.46, 'grille'), (9.7, 10.05, 1.02, 1.24, 'soupirail'), (1.9, 2.2, .5, .7, 'soupirail')], banc=(4.1, 13.2)),
+    dict(a=(-67.2, -63.6), b=(-54.9, -55.15), l=1.75, ep=.42, esc=4.42, pal=7.4, ouv=(4.7, 7.2), bout=.34, baies=[(5.2, 6.0, .36, 1.46, 'grille'), (8.3, 8.65, .5, .72, 'soupirail')], banc=None),      # sens déduit des aériennes, pas de photo de près
 ]
 FONTAINE = dict(c=(75.0, 42.6), r=4.3, trottoir=6.4)
 PLACE_FONTAINE = [(60.6, 39.2), (66.0, 44.5), (69.5, 50.0), (78.5, 56.5), (87.5, 45.0), (84.0, 41.5), (76.0, 34.5), (66.6, 28.4)]

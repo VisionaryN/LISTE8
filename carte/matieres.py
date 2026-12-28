@@ -20,6 +20,7 @@ MATS = {
     'toile_rose': dict(c=h('d98a8a'), r=.8), 'toile_paille': dict(c=h('b99a63'), r=.95), 'toile_bleu': dict(c=h('2f66a8'), r=.8), 'toit_gris': dict(c=h('77787a'), r=.9), 'enseigne': dict(c=h('8f2020'), r=.5), 'enseigne_bleu': dict(c=h('1d3f86'), r=.5),
     # immeubles
     'im_blanc': dict(tex='enduit', tuile=4, c=h('f3f0e8'), r=.85), 'im_creme': dict(tex='enduit', tuile=4, c=h('efdfbf'), r=.85), 'im_ocre': dict(tex='enduit', tuile=4, c=h('dcb67c'), r=.85), 'im_jaune': dict(tex='enduit', tuile=4, c=h('d9bd85'), r=.85),
+    'im_bahia': dict(tex='enduit', tuile=4, c=h('7d6250'), r=.88), 'im_beige': dict(tex='enduit', tuile=4, c=h('e6dac2'), r=.85),
     'im_rose': dict(tex='enduit', tuile=4, c=h('e2b698'), r=.85), 'im_gris': dict(tex='enduit', tuile=4, c=h('c9c0b1'), r=.85), 'im_brun': dict(tex='enduit', tuile=4, c=h('9a6c58'), r=.85), 'im_sombre': dict(tex='enduit', tuile=4, c=h('6f6a64'), r=.8),
     'vitre': dict(c=h('28353f'), r=.08, spec=1), 'vitre_rideau': dict(c=h('8f8a7c'), r=.25), 'vitre_bleue': dict(c=h('4f86b8'), r=.06, spec=1, m=.4), 'cadre': dict(c=h('e9e7e1'), r=.5), 'garde_corps': dict(c=h('b9bbb8'), r=.35, m=.3),
     'verriere': dict(c=h('9cc9cf'), r=.05, a=.62, spec=1), 'gf_vert': dict(c=h('9cc3a4'), r=.45), 'gf_toit': dict(c=h('8d9290'), r=.8), 'toit_tuile': dict(c=h('c07a55'), r=.9), 'toit_plat': dict(c=h('b9b2a6'), r=.95),

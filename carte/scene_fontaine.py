@@ -122,7 +122,7 @@ def retirer():
         o = bpy.data.objects.get(nom)
         if not o: return
         bm = bmesh.new(); bm.from_mesh(o.data); mats = [m.name.split('.')[0] for m in o.data.materials]; X = [f for f in bm.faces if test(f.calc_center_median(), mats[f.material_index] if mats else '')]; bmesh.ops.delete(bm, geom=X, context='FACES'); bm.to_mesh(o.data); bm.free(); print('retire', nom, len(X))
-    filtre('jeu_mobilier', lambda c, m: c.x > 14); filtre('jeu_barreaux', lambda c, m: c.x > 14); filtre('details', lambda c, m: m == 'cire' and c.x > 14)
+    bm_ = [LineString(l) for _, l in lignes_mer()]; filtre('jeu_mobilier', lambda c, m: c.x > 14 or min(l.distance(Point(c.x, c.y)) for l in bm_) < 1.35); filtre('jeu_barreaux', lambda c, m: True); filtre('details', lambda c, m: m == 'cire')
     def mur(c, m): p = np.array([c.x, c.y]) - a; s, t = p @ u, p @ nr; return -.6 < s < L + .6 and -3.6 < t < 3.2 and c.z > ZE - 1.8
     filtre('jeu_murs', mur); n = 0
     for o in list(bpy.data.objects):
@@ -156,12 +156,15 @@ def pas_long(L, pas, d0=0):
     G = LineString(L)
     for s in np.arange(d0, G.length, pas): p, q = G.interpolate(s), G.interpolate(min(G.length, s + .1)); r = G.interpolate(max(0, s - .1)); yield p.x, p.y, Vector((q.x - r.x, q.y - r.y)).normalized()
 BANC_Z = ZE + .47
+def lignes_mer():
+    M = LineString(T.ESP_MER); t = sorted(M.project(Point(p)) for p in ((-109, -120), (-56, -69.6), (3, -21.5), (47, 13))); b = [48] + [v for q in t for v in (q - 1.1, q + 1.1)] + [M.length - .3]
+    return [('e', ligne(T.ESP_MER, s0, s1)) for s0, s1 in zip(b[::2], b[1::2])] + [('s', [(-131.3, -205.0), (-133.2, -181.0)])]
 def bancs():
     M = LineString(T.ESP_MER); t = M.project(Point(47, 13)); blocs, sup, rail_, bar = Tas(), Tas(), Tas(), Tas()
-    for s0, s1 in ((M.project(Point(14, -13)), t - 1.1), (t + 1.1, M.length - .3)):
-        L = decal(ligne(T.ESP_MER, s0, s1), .34); dalle('F_banc_mer', L, .58, BANC_Z - .165, BANC_Z, MX['banc'])
+    for _, l_ in lignes_mer():
+        L = decal(l_, .34); dalle('F_banc_mer', L, .58, BANC_Z - .165, BANC_Z, MX['banc'])
         for x, y, d in pas_long(L, 1.95, .45): blocs.boite((x, y), d, .36, .46, ZE - .02, BANC_Z - .165, .003)
-        R = decal(L, -.60); rail_.tube([(*p, ZE + .985) for p in [LineString(R).interpolate(q).coords[0] for q in np.linspace(0, LineString(R).length, 24)]], .052, 16, .55)
+        R = decal(L, -.60); rail_.tube([(*p, ZE + .985) for p in [LineString(R).interpolate(q).coords[0] for q in np.linspace(0, LineString(R).length, max(12, int(LineString(R).length / 1.6)))]], .052, 16, .55)
         for x, y, d in pas_long(L, 1.30, .3):                           # consoles inclinées en métal doré
             n = Vector((d.y, -d.x)); a, b = Vector((x, y)) + n * .20, Vector((x, y)) + n * .60; w = Vector((d.x, d.y, 0)) * .028; e = Vector((n.x, n.y, 0)); P = [Vector((*a, BANC_Z - .02)) - e * .05, Vector((*a, BANC_Z - .02)) + e * .05, Vector((*b, ZE + .955)) + e * .038, Vector((*b, ZE + .955)) - e * .038]; sup.add([p + w * k for k in (-1, 1) for p in P], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
         for x, y, d in pas_long(decal(L, -.14), .13, .05): bar.tube([(x, y, ZE), (x, y, BANC_Z - .16)], .007, 6)
@@ -302,7 +305,7 @@ def verdure(a0, a1):
     [setattr(o, 'data', b) for o in bpy.data.objects if o.name.split('.')[0] == 'buis']
     for a in np.arange(a0 + .08, a1 - .25, .085):                          # haie de pittosporum derrière la main courante (photos 2009 et 2014)
         for r in (6.55, 7.05): planter('buis', (FX + (r + U(-.1, .1)) * math.cos(a), FY + (r + U(-.1, .1)) * math.sin(a), ZE - .08), U(0, 6), U(1.35, 1.75), U(1.7, 2.3))
-    G = [(40.0, 22.8), (44.5, 26.4), (50.0, 30.4), (56.8, 35.2), (62.2, 39.6), (65.6, 44.2), (68.0, 49.6), (71.5, 53.6)]; Lb = decal(G, -.0); b = Tas()
+    G = [(41.6, 24.9), (43.1, 24.0), (46.2, 26.8), (50.0, 30.0), (56.8, 35.2), (62.2, 39.6), (65.6, 44.2), (68.0, 49.6), (71.5, 53.6)]; Lb = decal(G, -.0); b = Tas()
     for q0, q1 in zip(Lb, Lb[1:]):
         d = (Vector(q1) - Vector(q0)); k = max(1, int(d.length / 1.6)); [b.boite(tuple(Vector(q0) + d * ((i + .5) / k)), d.normalized(), d.length / k - .006, .34, ZE - .02, ZE + .20, .003) for i in range(k)]
     b.obj('F_bordure', MX['trav'], biseau=.010); f, po = Tas(), Tas(); R = decal(G, .10); g = LineString(R); X = np.arange(0, g.length, .055)
@@ -363,4 +366,4 @@ def talus():
         s = Mat.__new__(Mat); s.m = h; s.t = h.node_tree; s.b = next(k for k in s.t.nodes if k.type == 'BSDF_PRINCIPLED'); [s.t.links.remove(l) for l in list(s.t.links) if l.to_node == s.b]; s.g = s.n('ShaderNodeNewGeometry'); s.P = s.g.outputs['Position']; s.h = None; c = s.mix(s.pente(s.bruit(.9, 6), .35, .65), (.060, .095, .024), (.15, .16, .055)); c = s.mix(s.op('MULTIPLY', s.pente(s.bruit(2.6, 6, .7), .52, .68), .7), c, (.23, .18, .10)); s.relief(s.bruit(60, 5, .7), .03); s.fin(c, .9)
     print('TALUS', n, 'plantes', m, 'carrés de gazon', flush=True)
 def monter():
-    matieres(); MX['corniche_claire'] = simple('F_corniche_claire', (.76, .65, .49), .8); retirer(); bancs(); a0, a1 = fontaine(); facade(); verdure(a0, a1); exec(compile(open(CARTE + '/planche.py').read(), 'planche.py', 'exec'), globals()); exec(compile(open(CARTE + '/pins.py').read(), 'pins.py', 'exec'), globals()); pins(); fonds(); talus(); print('SCENE_FONTAINE', len(col_().objects), 'objets', sum(len(o.data.polygons) for o in col_().objects if o.type == 'MESH' and not o.name.startswith('P_')), 'faces', flush=True)
+    matieres(); MX['corniche_claire'] = simple('F_corniche_claire', (.76, .65, .49), .8); retirer(); bancs(); a0, a1 = fontaine(); facade(); verdure(a0, a1); [exec(compile(open(CARTE + '/' + f_).read(), f_, 'exec'), globals()) for f_ in ('murs.py', 'palais.py')]; murs(); palais(); exec(compile(open(CARTE + '/planche.py').read(), 'planche.py', 'exec'), globals()); exec(compile(open(CARTE + '/pins.py').read(), 'pins.py', 'exec'), globals()); pins(); fonds(); talus(); print('SCENE_FONTAINE', len(col_().objects), 'objets', sum(len(o.data.polygons) for o in col_().objects if o.type == 'MESH' and not o.name.startswith('P_')), 'faces', flush=True)

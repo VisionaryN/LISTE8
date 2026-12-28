@@ -46,6 +46,13 @@ tables(pt_, ZE + .015, 2.05); q = D['kiosque']; g = Polygon(q); prisme('details'
 u, l = suivant(q[0], q[1]); n = (u[1], -u[0]); m_ = lambda s, t: (q[0][0] + u[0] * s + n[0] * t, q[0][1] + u[1] * s + n[1] * t); boite('details', 'bois', m_(l / 2, -.36), u, l - 1.6, .16, ZE, ZE + 1.08); boite('details', 'verre_auto', m_(l / 2, -.38), u, l - 1.8, .06, ZE + 1.1, ZE + 2.3); store('details', 'toile_vert_pale', m_(.2, -.1), m_(l - .2, -.1), ZE + 2.65, 1.5); texte('DA CATERINA', 'enseigne', (*m_(l / 2, 0.32), ZE + 2.7), u, .34); inst('ardoise', *m_(l + .9, .5), ZE, math.atan2(n[1], n[0]) + 1.57); 
 for s in np.arange(.8, l - .5, .75): x, y = m_(s, .25); tube('details', 'inox', [(x, y, ZE), (x, y, ZE + .72)], .025, 6); boite('details', 'bois', (x, y), u, .34, .34, ZE + .72, ZE + .77)
 CAT = unary_union([pt_, g]).buffer(1.2)
+# ---------- terrasse couverte du restaurant, entre l'esplanade et la rose des vents (aériennes 2012 et 2017) ----------
+TE = [(-121.6, -125.2), (-117.4, -127.8), (-127.4, -144.6), (-131.8, -142.4)]; gT = Polygon(TE); prisme('details', 'toile_vert_pale', gT.buffer(.25, join_style=2), ZE + 2.75, ZE + 2.87, dessous=True); prisme('details', 'pont_teck', gT, ZE - .05, ZE + .02)
+for a, b in zip(TE, TE[1:] + TE[:1]):
+    for x, y, ux, uy, s in le_long([a, b], 3.4, .1): poutre('details', 'metal_blanc', (x, y, ZE), (x, y, ZE + 2.75), .09, .09)
+    poutre('details', 'metal_blanc', (*a, ZE + 2.76), (*b, ZE + 2.76), .10, .16)
+tables(gT, ZE + .02, 2.3); u, l = suivant(TE[1], TE[2])
+for s in np.arange(1.0, l, 2.1): bac(TE[1][0] + u[0] * s + .5, TE[1][1] + u[1] * s - .3, u, 1.5, ZE)
 
 # ---------- cellules sous l'esplanade : enseignes et marchandises ----------
 ks = -1; LC = list(le_long(T.ESP_MER, 4.6, 52)); cel = []

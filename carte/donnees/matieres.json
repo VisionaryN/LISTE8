@@ -691,6 +691,36 @@
    2.4835
   ]
  },
+ "im_bahia": {
+  "tex": "enduit",
+  "tuile": 4,
+  "c": [
+   125,
+   98,
+   80
+  ],
+  "r": 0.88,
+  "mul": [
+   1.0118,
+   0.7527,
+   0.8494
+  ]
+ },
+ "im_beige": {
+  "tex": "enduit",
+  "tuile": 4,
+  "c": [
+   230,
+   218,
+   194
+  ],
+  "r": 0.85,
+  "mul": [
+   3.9042,
+   4.3206,
+   5.7122
+  ]
+ },
  "im_rose": {
   "tex": "enduit",
   "tuile": 4,
@@ -1954,67 +1984,6 @@
    0.9047
   ]
  },
- "scan_pine_sapling_small_twig": {
-  "tuile": 1,
-  "r": 0.75,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_pine_sapling_small_twig",
-  "k": 1.7,
-  "mul": [
-   1.7,
-   1.7,
-   1.7
-  ]
- },
- "scan_potted_plant_01_leaves": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_potted_plant_01_leaves",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_anthurium_botany_01": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_anthurium_botany_01",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_flower_ursinia": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_flower_ursinia",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
  "scan_boulder_01": {
   "tuile": 1,
   "r": 0.8,
@@ -2032,7 +2001,7 @@
    1.0267
   ]
  },
- "scan_flower_gazania": {
+ "scan_potted_plant_01_leaves": {
   "tuile": 1,
   "r": 0.8,
   "c": [
@@ -2040,199 +2009,14 @@
    255,
    255
   ],
-  "tex": "scan_flower_gazania",
+  "tex": "scan_potted_plant_01_leaves",
   "mul": [
    1.0,
    1.0,
    1.0
   ]
  },
- "scan_standing_chalkboard_01_board": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_standing_chalkboard_01_board",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_pachira_aquatica_01_bark": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "masque": "scan_pachira_aquatica_01_bark",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_periwinkle_plant": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_periwinkle_plant",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_boulder_04": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   244,
-   226
-  ],
-  "tex": "scan_boulder_04",
-  "gris": 0.62,
-  "k": 1.35,
-  "mul": [
-   1.35,
-   1.2213,
-   1.0267
-  ]
- },
- "scan_plastic_monobloc_chair_01": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_plastic_monobloc_chair_01",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_standing_chalkboard_01_frame": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_standing_chalkboard_01_frame",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_namaqualand_boulder_05": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   244,
-   226
-  ],
-  "tex": "scan_namaqualand_boulder_05",
-  "gris": 0.62,
-  "k": 1.35,
-  "mul": [
-   1.35,
-   1.2213,
-   1.0267
-  ]
- },
- "scan_outdoor_table_chair_set_01_table": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_outdoor_table_chair_set_01_table",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_potted_plant_01_pot": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_potted_plant_01_pot",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_metal_trash_can": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_metal_trash_can",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_planter_box_02": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_planter_box_02",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_searsia_lucida": {
-  "tuile": 1,
-  "r": 0.65,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_searsia_lucida",
-  "k": 1.25,
-  "mul": [
-   1.25,
-   1.25,
-   1.25
-  ]
- },
- "scan_pine_sapling_small_bark": {
+ "scan_pine_sapling_small_twig": {
   "tuile": 1,
   "r": 0.75,
   "c": [
@@ -2240,7 +2024,7 @@
    255,
    255
   ],
-  "tex": "scan_pine_sapling_small_bark",
+  "tex": "scan_pine_sapling_small_twig",
   "k": 1.7,
   "mul": [
    1.7,
@@ -2264,7 +2048,7 @@
    1.25
   ]
  },
- "scan_pachira_aquatica_01_leaves": {
+ "scan_water_manhole_cover": {
   "tuile": 1,
   "r": 0.8,
   "c": [
@@ -2272,7 +2056,176 @@
    255,
    255
   ],
-  "tex": "scan_pachira_aquatica_01_leaves",
+  "tex": "scan_water_manhole_cover",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_outdoor_table_chair_set_01_table": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_outdoor_table_chair_set_01_table",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_outdoor_table_chair_set_01_chair": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_outdoor_table_chair_set_01_chair",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_standing_chalkboard_01_frame": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_standing_chalkboard_01_frame",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_standing_chalkboard_01_board": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_standing_chalkboard_01_board",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_plastic_monobloc_chair_01": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_plastic_monobloc_chair_01",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_anthurium_botany_01": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_anthurium_botany_01",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_pine_sapling_small_bark": {
+  "tuile": 1,
+  "r": 0.75,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_pine_sapling_small_bark",
+  "k": 1.7,
+  "mul": [
+   1.7,
+   1.7,
+   1.7
+  ]
+ },
+ "scan_searsia_lucida_leaves": {
+  "tuile": 1,
+  "r": 0.65,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_searsia_lucida_leaves",
+  "k": 1.25,
+  "mul": [
+   1.25,
+   1.25,
+   1.25
+  ]
+ },
+ "scan_namaqualand_boulder_05": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   244,
+   226
+  ],
+  "tex": "scan_namaqualand_boulder_05",
+  "gris": 0.62,
+  "k": 1.35,
+  "mul": [
+   1.35,
+   1.2213,
+   1.0267
+  ]
+ },
+ "scan_pachira_aquatica_01_bark": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "masque": "scan_pachira_aquatica_01_bark",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_metal_trash_can": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_metal_trash_can",
   "mul": [
    1.0,
    1.0,
@@ -2296,7 +2249,114 @@
    1.0267
   ]
  },
- "scan_searsia_lucida_leaves": {
+ "scan_flower_ursinia": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_flower_ursinia",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_flower_gazania": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_flower_gazania",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_pachira_aquatica_01_leaves": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_pachira_aquatica_01_leaves",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_potted_plant_01_pot": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_potted_plant_01_pot",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_planter_box_02": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_planter_box_02",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_boulder_04": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   244,
+   226
+  ],
+  "tex": "scan_boulder_04",
+  "gris": 0.62,
+  "k": 1.35,
+  "mul": [
+   1.35,
+   1.2213,
+   1.0267
+  ]
+ },
+ "scan_periwinkle_plant": {
+  "tuile": 1,
+  "r": 0.8,
+  "c": [
+   255,
+   255,
+   255
+  ],
+  "tex": "scan_periwinkle_plant",
+  "mul": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "scan_searsia_lucida": {
   "tuile": 1,
   "r": 0.65,
   "c": [
@@ -2304,42 +2364,12 @@
    255,
    255
   ],
-  "tex": "scan_searsia_lucida_leaves",
+  "tex": "scan_searsia_lucida",
   "k": 1.25,
   "mul": [
    1.25,
    1.25,
    1.25
-  ]
- },
- "scan_water_manhole_cover": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_water_manhole_cover",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
-  ]
- },
- "scan_outdoor_table_chair_set_01_chair": {
-  "tuile": 1,
-  "r": 0.8,
-  "c": [
-   255,
-   255,
-   255
-  ],
-  "tex": "scan_outdoor_table_chair_set_01_chair",
-  "mul": [
-   1.0,
-   1.0,
-   1.0
   ]
  }
 }

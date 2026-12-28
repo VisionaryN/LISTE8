@@ -86,47 +86,57 @@ def ztop(x, y):
         prev = (q, z)
     return zt[-1]
 mur('jeu_murs', 'mur_rose', murL, ZE - .3, lambda x, y: ztop(x, y) + .02)
-haut = [(p[0], p[1], ztop(*p)) for p in decale(murL, .18)]
-for a, b in zip(haut, haut[1:]): poutre('jeu_murs', 'beton_clair', (a[0], a[1], a[2] + .16), (b[0], b[1], b[2] + .16), .56, .2)
-# grande lisse en béton sur consoles + main courante (visible sur les captures 2013)
-lis = [(p[0], p[1], ztop(*p) + .62) for p in decale(murL, .05)]
-for a, b in zip(lis, lis[1:]): poutre('jeu_murs', 'beton_clair', a, b, .42, .16); poutre('jeu_murs', 'inox', (a[0], a[1], a[2] + .42), (b[0], b[1], b[2] + .42), .06, .06)
-rail(lis, 'ledge')
-for x, y, ux, uy, s in le_long(murL, 3.4, 1.7): z = ztop(x, y); boite('jeu_murs', 'beton', (x - uy * .05, y + ux * .05), (ux, uy), .32, .36, z + .1, z + .48); poutre('jeu_murs', 'inox', (x, y, z + .55), (x, y, z + 1.0), .05, .05)
-# rampes et escaliers adossés : les hubbas
-def hubba(h, i):
-    a, b = h['a'], h['b']; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); zt_ = ztop(*a); H = zt_ - ZE
-    cote = 1 if (Point(a[0] - u[1] * 3, a[1] + u[0] * 3).distance(MR) > Point(a[0] + u[1] * 3, a[1] - u[0] * 3).distance(MR)) else -1
-    n = (-u[1] * cote, u[0] * cote); w = h['l']                      # n : vers la mer
-    P = lambda s, t: (a[0] + u[0] * s + n[0] * t, a[1] + u[1] * s + n[1] * t)
-    if i == 1:                                                        # longue rampe douce
-        n_s = 24
-        for k in range(n_s):
-            s0, s1 = L * k / n_s, L * (k + 1) / n_s; z0, z1 = zt_ - H * k / n_s, zt_ - H * (k + 1) / n_s
-            tri('jeu_murs', 'beton', [(*P(s0, 0), z0), (*P(s1, 0), z1), (*P(s1, w), z1), (*P(s0, w), z0)], [(0, 1, 2, 3)] if cote > 0 else [(0, 3, 2, 1)])
-        prof = [(-1.2, zt_ + .85), (0, zt_ + .85), (L, ZE + .85), (L + .5, ZE + .85)]
-    else:                                                             # escalier : 14 marches depuis le haut
-        nb = round(H / .165); g = .31; run = nb * g; pal = max(0, L - run - .3) if i == 0 else 0
-        zone('jeu_murs', 'beton', Polygon([P(-1.2, 0), P(pal, 0), P(pal, w), P(-1.2, w)]), zt_, 20)
-        for k in range(nb):
-            z = zt_ - H * (k + 1) / nb
-            if k < nb - 1: prisme('jeu_murs', 'marche', [P(pal + g * k, 0), P(pal + g * (k + 1), 0), P(pal + g * (k + 1), w), P(pal + g * k, w)], ZE - .1, z)
-            tri('jeu_murs', 'marche', [(*P(pal + g * k, 0), z), (*P(pal + g * k, w), z), (*P(pal + g * k, w), z + H / nb), (*P(pal + g * k, 0), z + H / nb)], [(0, 1, 2, 3), (3, 2, 1, 0)])
-        prof = [(-5.6, ZE + 1.55), (-1.2, zt_ + .55), (pal, zt_ + .85), (pal + run, ZE + .85), (pal + run + .55, ZE + .85)] if i == 0 else [(-1.0, zt_ + .85), (pal, zt_ + .85), (pal + run, ZE + .85), (pal + run + .5, ZE + .85)]
-    ep = .42                                                          # joue en pierre rose, margelle en béton clair
-    for (s0, z0), (s1, z1) in zip(prof, prof[1:]):
-        for t, inv in ((w + ep, False), (w, True)):
-            q = [(*P(s0, t), ZE - .1), (*P(s1, t), ZE - .1), (*P(s1, t), z1 - .18), (*P(s0, t), z0 - .18)]; uv = [(s0, ZE), (s1, ZE), (s1, z1), (s0, z0)]
-            f = (0, 1, 2, 3) if (inv ^ (cote < 0)) else (0, 3, 2, 1); tri('jeu_murs', 'mur_rose', q, [f], uv=uv)
-        poutre('jeu_murs', 'beton_clair', (*P(s0, w + ep / 2), z0), (*P(s1, w + ep / 2), z1), ep + .14, .2)
-    for s, z in (prof[0], prof[-1]): boite('jeu_murs', 'beton_clair', P(s, w + ep / 2), u, .3, ep + .14, ZE - .1, z)
-    rail([(*P(s, w + ep + .05), z) for s, z in prof[-3:]], 'hubba'); rail([(*P(s, w - .05), z) for s, z in prof[-3:]], 'hubba')
-    if i == 0:                                                        # porte et fenêtre du local (capture 2013)
-        for s, l, z0, z1, m in ((pal * .35, 1.0, 0, 1.75, 'vitre'), (pal * .35 + 1.9, 1.15, .45, 1.75, 'metal_blanc')):
-            c = P(s, w + ep + .02); boite('jeu_murs', m, c, u, l, .06, ZE + z0, ZE + z1)
-for i, h in enumerate(T.HUBBAS): hubba(h, i)
+OUV = []                                                              # ouvertures du mur sur les paliers
+for h in T.HUBBAS:
+    q = [MR.project(LineString([h['a'], h['b']]).interpolate(k)) for k in h['ouv']]; OUV.append((min(q), max(q)))
+bouts = [0] + [v for q in sorted(OUV) for v in q] + [MR.length]; TRONCONS = [densifie(sous_ligne(T.ESP_MUR, s0, s1), 3.0) + [tuple(MR.interpolate(s1).coords[0])] for s0, s1 in zip(bouts[::2], bouts[1::2])]
+for tr_ in TRONCONS:
+    haut = [(p[0], p[1], ztop(*p)) for p in decale(tr_, .18)]
+    for a, b in zip(haut, haut[1:]): poutre('jeu_murs', 'beton_clair', (a[0], a[1], a[2] + .16), (b[0], b[1], b[2] + .16), .56, .2)
+    lis = [(p[0], p[1], ztop(*p) + .62) for p in decale(tr_, .05)]    # grande lisse en béton sur consoles + main courante (captures 2013)
+    for a, b in zip(lis, lis[1:]): poutre('jeu_murs', 'beton_clair', a, b, .42, .16); poutre('jeu_murs', 'inox', (a[0], a[1], a[2] + .42), (b[0], b[1], b[2] + .42), .06, .06)
+    rail(lis, 'ledge')
+    for x, y, ux, uy, s in le_long(tr_, 3.4, .5): z = ztop(x, y); boite('jeu_murs', 'beton', (x - uy * .05, y + ux * .05), (ux, uy), .32, .36, z + .1, z + .48); poutre('jeu_murs', 'inox', (x, y, z + .55), (x, y, z + 1.0), .05, .05)
+import rampe
+BLOCS = []
+def bloc(h):
+    b = rampe.Bloc(h, ztop(*rampe.sur(h, sum(h['ouv']) / 2)), ZE, T.ESP_MUR); P, w, ep, zt_ = b.P, h['l'], h['ep'], b.zt; ls = b.dir; BLOCS.append(dict(h, zt=zt_))
+    face = lambda q: (0, 1, 2, 3) if ls else (0, 3, 2, 1)
+    def bande(m, s0, s1, t0, t1, z0, z1): tri('jeu_murs', m, [(*P(s0, t0), z0), (*P(s1, t0), z1), (*P(s1, t1), z1), (*P(s0, t1), z0)], [(0, 3, 2, 1) if ls else (0, 1, 2, 3)])
+    n_ = b.nb; g = h['esc'] / n_; H = zt_ - ZE                       # l'escalier, puis le palier, puis la rampe
+    for k in range(n_):
+        z = ZE + H * (k + 1) / n_
+        if k < n_ - 1: prisme('jeu_murs', 'marche', [P(g * k, 0), P(g * (k + 1), 0), P(g * (k + 1), w), P(g * k, w)], ZE - .1, z)
+        else: tri('jeu_murs', 'marche', [(*P(g * k, 0), z - H / n_), (*P(g * k, w), z - H / n_), (*P(g * k, w), z), (*P(g * k, 0), z)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+    bande('beton', g * (n_ - 1), h['pal'], 0, w, zt_, zt_); k_ = 12
+    for k in range(k_): s0, s1 = (h['pal'] + (b.L - h['pal']) * q / k_ for q in (k, k + 1)); bande('beton', s0, s1, 0, w, zt_ - H * k / k_, zt_ - H * (k + 1) / k_)
+    bande('beton', h['ouv'][0], h['ouv'][1], -.5, .02, zt_ + .012, zt_ + .012)
+    reg = b.region(); trous_ = [box(q[0], ZE + q[2], q[1], ZE + q[3]) for q in h['baies']]
+    for t, g_, dehors in ((w + ep, reg.difference(unary_union(trous_)), True), (w, reg, False)):
+        for q in polys(g_):
+            Q, F, _ = cdt([q], 30.0); F = F.tolist(); inv = ls ^ dehors
+            tri('jeu_murs', 'mur_rose', [(*P(s, t), z) for s, z in Q], [f[::-1] for f in F] if not inv else F, uv=[(s, z) for s, z in Q])
+    for (s0, z0), (s1, z1) in zip(b.prof, b.prof[1:]):                # margelle d'un seul trait, en béton clair
+        e = .07; q = [(*P(s, t), z - d) for s, z in ((s0, z0), (s1, z1)) for t, d in ((w - e, .2), (w - e, 0), (w + ep + e, 0), (w + ep + e, .2))]; F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)] + ([(0, 3, 2, 1)] if s0 == b.prof[0][0] else []) + ([(4, 5, 6, 7)] if s1 == b.prof[-1][0] else [])
+        tri('jeu_murs', 'beton_clair', q, [f[::-1] for f in F] if ls else F)
+    for s, z, l_ in ((b.prof[0][0] + .24, b.prof[0][1], .48), (b.prof[-1][0] - .15, b.prof[-1][1], .3)): boite('jeu_murs', 'beton_clair', P(s, w + ep / 2), b.u, l_, ep + .14, ZE - .1, z - .02)
+    for s0, s1, z0, z1, sorte in h['baies']:                          # ébrasements, huisseries, barreaux
+        pr = 1.1 if sorte == 'porte' else .24 if sorte == 'grille' else .12; c = [(s0, z0), (s1, z0), (s1, z1), (s0, z1)]
+        for (a0, c0), (a1, c1) in zip(c, c[1:] + c[:1]): tri('jeu_murs', 'beton', [(*P(a0, w + ep), ZE + c0), (*P(a1, w + ep), ZE + c1), (*P(a1, w + ep - pr), ZE + c1), (*P(a0, w + ep - pr), ZE + c0)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+        tri('jeu_murs', 'vitre' if sorte != 'soupirail' else 'plastique_noir', [(*P(a0, w + ep - min(pr, .30) + (.0 if sorte != 'porte' else -.1)), ZE + c0) for a0, c0 in c], [(0, 1, 2, 3), (3, 2, 1, 0)]); m_, u_ = (s0 + s1) / 2, b.u; d_ = w + ep - .07
+        if sorte == 'soupirail': [boite('jeu_murs', 'beton_clair', P(m_, w + ep - .03), u_, s1 - s0, .05, ZE + z_, ZE + z_ + .022) for z_ in np.arange(z0 + .02, z1, .05)]; continue
+        for a0, a1, c0, c1 in ((s0, s0 + .06, z0, z1), (s1 - .06, s1, z0, z1), (s0, s1, z1 - .06, z1)) + (((s0, s1, z0, z0 + .06),) if sorte == 'grille' else ((m_ - .03, m_ + .03, z0, z1), (s0, s1, .55, .60))): boite('jeu_murs', 'cadre', P((a0 + a1) / 2, d_ if sorte == 'grille' else w + ep - .36), u_, a1 - a0, .06, ZE + c0, ZE + c1)
+        if sorte == 'grille': [boite('jeu_murs', 'cadre', P(q, w + ep - .05), u_, .022, .022, ZE + z0, ZE + z1) for q in np.arange(s0 + .12, s1 - .06, .085)]; boite('jeu_murs', 'beton_clair', P(m_, w + ep - .02), u_, s1 - s0 + .12, .16, ZE + z0 - .07, ZE + z0)
+    rail([(*P(s, w + ep + .06), z) for s, z in b.prof], 'hubba'); rail([(*P(s, w - .06), z) for s, z in b.prof], 'hubba')
+    if h['banc']:                                                     # le grand banc de béton, devant la porte
+        s0, s1 = h['banc']; t = w + ep + 1.35; boite('jeu_mobilier', 'beton_clair', P((s0 + s1) / 2, t), b.u, s1 - s0, .52, ZE + .38, ZE + .53)
+        for s in (s0 + .17, s1 - .17): boite('jeu_mobilier', 'beton_clair', P(s, t), b.u, .34, .518, ZE - .02, ZE + .381)
+        for k in range(1, 4): boite('jeu_mobilier', 'beton', P(s0 + (s1 - s0) * k / 4, t), b.u, .42, .40, ZE - .02, ZE + .38)
+        for q in (-.26, .26): rail([(*P(s, t + q), ZE + .53) for s in (s0, s1)], 'ledge')
+for h in T.HUBBAS: bloc(h)
+json.dump(dict(murL=[list(map(float, p)) for p in murL], zt=zt, blocs=BLOCS, ouv=OUV), open(DON + 'mur.json', 'w'))
 # bancs-consoles au pied du mur rose
-for s0, s1 in ((8, 26), (38, 62), (118, 150), (176, 190), (228, 246)):
+for s0, s1 in ((8, 26), (38, 62), (247, 262)):
     L = [(p[0], p[1]) for p in decale(sous_ligne(T.ESP_MUR, s0, s1), -.42)]
     if any(LineString(L).distance(LineString([h['a'], h['b']])) < 3.4 for h in T.HUBBAS): continue
     for a, b in zip(L, L[1:]): poutre('jeu_mobilier', 'beton_clair', (*a, ZE + .52), (*b, ZE + .52), .55, .16)
