@@ -25,7 +25,7 @@ ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0
 ROSE = dict(c=(-146.0, -188.6), r=12.5, branches=16)
 PLACE_ROSE = [(-140.5, -152.5), (-142.5, -164), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-152.6, -197.5), (-151.4, -205.3),
               (-140.2, -205.3), (-131.2, -205.3), (-133.4, -180.0), (-137.0, -178.6)]
-ROND = dict(c=(-145.8, -205.3), r=5.3, bac=1.9)                 # place ronde et son bac à palmier
+ROND = dict(c=(-145.8, -205.3), r=5.3, bac=2.45)                 # place ronde ; bac = emprise des rochers du Pêcheur
 MARCHES_ROSE = dict(n=4, giron=0.36)                            # les 4 marches : arc de cercle côté rose des vents
 # Allée claire qui monte de la rose des vents vers le parvis et le Grimaldi Forum
 ALLEE_GF = [(-167.5, -205.0), (-163.0, -211.0), (-152.0, -217.0), (-148.2, -220.0), (-144.0, -231.0), (-139.5, -243.0), (-133.0, -253.5), (-130.0, -262.0),

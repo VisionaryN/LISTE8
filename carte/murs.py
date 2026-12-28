@@ -73,14 +73,15 @@ def marches4():
         for k in range(nb): a0, a1 = 6.2832 * k / nb + .003 / ra, 6.2832 * (k + 1) / nb - .003 / ra; A = np.linspace(a0, a1, 6); cl.add([(c[0] + r * math.cos(a), c[1] + r * math.sin(a), T.Z_ROND + z) for z in (-.03, .013) for r in (ra, rb) for a in A], [(12 + i, 18 + i, 19 + i, 13 + i) for i in range(5)])
     for ra, rb in ((3.05, 3.15), (4.25, 4.35)): so.tourne(c, [(ra, T.Z_ROND + .013), (rb, T.Z_ROND + .013)][::-1], 72)
     cl.obj('F_ronde_dalles', mt); so.obj('F_ronde_cercles', som); b = Tas(); ter = Tas()
-    for P in ([(-141.0, -201.2), (-138.0, -202.6), (-137.6, -208.4), (-140.3, -207.6)], [(-153.8, -198.2), (-150.6, -200.2), (-151.4, -208.6), (-155.6, -207.2)]):
-        Q = Polygon(P); Q = Q if Q.exterior.is_ccw else Polygon(P[::-1]); e = list(Q.buffer(.15).exterior.coords); zz = lambda y: T.Z_ROND + .10
+    for P in ([(-141.0, -201.2), (-138.0, -202.6), (-137.6, -208.4), (-140.3, -207.6)], [(-153.8, -198.2)] + [(c[0] + 6.25 * math.cos(math.radians(t)), c[1] + 6.25 * math.sin(math.radians(t))) for t in range(136, 219, 6)] + [(-155.6, -210.6)]):      # à l'ouest, le muret suit le rond (photo de 2009)
+        ouest = len(P) > 4
+        Q = Polygon(P); Q = Q if Q.exterior.is_ccw else Polygon(P[::-1]); e = list(Q.buffer(.15).exterior.coords); zz = lambda y: T.Z_ROND + (.42 if ouest else .10)
         for p, q in zip(e, e[1:]):
             d = Vector(q) - Vector(p)
             if d.length > .02: b.boite(tuple((Vector(p) + Vector(q)) / 2), d, d.length + .02, .26, ZE - .05, zz(0))
-        ter.add([(x, y, T.Z_ROND + .04) for x, y in Q.exterior.coords[:-1]], [tuple(range(4))]); x0, y0, x1, y1 = Q.bounds
+        ter.add([(x, y, T.Z_ROND + (.34 if ouest else .04)) for x, y in Q.exterior.coords[:-1]], [tuple(range(len(Q.exterior.coords) - 1))]); x0, y0, x1, y1 = Q.bounds
         for _ in range(40):
             x, y = U(x0, x1), U(y0, y1)
-            if Q.buffer(-.2).contains(Point(x, y)): planter(RD.choice(('buis', 'buis', 'chamaerops', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + .1), U(0, 6), U(1.0, 1.9))
-        q = Q.centroid; planter('phenix', (q.x, q.y, T.Z_ROND + .1), U(0, 6), .8, .9)
+            if Q.buffer(-.2).contains(Point(x, y)): planter(RD.choice(('buis', 'buis', 'chamaerops', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + (.32 if ouest else .1)), U(0, 6), U(1.0, 1.9))
+        q = Q.centroid if not ouest else Point(-152.6, -207.2); planter('phenix', (q.x, q.y, T.Z_ROND + (.32 if ouest else .1)), U(0, 6), .8, .9)
     b.obj('F_bordure_massifs', MX['trav']); te = simple('F_terreau', (.085, .058, .038), .95); ter.obj('F_terre_massifs', te)

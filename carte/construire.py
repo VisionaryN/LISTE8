@@ -63,9 +63,8 @@ for k in range(T.ROSE['branches'] * 2):
     g = Polygon(p).buffer(0).intersection(ESP.buffer(-.3))
     if polys(g): zone('jeu_sol', 'pierre_sombre', polys(g)[0], ZE + .004, 9)
 prisme('jeu_sol', 'pierre_sombre', Point(cx, cy).buffer(1.0, 16), ZE - .1, ZE + .004)
-# place ronde : bac à palmier et cercles
-bx, by = T.ROND['c']; prisme('jeu_mobilier', 'beton_clair', Point(bx, by).buffer(T.ROND['bac'], 20).difference(Point(bx, by).buffer(T.ROND['bac'] - .35, 20)), ZR - .1, ZR + .5); prisme('jeu_mobilier', 'herbe', Point(bx, by).buffer(T.ROND['bac'] - .35, 20), ZR, ZR + .4)
-inst('phenix', bx, by, ZR + .35, .4, 1.0); rail([(bx + T.ROND['bac'] * math.cos(t), by + T.ROND['bac'] * math.sin(t)) for t in np.linspace(0, 6.283, 24)], 'ledge', ZR + .5)
+# place ronde : Le Pêcheur et ses rochers (statue.py) ; ici, le contour des rochers pour la glisse et les cercles du dallage
+bx, by = T.ROND['c']
 for r in (3.1, 4.3): zone('jeu_sol', 'pierre_sombre', Point(bx, by).buffer(r + .06, 24).difference(Point(bx, by).buffer(r - .06, 24)), ZR + .004, 9)
 
 # ================= mur rose (côté avenue) =================
