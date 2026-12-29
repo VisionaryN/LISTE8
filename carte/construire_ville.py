@@ -53,7 +53,7 @@ gx, gy = np.meshgrid(np.arange(-590, 591, 3.0), np.arange(-590, 591, 3.0)); pt =
 print('triangulation du terrain...', flush=True); P, F, lab = cdt([RESTE, ROUT, PIET, VERT, DP], 3.0, pt)
 zb_ = np.where(contains_xy(PROM.buffer(3), P[:, 0], P[:, 1]), Zprom(P[:, 0], P[:, 1]), ZN(P[:, 0], P[:, 1]))
 dm = distance(shp_points(P[:, 0], P[:, 1]), MR); 
-for i in np.flatnonzero((dm < .3) & (P[:, 1] > -151)): zb_[i] = ztop(*P[i])
+for i in np.flatnonzero((dm < .3) & (P[:, 1] > -151)): zb_[i] = zg(*P[i])
 sec = zb_[F].max(1) > .15; F, lab = F[sec], lab[sec]; mats = ['ortho', 'asphalte', 'brique', 'herbe', 'dallage']; dzl = [0, -.13, 0, 0, 0]
 uvo = lambda p: ((p[0] + 600) / 1200, (p[1] + 600) / 1200)
 for k, m in enumerate(mats):

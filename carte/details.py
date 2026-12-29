@@ -23,37 +23,7 @@ def tables(poly, z, pas=2.5, modele='table_bistrot', p_table=.9, para=None):
                 if para and k % 2 == 0: inst('parasol_' + para, p.x, p.y, z, 0, 1.05)
                 if rd.random() < .35: a = r + 1.57; inst('perso_assis_%d' % rd.randrange(3), p.x + math.cos(a) * .62, p.y + math.sin(a) * .62, z, a + math.pi, 1)
 
-# ---------- kiosque à journaux près de la rose des vents ----------
-K = T.KIOSQUE_PRESSE; c, u, n = K['c'], K['u'], (K['u'][1], -K['u'][0]); q = rect(c, u, K['l'], K['p']); prisme('details', 'metal_vert', q, ZE, ZE + K['h'] - .1); prisme('details', 'toile_blanc', Polygon(q).buffer(.55, join_style=2), ZE + K['h'] - .1, ZE + K['h'] + .12, dessous=True); prisme('details', 'toile_blanc', rect(c, u, 2.0, 1.4), ZE + K['h'] + .1, ZE + K['h'] + .5)
-f0 = (c[0] + n[0] * (K['p'] / 2 + .03), c[1] + n[1] * (K['p'] / 2 + .03)); boite('details', 'plastique_noir', f0, u, 3.6, .06, ZE + 1.0, ZE + 2.15); boite('details', 'inox', (f0[0] + n[0] * .2, f0[1] + n[1] * .2), u, 3.7, .45, ZE + .92, ZE + 1.0)
-for sx in (-1, 1): a_ = (f0[0] + u[0] * sx * 1.9, f0[1] + u[1] * sx * 1.9)
-for k in range(9):                                                    # revues et cartes postales
-    for r_ in range(4): boite('details', ('serviette_bleu', 'serviette_rose', 'serviette_jaune', 'carton', 'panneau_rouge', 'serviette_vert')[rd.randrange(6)], (f0[0] + u[0] * (k - 4) * .38 + n[0] * .06, f0[1] + u[1] * (k - 4) * .38 + n[1] * .06), u, .24, .02, ZE + .08 + r_ * .21, ZE + .26 + r_ * .21)
-texte('PRESSE  TABACS', 'enseigne', (f0[0] + n[0] * .56, f0[1] + n[1] * .56, ZE + K['h'] - .08), (u[0], u[1]), .22); 
-for s_ in (-1.4, 1.2):                                                # tourniquets de cartes
-    x, y = f0[0] + u[0] * s_ + n[0] * 1.1, f0[1] + u[1] * s_ + n[1] * 1.1; tube('details', 'inox', [(x, y, ZE), (x, y, ZE + 1.75)], .025, 6)
-    for r_ in range(5):
-        for a_ in range(6): t = a_ * 1.047; boite('details', ('carton', 'serviette_bleu', 'serviette_jaune')[(a_ + r_) % 3], (x + math.cos(t) * .2, y + math.sin(t) * .2), (-math.sin(t), math.cos(t)), .16, .01, ZE + .5 + r_ * .25, ZE + .68 + r_ * .25)
-
-# ---------- Da Caterina, sur la promenade haute ----------
-D = T.DA_CATERINA; ha, hb = D['haie']; u, L_ = suivant(ha, hb); n = (-u[1], u[0]); P_ = lambda s, t: (ha[0] + u[0] * s + n[0] * t, ha[1] + u[1] * s + n[1] * t)       # t : vers le mur
-prof_ = min(6.6, LineString([ha, hb]).distance(MR) - 1.2); pt_ = Polygon([P_(0, .4), P_(L_, .4), P_(L_, prof_), P_(0, prof_)]); prisme('details', 'tapis_rouge', pt_, ZE, ZE + .015)
-for s in np.arange(.8, L_, 1.75):
-    if not 9 < s < 11: bac(*P_(s, 0), u, 1.5, ZE)
-for s in np.arange(1.7, L_, 3.4):                                     # grandes toiles vert pâle sur mâts
-    for t in ((prof_ - .4) * .32, (prof_ - .4) * .8): inst('voile', *P_(s, t + .3), ZE, math.atan2(u[1], u[0]), 1.0)
-tables(pt_, ZE + .015, 2.05); q = D['kiosque']; g = Polygon(q); prisme('details', 'enduit_creme', g.buffer(-.4, join_style=2), ZE, ZE + 2.7); prisme('details', 'toile_vert_pale', g.buffer(.3, join_style=2), ZE + 2.7, ZE + 2.9, dessous=True)
-u, l = suivant(q[0], q[1]); n = (u[1], -u[0]); m_ = lambda s, t: (q[0][0] + u[0] * s + n[0] * t, q[0][1] + u[1] * s + n[1] * t); boite('details', 'bois', m_(l / 2, -.36), u, l - 1.6, .16, ZE, ZE + 1.08); boite('details', 'verre_auto', m_(l / 2, -.38), u, l - 1.8, .06, ZE + 1.1, ZE + 2.3); store('details', 'toile_vert_pale', m_(.2, -.1), m_(l - .2, -.1), ZE + 2.65, 1.5); texte('DA CATERINA', 'enseigne', (*m_(l / 2, 0.32), ZE + 2.7), u, .34); inst('ardoise', *m_(l + .9, .5), ZE, math.atan2(n[1], n[0]) + 1.57); 
-for s in np.arange(.8, l - .5, .75): x, y = m_(s, .25); tube('details', 'inox', [(x, y, ZE), (x, y, ZE + .72)], .025, 6); boite('details', 'bois', (x, y), u, .34, .34, ZE + .72, ZE + .77)
-CAT = unary_union([pt_, g]).buffer(1.2)
-# ---------- terrasse couverte du restaurant, entre l'esplanade et la rose des vents (aériennes 2012 et 2017) ----------
-TE = [(-121.6, -125.2), (-117.4, -127.8), (-127.4, -144.6), (-131.8, -142.4)]; gT = Polygon(TE); prisme('details', 'toile_vert_pale', gT.buffer(.25, join_style=2), ZE + 2.75, ZE + 2.87, dessous=True); prisme('details', 'pont_teck', gT, ZE - .05, ZE + .02)
-for a, b in zip(TE, TE[1:] + TE[:1]):
-    for x, y, ux, uy, s in le_long([a, b], 3.4, .1): poutre('details', 'metal_blanc', (x, y, ZE), (x, y, ZE + 2.75), .09, .09)
-    poutre('details', 'metal_blanc', (*a, ZE + 2.76), (*b, ZE + 2.76), .10, .16)
-tables(gT, ZE + .02, 2.3); u, l = suivant(TE[1], TE[2])
-for s in np.arange(1.0, l, 2.1): bac(TE[1][0] + u[0] * s + .5, TE[1][1] + u[1] * s - .3, u, 1.5, ZE)
-
+CAT = Polygon([(T.DA_CATERINA['o'][0] + T.DA_CATERINA['u'][0] * s - T.DA_CATERINA['u'][1] * t, T.DA_CATERINA['o'][1] + T.DA_CATERINA['u'][1] * s + T.DA_CATERINA['u'][0] * t) for s, t in ((-1, -1), (36, -1), (36, 8), (-1, 8))])      # la terrasse de Da Caterina : montée dans restaurants.py, comme le Baobab et le kiosque à journaux
 # ---------- cellules sous l'esplanade : enseignes et marchandises ----------
 ks = -1; LC = list(le_long(T.ESP_MER, 4.6, 52)); cel = []
 for x, y, ux, uy, s in LC:
@@ -74,9 +44,6 @@ for k, (x, y, ux, uy, s) in enumerate(cel):
 # ---------- Glacier Mullot, restaurants de plage : terrasses garnies ----------
 for p in T.PAVILLONS:
     g = Polygon(p['p']); z0 = ZB if BASSE.intersection(g).area > .3 * g.area else T.Z_SABLE + .12
-    if p['toit'] == 'gris':
-        for x, y, ux, uy, s in le_long([p['p'][3], p['p'][2]], 3.6, 1): inst('table_bistrot', x + uy * 1.6, y - ux * 1.6, ZB, U(0, 3), 1)
-        continue
     tables(g, z0 + .06, 2.3); e = list(g.exterior.coords)
     for a, b in zip(e, e[1:]):                                       # paravents vitrés bas et jardinières
         u, l = suivant(a, b)
@@ -143,7 +110,7 @@ for x, y, ux, uy, s in le_long(decale(T.ESP_MUR[4:], 5.2), 27, 12):   # groupes 
 for s in np.arange(6, MR.length, 1.4):                               # bougainvilliers qui retombent sur le mur rose
     if math.sin(s * .13) + math.sin(s * .047 + 2) < 1.05: continue
     p = MR.interpolate(s); 
-    if any(LineString([h['a'], h['b']]).distance(p) < 4.5 for h in T.HUBBAS): continue
+    if any(LineString([h['a'], h['b']]).distance(p) < 4.5 for h in T.HUBBAS) or VIDE.buffer(1.2).contains(p) or sX - 1 < s < sC + 1: continue
     inst('bougainvillier', p.x, p.y, ztop(p.x, p.y) + .1, U(0, 6), U(.8, 1.25))
 hl = [(fx + 6.4 + 3.2 * math.cos(t), fy - 5.6 + 1.0 * math.sin(t)) for t in np.linspace(0, 6.2, 8)]
 for x, y, ux, uy, s in le_long([(84.6, 41.0), (80.6, 37.5), (76.4, 34.0)], .48, .3): inst('buis', x, y, ZE - .05, U(0, 6), 1.5)      # haie derrière la fontaine (photo 2014)
@@ -243,4 +210,5 @@ for t_ in (.2, .5, .8):                                                # douches
 for k, (x, y, r_) in enumerate(((60, -330, .4), (210, -470, 2.2), (-40, -520, 1.0), (420, -300, 2.9))): inst('yacht', x, y, .1, r_, (1.0, 1.35, .8, 1.6)[k])
 for k in range(9): inst('voilier', U(100, 900), U(-1100, -420), .1, U(0, 6), U(.9, 1.4))
 for k in range(5): inst('derive', 118 + k * 3.1, 2 - k * 1.6, float(ZS([118 + k * 3.1], [2 - k * 1.6])[0]) if False else 1.2, 2.2, 1)
+for k in INST: INST[k] = [i for i in INST[k] if not VIDE.contains(Point(i[0], i[1])) and not CAT.contains(Point(i[0], i[1]))]
 print('détails posés :', {k: len(v) for k, v in INST.items() if len(v) > 60 and not k.startswith('feuillu')}, flush=True)

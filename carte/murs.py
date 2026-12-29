@@ -62,7 +62,7 @@ def marches4():
         k = max(2, int((a1 - a0) * rb / .18)); A = np.linspace(a0, a1, k + 1); pr = [(ra, z1), (rb - nez, z1), (rb - nez * .3, z1 - nez * .3), (rb, z1 - nez), (rb, z1 - .055), (rb - .022, z1 - .062), (rb - .022, z0), (ra, z0)]; m = len(pr); o = len(V)
         for a in A: V.extend((c[0] + r * math.cos(a), c[1] + r * math.sin(a), z) for r, z in pr)
         F.extend((o + i * m + j, o + (i + 1) * m + j, o + (i + 1) * m + (j + 1) % m, o + i * m + (j + 1) % m) for i in range(k) for j in range(m)); F.extend([tuple(o + j for j in range(m)), tuple(o + k * m + j for j in range(m))[::-1]])
-    dep, fin = math.radians(8), math.radians(172)
+    dep, fin = math.radians(8), math.radians(128)
     for q in range(n):                                                   # q = 0 : la plus haute, au ras de la place ronde
         rb = r0 + g * q; ra = rb - g - .10; z1 = T.Z_ROND - h * q + .012; a = dep
         while a < fin - .01: l = rs.uniform(.95, 1.35) / rb; b = fin if fin - a - l < .5 / rb else a + l; secteur(ra, rb, a + .0035 / rb, b - .0035 / rb, z1 - h - .02, z1); a = b
@@ -73,15 +73,16 @@ def marches4():
         for k in range(nb): a0, a1 = 6.2832 * k / nb + .003 / ra, 6.2832 * (k + 1) / nb - .003 / ra; A = np.linspace(a0, a1, 6); cl.add([(c[0] + r * math.cos(a), c[1] + r * math.sin(a), T.Z_ROND + z) for z in (-.03, .013) for r in (ra, rb) for a in A], [(12 + i, 18 + i, 19 + i, 13 + i) for i in range(5)])
     for ra, rb in ((3.05, 3.15), (4.25, 4.35)): so.tourne(c, [(ra, T.Z_ROND + .013), (rb, T.Z_ROND + .013)][::-1], 72)
     cl.obj('F_ronde_dalles', mt); so.obj('F_ronde_cercles', som); b = Tas(); ter = Tas()
-    for P in ([(-141.0, -201.2), (-138.0, -202.6), (-137.6, -208.4), (-140.3, -207.6)], [(-153.8, -198.2)] + [(c[0] + 6.25 * math.cos(math.radians(t)), c[1] + 6.25 * math.sin(math.radians(t))) for t in range(136, 219, 6)] + [(-155.6, -210.6)]):      # à l'ouest, le muret suit le rond (photo de 2009)
-        ouest = len(P) > 4
-        Q = Polygon(P); Q = Q if Q.exterior.is_ccw else Polygon(P[::-1]); e = list(Q.buffer(.15).exterior.coords); zz = lambda y: T.Z_ROND + (.42 if ouest else .10)
-        for p, q in zip(e, e[1:]):
-            d = Vector(q) - Vector(p)
-            if d.length > .02: b.boite(tuple((Vector(p) + Vector(q)) / 2), d, d.length + .02, .26, ZE - .05, zz(0))
-        ter.add([(x, y, T.Z_ROND + (.34 if ouest else .04)) for x, y in Q.exterior.coords[:-1]], [tuple(range(len(Q.exterior.coords) - 1))]); x0, y0, x1, y1 = Q.bounds
-        for _ in range(40):
-            x, y = U(x0, x1), U(y0, y1)
-            if Q.buffer(-.2).contains(Point(x, y)): planter(RD.choice(('buis', 'buis', 'chamaerops', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + (.32 if ouest else .1)), U(0, 6), U(1.0, 1.9))
-        q = Q.centroid if not ouest else Point(-152.6, -207.2); planter('phenix', (q.x, q.y, T.Z_ROND + (.32 if ouest else .1)), U(0, 6), .8, .9)
+    Q = Polygon([(-141.0, -201.2), (-138.0, -202.6), (-137.6, -208.4), (-140.3, -207.6)]); e = list(Q.buffer(.15).exterior.coords); rg = random.Random(77)      # le petit massif de l'est : strélitzias serrés
+    for p, q in zip(e, e[1:]):
+        d = Vector(q) - Vector(p)
+        if d.length > .02: b.boite(tuple((Vector(p) + Vector(q)) / 2), d, d.length + .02, .26, ZE - .05, T.Z_ROND + .10)
+    ter.add([(x, y, T.Z_ROND + .04) for x, y in (Q if Q.exterior.is_ccw else Polygon(list(Q.exterior.coords)[::-1])).exterior.coords[:-1]], [(0, 1, 2, 3)]); _strelitzia('F_strelitzia_est', (-139.3, -204.8, T.Z_ROND + .04), rg, 9)
+    # le grand bac entre les marches et la petite descente : son muret est dans descentes_gros.py
+    B = Polygon(T.BAC_MARCHES).buffer(-.18, join_style=2); B = B if B.exterior.is_ccw else Polygon(list(B.exterior.coords)[::-1]); k = list(B.exterior.coords)[:-1]; ter.add([(x, y, T.Z_ROND + .24) for x, y in k], [tuple(range(len(k)))]); x0, y0, x1, y1 = B.bounds; m = 0; coeur = B.buffer(-.35)
+    while m < 46:
+        x, y = U(x0, x1), U(y0, y1)
+        if coeur.contains(Point(x, y)): m += 1; planter(RD.choice(('buis', 'buis', 'laurier_rose', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + .22), U(0, 6), U(.8, 1.4))
+    for x, y in ((-152.9, -206.6), (-150.9, -202.3)): planter('chamaerops', (x, y, T.Z_ROND + .22), U(0, 6), 1.5)
+    planter('phenix', (-151.8, -204.4, T.Z_ROND + .22), U(0, 6), .8, .9); _strelitzia('F_strelitzia_bac', (-150.2, -201.3, T.Z_ROND + .22), rg, 8)
     b.obj('F_bordure_massifs', MX['trav']); te = simple('F_terreau', (.085, .058, .038), .95); ter.obj('F_terre_massifs', te)

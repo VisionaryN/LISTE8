@@ -1,6 +1,6 @@
 """Esplanade et fontaine Lartigue, version détaillée pour les vues proches. S'applique sur larvotto.blend (la map mesurée ne change pas).
 Relevé sur les photos de 2009, 2013 et 2014 de larvotto_avant_renovation/references_spot. exec() depuis un script Blender, puis monter()."""
-import bpy, bmesh, math, random, os, sys, numpy as np
+import bpy, bmesh, json, math, random, os, sys, numpy as np
 from mathutils import Vector, Matrix, noise as MN
 from mathutils.geometry import delaunay_2d_cdt
 CARTE = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.environ['CARTE']; sys.path.insert(0, CARTE)
@@ -157,8 +157,8 @@ def pas_long(L, pas, d0=0):
     for s in np.arange(d0, G.length, pas): p, q = G.interpolate(s), G.interpolate(min(G.length, s + .1)); r = G.interpolate(max(0, s - .1)); yield p.x, p.y, Vector((q.x - r.x, q.y - r.y)).normalized()
 BANC_Z = ZE + .47
 def lignes_mer():
-    M = LineString(T.ESP_MER); t = sorted(M.project(Point(p)) for p in ((-109, -120), (-56, -69.6), (3, -21.5), (47, 13))); b = [48] + [v for q in t for v in (q - 1.1, q + 1.1)] + [M.length - .3]
-    return [('e', ligne(T.ESP_MER, s0, s1)) for s0, s1 in zip(b[::2], b[1::2])] + [('s', [(-131.3, -205.0), (-133.2, -181.0)])]
+    M = LineString(T.ESP_MER); t = sorted(M.project(Point(p)) for p in ((-109, -120), (-56, -69.6), (3, -21.5), (47, 13))); b = [T.BANC_DEBUT] + [v for q in t for v in (q - 1.1, q + 1.1)] + [M.length - .3]
+    return [('e', ligne(T.ESP_MER, s0, s1)) for s0, s1 in zip(b[::2], b[1::2])] + [('s', T.BANC_SUD)]
 def bancs():
     M = LineString(T.ESP_MER); t = M.project(Point(47, 13)); blocs, sup, rail_, bar = Tas(), Tas(), Tas(), Tas()
     for _, l_ in lignes_mer():
@@ -366,4 +366,4 @@ def talus():
         s = Mat.__new__(Mat); s.m = h; s.t = h.node_tree; s.b = next(k for k in s.t.nodes if k.type == 'BSDF_PRINCIPLED'); [s.t.links.remove(l) for l in list(s.t.links) if l.to_node == s.b]; s.g = s.n('ShaderNodeNewGeometry'); s.P = s.g.outputs['Position']; s.h = None; c = s.mix(s.pente(s.bruit(.9, 6), .35, .65), (.060, .095, .024), (.15, .16, .055)); c = s.mix(s.op('MULTIPLY', s.pente(s.bruit(2.6, 6, .7), .52, .68), .7), c, (.23, .18, .10)); s.relief(s.bruit(60, 5, .7), .03); s.fin(c, .9)
     print('TALUS', n, 'plantes', m, 'carrés de gazon', flush=True)
 def monter():
-    matieres(); MX['corniche_claire'] = simple('F_corniche_claire', (.76, .65, .49), .8); retirer(); bancs(); a0, a1 = fontaine(); facade(); verdure(a0, a1); [exec(compile(open(CARTE + '/' + f_).read(), f_, 'exec'), globals()) for f_ in ('murs.py', 'palais.py', 'statue.py')]; murs(); palais(); statue(); exec(compile(open(CARTE + '/planche.py').read(), 'planche.py', 'exec'), globals()); exec(compile(open(CARTE + '/pins.py').read(), 'pins.py', 'exec'), globals()); pins(); fonds(); talus(); print('SCENE_FONTAINE', len(col_().objects), 'objets', sum(len(o.data.polygons) for o in col_().objects if o.type == 'MESH' and not o.name.startswith('P_')), 'faces', flush=True)
+    matieres(); MX['corniche_claire'] = simple('F_corniche_claire', (.76, .65, .49), .8); retirer(); bancs(); a0, a1 = fontaine(); facade(); verdure(a0, a1); [exec(compile(open(CARTE + '/' + f_).read(), f_, 'exec'), globals()) for f_ in ('murs.py', 'palais.py', 'statue.py', 'descentes.py', 'restaurants.py')]; murs(); palais(); statue(); descentes(); restaurants(); exec(compile(open(CARTE + '/planche.py').read(), 'planche.py', 'exec'), globals()); exec(compile(open(CARTE + '/pins.py').read(), 'pins.py', 'exec'), globals()); pins(); fonds(); talus(); print('SCENE_FONTAINE', len(col_().objects), 'objets', sum(len(o.data.polygons) for o in col_().objects if o.type == 'MESH' and not o.name.startswith('P_')), 'faces', flush=True)

@@ -15,7 +15,7 @@ Z_SABLE = 1.55
 Z_DIGUE = 1.45
 
 # ---- Bord côté mer de l'esplanade (haut du mur qui domine la promenade basse), du sud-ouest au nord-est ----
-ESP_MER = [(-137.0, -178.6), (-129.5, -163.0), (-123.2, -149.0), (-120.6, -139.5), (-116.0, -130.0), (-111.5, -122.0), (-103.5, -114.5), (-90.3, -101.9), (-80.0, -90.0),
+ESP_MER = [(-137.0, -178.6), (-129.5, -163.0), (-123.2, -149.0), (-117.6, -139.6), (-111.8, -130.0), (-107.0, -122.0), (-102.4, -114.5), (-90.3, -101.9), (-80.0, -90.0),
            (-62.0, -74.6), (-45.3, -60.8), (-28.0, -46.4), (-10.0, -31.6), (15.0, -12.2), (43.9, 10.4), (66.6, 28.4)]
 # ---- Bord côté avenue (pied du mur rose), du sud-ouest au nord-est ----
 ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0), (-104.5, -101.0), (-93.0, -89.5), (-80.0, -76.6), (-77.0, -71.4), (-66.9, -63.4), (-55.0, -55.2),
@@ -23,21 +23,21 @@ ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0
 
 # ---- Place de la rose des vents ----
 ROSE = dict(c=(-146.0, -188.6), r=12.5, branches=16)
-PLACE_ROSE = [(-140.5, -152.5), (-142.5, -164), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-152.6, -197.5), (-151.4, -205.3),
-              (-140.2, -205.3), (-131.2, -205.3), (-133.4, -180.0), (-137.0, -178.6)]
+PLACE_ROSE = [(-140.5, -152.5), (-142.5, -164), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-157.0, -194.0), (-158.1, -196.4), (-151.6, -199.1), (-151.4, -205.3),
+              (-140.2, -205.3), (-131.2, -205.3), (-132.6, -180.75), (-137.0, -178.6)]
 ROND = dict(c=(-145.8, -205.3), r=5.3, bac=2.45)                 # place ronde ; bac = emprise des rochers du Pêcheur
 MARCHES_ROSE = dict(n=4, giron=0.36)                            # les 4 marches : arc de cercle côté rose des vents
 # Allée claire qui monte de la rose des vents vers le parvis et le Grimaldi Forum
 ALLEE_GF = [(-167.5, -205.0), (-163.0, -211.0), (-152.0, -217.0), (-148.2, -220.0), (-144.0, -231.0), (-139.5, -243.0), (-133.0, -253.5), (-130.0, -262.0),
             (-126.5, -278.0), (-124.0, -300.0), (-122.0, -330.0), (-116.5, -330.0), (-119.0, -300.0), (-121.5, -278.0), (-128.0, -262.0), (-131.8, -250.0),
-            (-133.8, -230.0), (-130.0, -230.0), (-131.0, -208.5), (-131.2, -205.3), (-151.4, -205.3), (-156.0, -205.5), (-160.0, -203.0)]
+            (-133.8, -230.0), (-130.0, -230.0), (-131.0, -208.5), (-131.2, -205.3), (-151.4, -205.3), (-152.3, -210.0), (-155.8, -208.0), (-162.3, -204.8)]
 KIOSQUE_ROSE = [[(-138.2, -208.6), (-131.4, -208.6), (-130.8, -217.6), (-137.6, -217.6)], [(-137.4, -219.4), (-130.6, -219.4), (-129.9, -229.2), (-136.9, -229.2)]]
 JARDIN_DAMIER = [(-169.5, -212.5), (-163.5, -212.5), (-150.0, -219.0), (-140.5, -243.0), (-147.0, -248.0), (-153.0, -243.0), (-163.0, -233.0)]
 
 # ---- Promenade basse (orange, contre le mur) : bord côté sable ----
 BASSE_MER = [(-112.0, -258.5), (-119.5, -245.5), (-124.6, -229.0), (-126.8, -205.0), (-129.7, -180.0), (-122.2, -166.0), (-114.5, -151.5), (-101.4, -133.0), (-98.5, -128.0),
              (-95.0, -117.0), (-86.0, -103.0), (-77.0, -92.0), (-59.5, -77.3), (-42.6, -63.6), (-25.3, -49.4), (-7.3, -34.8), (17.6, -15.4), (46.6, 7.2), (68.5, 24.6)]
-MUR_SUD = [(-133.4, -180.0), (-131.0, -208.5), (-130.0, -230.0), (-125.5, -249.0), (-121.0, -260.5)]   # mur entre place haute et promenade basse, au sud
+MUR_SUD = [(-132.6, -180.75), (-131.0, -208.5), (-130.0, -230.0), (-125.5, -249.0), (-121.0, -260.5)]   # mur entre place haute et promenade basse, au sud
 
 # ---- Trait de côte (bord de l'eau) en 2012 ----
 RIVAGE_S = [(-88.0, -256.0), (-91.5, -250.0), (-97.0, -246.0), (-102.5, -236.0), (-105.0, -222.0), (-106.3, -208.0), (-105.8, -192.0), (-103.0, -176.0), (-97.0, -160.0), (-88.0, -144.0),
@@ -62,8 +62,6 @@ PAVILLONS = [
     # La Rose des Vents (rouge), au pied des 4 marches
     dict(nom='La Rose des Vents', p=[(-119.0, -217.0), (-112.0, -217.0), (-110.8, -232.5), (-118.8, -233.5)], h=3.1, toit='blanc'),
     dict(nom='', p=[(-131.0, -208.5), (-125.3, -207.5), (-124.6, -228.8), (-129.9, -229.2)], h=3.2, toit='blanc'),
-    # boutiques et restaurant sous l'esplanade, toit plat gris
-    dict(nom='Glacier Mullot', p=[(-137.0, -178.6), (-116.6, -139.4), (-112.7, -141.0), (-133.1, -179.7)], h=3.5, toit='gris'),
     # plage sud-centre (orange puis blanc)
     dict(nom='La Note Bleue', p=[(-86.0, -98.0), (-80.0, -92.0), (-76.5, -96.0), (-82.5, -102.0)], h=3.0, toit='blanc'),
     dict(nom='', p=[(-52.5, -68.3), (-43.0, -60.8), (-40.5, -63.0), (-50.3, -70.8)], h=2.9, toit='blanc'),
@@ -99,13 +97,12 @@ BOSQUETS = [  # jardinières avec pins et palmiers sur le sable [contour, espèc
     dict(p=[(-127.5, -192.5), (-116.0, -190.0), (-117.0, -194.0), (-126.0, -196.0)], n=4, e='palmier'),
 ]
 
-# ---- Le mur rose : deux blocs d'un seul tenant, collés au mur (photos et vidéo de 2013, aériennes 2012/2017) ----
+# ---- Le mur rose : le bloc d'un seul tenant, collé au mur (photos et vidéo de 2013, aériennes 2012/2017) ----
 # a = pied de l'escalier, b = pied de la longue rampe, les deux SUR la ligne du mur. En longueur depuis a : escalier, palier (ouvert sur la promenade haute), rampe.
 # l = largeur du passage entre le mur et le parapet, ep = épaisseur du parapet. baies : (début, fin, bas, haut, sorte) sur la face côté mer.
 HUBBAS = [
     dict(a=(39.2, 23.38), b=(16.9, 6.93), l=1.75, ep=.42, esc=4.42, pal=10.7, ouv=(5.7, 10.4), bout=.34,
          baies=[(3.55, 4.4, .36, 1.46, 'grille'), (4.95, 5.95, 0, 1.52, 'porte'), (6.5, 7.35, .36, 1.46, 'grille'), (9.7, 10.05, 1.02, 1.24, 'soupirail'), (1.9, 2.2, .5, .7, 'soupirail')], banc=(4.1, 13.2)),
-    dict(a=(-67.2, -63.6), b=(-54.9, -55.15), l=1.75, ep=.42, esc=4.42, pal=7.4, ouv=(4.7, 7.2), bout=.34, baies=[(5.2, 6.0, .36, 1.46, 'grille'), (8.3, 8.65, .5, .72, 'soupirail')], banc=None),      # sens déduit des aériennes, pas de photo de près
 ]
 FONTAINE = dict(c=(75.0, 42.6), r=4.3, trottoir=6.4)
 PLACE_FONTAINE = [(60.6, 39.2), (66.0, 44.5), (69.5, 50.0), (78.5, 56.5), (87.5, 45.0), (84.0, 41.5), (76.0, 34.5), (66.6, 28.4)]
@@ -116,7 +113,22 @@ ROCHES_GF = [(-101.0, -262.0), (-108.0, -268.0), (-121.0, -281.0), (-119.0, -300
 
 # ---------- commerces d'avant 2019 retrouvés (OpenStreetMap daté 2012-2019, photos aériennes 2012/2017, gouv.mc) ----------
 KIOSQUE_PRESSE = dict(c=(-142.6, -167.4), u=(.45, .89), l=4.6, p=3.2, h=2.7)
-DA_CATERINA = dict(haie=[(-43.5, -57.0), (-27.0, -43.4)], kiosque=[(-52.5, -61.8), (-46.0, -56.0), (-48.2, -53.2), (-54.8, -59.2)])
 CELLULES = {0: 'LE PALAIS DU MAILLOT', 3: 'LA LICORNE', 6: 'SOUVENIRS PLAGE', 24: 'LARVOTTO GYM CENTER', 27: 'ECOLE BLEUE'}   # l'ordre exact des trois premières n'est pas documenté
 ALANG = dict(paillote=(166.0, 86.5, 5.2, 3.8), pont=[(176.2, 93.2), (182.6, 97.4), (185.2, 93.6), (178.6, 89.4)], gris=[(184, 98.6), (193, 104.6), (197.6, 98.0), (188.4, 92.0)])
 AVENUE_31 = (-139.4, -97.3); MAYA_BAY = (212.0, 185.5); CAFE_LLORCA = (-183.2, -400.7); PETIT_CASINO = (-82.3, 162.7)
+
+# ---- Les descentes en dalles sombres (relief IGN, photos à 360° de septembre 2019) ----
+# La grande : elle part du coin de la rose des vents et longe le mur jusqu'à la promenade basse. s1 = longueur le long d'ESP_MER, l = largeur dallée, mur = parapet côté mer.
+DESCENTE_PLAGE = dict(s1=43.5, l=4.55, mur=.32, h=.60)
+# La petite, à l'ouest des 4 marches : haut (deux premiers points) à Z_ROND, pied (deux derniers) à Z_ESP. mur = muret de pierre rose à l'ouest.
+DESCENTE_MARCHES = dict(p=[(-162.3, -204.8), (-155.8, -208.0), (-151.6, -199.1), (-158.1, -196.4)], mur=[(-158.7, -196.9), (-162.4, -204.0)], zmur=6.05)
+BAC_MARCHES = [(-151.6, -199.1), (-149.2, -199.6), (-147.7, -200.5)] + [(ROND['c'][0] + 5.0 * _c, ROND['c'][1] + 5.0 * _s) for _c, _s in ((-.616, .788), (-.766, .643), (-.883, .469), (-.961, .276), (-.998, .070), (-.990, -.139), (-.940, -.342), (-.906, -.423))] + [(-152.3, -210.0), (-155.8, -208.0)]
+PENTE_EST = [(-138.0, -202.6), (-132.0, -196.6), (-130.2, -196.6), (-130.2, -208.6), (-137.6, -208.6)]      # à l'est des marches le sol monte en pente douce jusqu'au pavillon ; deux premiers points = pied
+BANC_DEBUT = .8                                                  # le banc continu commence au coin de la rose des vents
+BANC_SUD = [(-131.3, -205.0), (-132.75, -181.6)]
+# ---- Les deux restaurants de l'esplanade ----
+BAOBAB = dict(p=[(-122.9, -125.0), (-116.5, -128.5), (-127.5, -146.0), (-132.0, -143.0)], h=3.15, tremie=[(-139.4, -153.0), (-137.4, -154.3), (-132.8, -146.4), (-134.9, -145.3)])      # nord-ouest, nord-est, sud-est, sud-ouest ; trémie = escalier du passage souterrain
+DA_CATERINA = dict(o=(-45.3, -60.8), u=(.7686, .6398), a=(-38.887, -47.717), b=(-27.861, -37.826), prof=3.9, h=3.35, terrasse=(1.2, 32.0))      # o, u : repère le long du parapet ; a-b : façade du bâtiment ; terrasse : début et fin le long du parapet
+# ---- À côté de Da Caterina : le mur rose descend en pente le long d'une rampe, et un escalier de passage souterrain s'ouvre devant (photo à 360° de 2019, aérienne 2012) ----
+MUR_PENTE = dict(pied=(-70.6, -66.33), haut=(-60.5, -59.0), coin=(-55.0, -55.2), entree=2.2, l=2.2, bout=.46)
+TREMIES = [dict(p=[(-66.9, -63.55), (-65.7, -65.3), (-54.95, -56.9), (-55.8, -55.95)], porte=2.2), dict(p=BAOBAB['tremie'], porte=2.0)]      # fond côté mur, fond côté mer, départ côté mer, départ côté mur
