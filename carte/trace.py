@@ -23,7 +23,7 @@ ESP_MUR = [(-140.5, -152.5), (-131.0, -139.0), (-122.0, -123.5), (-113.8, -114.0
 
 # ---- Place de la rose des vents ----
 ROSE = dict(c=(-146.0, -188.6), r=12.5, branches=16)
-PLACE_ROSE = [(-140.5, -152.5), (-142.5, -164), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-157.0, -194.0), (-158.1, -196.4), (-151.6, -199.1), (-151.4, -205.3),
+PLACE_ROSE = [(-140.5, -152.5), (-145.21, -157.76), (-147.4, -161.6), (-145.1, -166.2), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-157.0, -194.0), (-158.1, -196.4), (-151.6, -199.1), (-151.4, -205.3),
               (-140.2, -205.3), (-131.2, -205.3), (-132.6, -180.75), (-137.0, -178.6)]
 ROND = dict(c=(-145.8, -205.3), r=5.3, bac=2.45)                 # place ronde ; bac = emprise des rochers du Pêcheur
 MARCHES_ROSE = dict(n=4, giron=0.36)                            # les 4 marches : arc de cercle côté rose des vents
@@ -101,10 +101,19 @@ BOSQUETS = [  # jardinières avec pins et palmiers sur le sable [contour, espèc
 # a = pied de l'escalier, b = pied de la longue rampe, les deux SUR la ligne du mur. En longueur depuis a : escalier, palier (ouvert sur la promenade haute), rampe.
 # l = largeur du passage entre le mur et le parapet, ep = épaisseur du parapet. baies : (début, fin, bas, haut, sorte) sur la face côté mer.
 HUBBAS = [
-    dict(a=(39.2, 23.38), b=(16.9, 6.93), l=1.75, ep=.42, esc=4.42, pal=10.7, ouv=(5.7, 10.4), bout=.34,
+    dict(a=(39.2, 23.38), b=(16.9, 6.93), l=2.6, ep=.42, esc=4.42, pal=10.7, ouv=(5.7, 10.4), bout=.34,
          baies=[(3.55, 4.4, .36, 1.46, 'grille'), (4.95, 5.95, 0, 1.52, 'porte'), (6.5, 7.35, .36, 1.46, 'grille'), (9.7, 10.05, 1.02, 1.24, 'soupirail'), (1.9, 2.2, .5, .7, 'soupirail')], banc=(4.1, 13.2)),
+    # le petit bloc entre la rose des vents et Le Baobab (photo à 360° de 2019) : son parapet prolonge le bord de l'escalier souterrain, le mur de la route est derrière
+    dict(a=(-136.46, -142.78), b=(-144.76, -156.98), l=2.2, ep=.42, esc=2.0, pal=5.8, ouv=None, bout=.34, zt=6.05, baies=[], banc=None),
 ]
 FONTAINE = dict(c=(75.0, 42.6), r=4.3, trottoir=6.4)
+# ---- La route est fermée (photos à 360° de 2019) : mur de pierre rose, banquette grise sur consoles et tube, bande plantée derrière une clôture en lattes ----
+# p : du haut de la petite descente jusqu'au mur de l'esplanade, la place à droite. z : dessus de la banquette. bord : le bord de la place, dans l'autre sens.
+MURET_ROUTE = dict(p=[(-162.4, -204.0), (-166.0, -202.3), (-161.5, -193.5), (-157.8, -185.5), (-154.2, -177.8), (-151.6, -170.5), (-150.3, -163.5), (-148.7, -158.9), (-145.21, -157.76), (-135.35, -140.88), (-131.0, -139.0)], z=6.70, bande=7,
+                   bord=[(-145.21, -157.76), (-147.4, -161.6), (-145.1, -166.2), (-147.0, -172), (-150.5, -180), (-154.3, -188), (-157.0, -194.0), (-158.1, -196.4), (-158.7, -196.9), (-162.4, -204.0)])
+# Haies taillées qui ferment les autres accès : lignes, 'bac' = bacs alignés, 'haie' = haie au sol dans une bordure
+HAIES = [dict(p=[(-164.35, -203.4), (-163.95, -210.0)], t='bac'), dict(p=[(-163.3, -210.65), (-152.1, -216.75), (-148.45, -219.75), (-146.2, -225.4)], t='haie'), dict(p=[(-145.6, -225.7), (-130.6, -225.7)], t='bac')]
+POCHE = dict(bloc=0, s=(2.9, 13.2), prof=3.7)                      # palier de briques derrière l'ouverture du grand bloc, fermé par la même haie
 PLACE_FONTAINE = [(60.6, 39.2), (66.0, 44.5), (69.5, 50.0), (78.5, 56.5), (87.5, 45.0), (84.0, 41.5), (76.0, 34.5), (66.6, 28.4)]
 MUR_ARCADES = [(78.5, 57.0), (97.5, 34.5)]                        # façade crème à arcades (bout est, photo Monaco Info 2013)
 TERRASSE_MERIDIEN = [(97.0, 35.5), (105.0, 43.0), (113.0, 37.0), (124.5, 27.5), (128.0, 24.5)]
@@ -132,3 +141,4 @@ DA_CATERINA = dict(o=(-45.3, -60.8), u=(.7686, .6398), a=(-38.887, -47.717), b=(
 # ---- À côté de Da Caterina : le mur rose descend en pente le long d'une rampe, et un escalier de passage souterrain s'ouvre devant (photo à 360° de 2019, aérienne 2012) ----
 MUR_PENTE = dict(pied=(-70.6, -66.33), haut=(-60.5, -59.0), coin=(-55.0, -55.2), entree=2.2, l=2.2, bout=.46)
 TREMIES = [dict(p=[(-66.9, -63.55), (-65.7, -65.3), (-54.95, -56.9), (-55.8, -55.95)], porte=2.2), dict(p=BAOBAB['tremie'], porte=2.0)]      # fond côté mur, fond côté mer, départ côté mer, départ côté mur
+ANANAS_ROUTE = [(-146.72, -165.1, .95), (-147.64, -170.84, .90), (-151.37, -179.57, 1.0), (-155.02, -187.25, .92), (-158.52, -194.99, .97)]      # palmiers au tronc trapu, au ras de la bordure de la place (x, y, échelle) ; les trois premiers sont posés par details.py

@@ -44,8 +44,6 @@ for t in T.TREMIES:
         u_, l_ = np.subtract(b, a) / math.dist(a, b), math.dist(a, b)
         for q in np.linspace(.22, l_ - .22, max(2, round(l_ / 1.75) + 1))[ex and 0:]: boite('jeu_murs', 'beton', tuple(np.add(a, u_ * q)), tuple(u_), .34, .38, ZE - .02, ZE + .43)
     w_ = decale(L3, -.24); muret([(*p, ZE + .56) for p in w_])
-# muret de fond entre l'escalier du Baobab et le mur de la promenade haute
-q = T.TREMIES[1]['p']; a, b = q[0], q[3]; g = Polygon([a, b] + [tuple(MR.interpolate(MR.project(Point(p))).coords[0]) for p in (b, a)]).buffer(0); prisme('jeu_murs', 'mur_rose', g, ZE - .1, ZE + 1.02); prisme('jeu_murs', 'beton_clair', g.buffer(.07, join_style=2), ZE + 1.02, ZE + 1.14, dessous=True)
 # ---- emprise des deux restaurants ----
 _C = T.DA_CATERINA; _ua = np.subtract(_C['b'], _C['a']); _ua = _ua / np.linalg.norm(_ua); _na = np.array([-_ua[1], _ua[0]]); BAT_CAT = Polygon([_C['a'], _C['b'], tuple(np.add(_C['b'], _na * _C['prof'])), tuple(np.add(_C['a'], _na * _C['prof']))]); BAT_BAO = Polygon(T.BAOBAB['p'])
-VIDE = unary_union([BAT_CAT, BAT_BAO, P_descA, P_descB, P_bac, P_rampe2, P_palier, P_mur2, P_pente] + TREM).buffer(.35)      # rien n'y pousse, rien n'y est posé par les passes générales
+VIDE = unary_union([BAT_CAT, BAT_BAO, P_descA, P_descB, P_bac, P_rampe2, P_palier, P_mur2, P_pente, P_murR, P_poche, P_pied3] + TREM).buffer(.35)      # rien n'y pousse, rien n'y est posé par les passes générales

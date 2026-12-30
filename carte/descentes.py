@@ -68,7 +68,39 @@ def descentes():
         disque(ro, .30, .012, 0); bl.boite(tuple((c + Vector((dv.x, dv.y, 0)) * .013)[:2]), tr, .42, .006, c.z - .045, c.z + .045)
         if pn: pl.boite(tuple(c[:2]), tr, .50, .014, c.z - .72, c.z - .40)
         obstacle((x, y), (1, 0), .08, .08, ZE, ZE + 2.7)
-    ta.obj('F_desc_mats', MX['inox'], lisse=True); ro.obj('F_desc_disques', MX['rouge']); bl.obj('F_desc_barres', MX['blanc']); pl.obj('F_desc_panonceau', MX['vert']); rose_des_vents(r)
+    ta.obj('F_desc_mats', MX['inox'], lisse=True); ro.obj('F_desc_disques', MX['rouge']); bl.obj('F_desc_barres', MX['blanc']); pl.obj('F_desc_panonceau', MX['vert']); rose_des_vents(r); rampes()
+def rampes():
+    """Les blocs collés au mur : longue rampe en dalles sombres striées comme la grande descente, palier en dalles lisses, marches de pierre claire à nez arrondi."""
+    r = random.Random(47); a, b, c, e_ = Dalles(), Dalles(), Dalles(), Dalles()
+    for h in json.load(open(CARTE + '/donnees/mur.json'))['blocs']:
+        B = rampe.Bloc(h, h['zt'], ZE); W = h['l']; H = B.zt - ZE; g = h['esc'] / B.nb; s0_ = g * (B.nb - 1); pal = h['pal']; bord = .16      # une lisière claire le long du parapet
+        P = lambda s, w: (*B.P(s, w), B.zt - H * min(1, max(0, (s - pal) / (B.L - pal)))); s = pal; paq = []; q = pal + 1.0
+        while q < B.L - 1: n = r.randrange(2, 6); w = r.uniform(.1, W - .9); [paq.append((q + k * .31, w + r.uniform(-.3, .3), r.uniform(.7, 1.5))) for k in range(n)]; q += n * .31 + r.uniform(1.2, 3.4)
+        while s < B.L - .03:
+            e = min(B.L - .004, s + r.choice((.30, .30, .30, .34))); e = B.L - .004 if B.L - e < .12 else e; iv = next(((w, w + l) for q, w, l in paq if s <= q < e), None); w = -r.uniform(0, .6)
+            while w < W - bord - .02:
+                l = r.choice((.60, .72, .80, .92)); w0, w1 = max(.006, w), min(W - bord, w + l); w += l
+                if W - bord - w1 < .10: w1 = W - bord; w = W
+                if w1 - w0 < .05: continue
+                (b if iv and iv[0] < (w0 + w1) / 2 < iv[1] else a).pose(P, s + .003, e - .003, w0 + .003, w1 - .003, r.random(), .006 + r.uniform(0, .003))
+            s = e
+        s = s0_ + .002
+        while s < pal - .02:                                             # le palier
+            e = min(pal, s + r.choice((.58, .62, .66))); e = pal if pal - e < .2 else e; w = -r.uniform(0, .8)
+            while w < W - bord - .02:
+                l = r.choice((.80, .95, 1.15, 1.30)); w0, w1 = max(.006, w), min(W - bord, w + l); w += l
+                if W - bord - w1 < .15: w1 = W - bord; w = W
+                if w1 - w0 > .05: c.pose(P, s + .004, e - .004, w0 + .004, w1 - .004, r.random(), .006 + r.uniform(0, .003))
+            s = e
+        s = s0_
+        while s < B.L - .05: e = min(B.L, s + 1.02); e = B.L if B.L - e < .3 else e; e_.pose(P, s + .003, e - .003, W - bord + .003, W - .003, r.random(), .008); s = e
+        if h['ouv']:                                                     # le seuil, sous l'ouverture du mur
+            s, fin = h['ouv']
+            while s < fin - .05: e = min(fin, s + 1.17); e = fin if fin - e < .3 else e; e_.pose(lambda s, w: (*B.P(s, w), B.zt + .012), s + .004, e - .004, -.50, .0, r.random(), .008); s = e
+        for k in range(B.nb - 1):                                        # une marche : deux ou trois dalles, le nez dépasse un peu
+            m = r.uniform(.38, .62) * W; Q = lambda s, w, z=ZE + H * (k + 1) / B.nb: (*B.P(s, w), z)
+            for w0, w1 in ((.006, m), (m, W - .006)): e_.pose(Q, g * k - .022, g * (k + 1) + .002, w0 + .002, w1 - .002, r.random(), .012, .009)
+    a.obj('F_desc_rampe', MX['ardoise']); b.obj('F_desc_rampe_claire', MX['clair_desc']); c.obj('F_desc_palier', MX['ardoise_lisse']); e_.obj('F_desc_escalier', MX['clair_desc']); print('RAMPES', len(a.F) // 9, 'dalles', flush=True)
 def rose_des_vents(r):
     c = T.ROSE['c']; som = MX['rose_sombre'] = ardoise('F_rose_sombre', [(.055, .046, .044), (.092, .076, .076), (.135, .120, .118), (.070, .058, .062), (.180, .165, .158)], False, .5); cla = MX['clair_desc']; bon = Polygon(T.PLACE_ROSE).buffer(-.45).difference(unary_union([Point(T.ROND['c']).buffer(6.75), Polygon(T.BAC_MARCHES).buffer(.3), Polygon(T.PENTE_EST).buffer(.1), LineString(T.BANC_SUD).buffer(.75)])); a, b = Dalles(), Dalles()
     for k in range(16):

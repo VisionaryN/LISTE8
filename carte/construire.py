@@ -9,7 +9,7 @@ from shapely import contains_xy, distance, points as shp_points
 from PIL import Image
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 sp = importlib.util.spec_from_file_location('trace_l', ICI + '/trace.py'); T = importlib.util.module_from_spec(sp); sp.loader.exec_module(T)
-from geo import *; import geo
+from geo import *; import geo, rampe
 from matieres import MATS
 DON = ICI + '/donnees/'; TEX = ICI + '/textures/'
 for k, v in MATS.items(): TUILE[k] = v.get('tuile', 1.0)
@@ -43,7 +43,10 @@ P_haut = P_haut0.difference(unary_union([P_descA, P_pente]))
 # à côté de Da Caterina : le mur en pente, sa rampe derrière, et les escaliers de passage souterrain
 _M = T.MUR_PENTE; sF, sK, sC = (MR.project(Point(_M[k])) for k in ('pied', 'haut', 'coin')); sX = sF - _M['entree']; _bande = lambda a, b, d0, d1: Polygon(decale(sous_ligne(T.ESP_MUR, a, b), d0) + decale(sous_ligne(T.ESP_MUR, a, b), d1)[::-1])
 P_palier = _bande(sX, sF, -.05, _M['l'] + .26); P_rampe2 = _bande(sF, sK, .26, _M['l'] + .26); P_mur2 = _bande(sF, sK, 0, .26); TREM = [Polygon(t['p']) for t in T.TREMIES]
-ESP = unary_union([Polygon(T.ESP_MER + T.ESP_MUR[::-1]).buffer(0), P_rose, P_font, P_palier]).buffer(.05).difference(unary_union([P_haut0, P_descA, P_pente] + TREM))
+# la route fermée : mur (ligne vue de la place, épaisseur vers la route), bande plantée au pied, sol du petit bloc du Baobab entre ce mur et l'ancienne ligne
+_R = T.MURET_ROUTE; LR = _R['p']; P_murR = Polygon(LR + decale(LR, .40)[::-1]).buffer(0); P_bande = Polygon(_R['bord'] + LR[1:_R['bande'] + 1]).buffer(0); P_pied3 = Polygon(LR[_R['bande'] + 1:] + [T.ESP_MUR[0]]).buffer(0); s3 = MR.project(Point(LR[-1]))      # avant s3 l'ancien mur n'existe plus
+_h = T.HUBBAS[T.POCHE['bloc']]; _bp = rampe.Bloc(_h, ZE + 2.45, ZE); _q0, _q1 = T.POCHE['s']; P_poche = Polygon([_bp.P(_q0, 0), _bp.P(_q1, 0), _bp.P(_q1, -T.POCHE['prof']), _bp.P(_q0, -T.POCHE['prof'])])
+ESP = unary_union([Polygon(T.ESP_MER + T.ESP_MUR[::-1]).buffer(0), P_rose, P_font, P_palier, P_pied3]).buffer(.05).difference(unary_union([P_haut0, P_descA, P_pente, P_murR, P_bande] + TREM))
 marches = [P_haut0.buffer(T.MARCHES_ROSE['giron'] * k, 16).intersection(P_rose.buffer(.05)).difference(unary_union([P_haut0, P_pente, P_bac])) for k in range(1, T.MARCHES_ROSE['n'])]
 CHEMIN_NE = Polygon([(80, 33), (84, 36.5), (97, 33.5), (128, 25.5), (127.5, 22), (97, 29), (85, 33)])
 BASSE = unary_union([Polygon(T.MUR_SUD[::-1] + T.ESP_MER[1:] + T.BASSE_MER[::-1]).buffer(0), CHEMIN_NE, Polygon([(-112, -258.5), (-121, -260.5), (-117, -269), (-100, -266), (-90, -262), (-92, -256.5), (-104, -257)])]).buffer(.05).difference(unary_union([ESP.buffer(-.16), P_haut, P_pente, P_descB]))      # le sol bas passe un peu sous le mur : pas de jour au fond des creux de la pierre
@@ -54,7 +57,7 @@ terre2 = Polygon(T.RIVAGE_M + dos_M[::-1]).buffer(0); rivs = [LineString(T.RIVAG
 def ZS(x, y):
     p = shp_points(x, y); d = np.min([distance(p, l) for l in rivs], 0); t = contains_xy(terre1, x, y) | contains_xy(terre2, x, y)
     return np.where(t, T.Z_SABLE * (1 - np.exp(-d * .16)) + .02, -6.5 * (1 - np.exp(-d / 38)) + .02)
-JEU = unary_union([ESP, P_haut, BASSE, SABLE, P_descA, P_descB, P_pente, P_bac, P_rampe2, P_mur2] + TREM + marches)
+JEU = unary_union([ESP, P_haut, BASSE, SABLE, P_descA, P_descB, P_pente, P_bac, P_rampe2, P_mur2, P_bande, P_murR] + TREM + marches)
 
 # ================= esplanade =================
 axe = LineString([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip([LineString(T.ESP_MER).interpolate(t, True).coords[0] for t in np.linspace(0, 1, 30)], [LineString(T.ESP_MUR).interpolate(t, True).coords[0] for t in np.linspace(0, 1, 30)])])
@@ -95,12 +98,12 @@ def ztop(x, y):
         prev = (q, z)
     return zt[-1]
 for a_, b_, va, vb, za, zb in zip(murL, murL[1:], _ss, _ss[1:], zt, zt[1:]):
-    if vb - va > .02 and not sX - .001 < (va + vb) / 2 < sF: mur('jeu_murs', 'mur_rose', [a_, b_], ZE - .3, lambda x, y, a_=a_, za=za, zb=zb: (za if math.dist((x, y), a_) < 1e-6 else zb) + .02)
+    if vb - va > .02 and not sX - .001 < (va + vb) / 2 < sF and (va + vb) / 2 > s3: mur('jeu_murs', 'mur_rose', [a_, b_], ZE - .3, lambda x, y, a_=a_, za=za, zb=zb: (za if math.dist((x, y), a_) < 1e-6 else zb) + .02)
 OUV = []                                                              # ouvertures du mur sur les paliers
-for h in T.HUBBAS:
+for h in [h for h in T.HUBBAS if h['ouv']]:
     q = [MR.project(LineString([h['a'], h['b']]).interpolate(k)) for k in h['ouv']]; OUV.append((min(q), max(q)))
-OUV.append((sX, sC)); OUV.append((MR.project(Point(T.DA_CATERINA['a'])) - .25, MR.project(Point(T.DA_CATERINA['b'])) + .30))      # pas de garde-corps devant Da Caterina
-bouts = [0] + [v for q in sorted(OUV) for v in q] + [MR.length]; TRONCONS = [densifie(sous_ligne(T.ESP_MUR, s0, s1), 3.0) + [tuple(MR.interpolate(s1).coords[0])] for s0, s1 in zip(bouts[::2], bouts[1::2])]
+OUV.append((0, s3)); OUV.append((sX, sC)); OUV.append((MR.project(Point(T.DA_CATERINA['a'])) - .25, MR.project(Point(T.DA_CATERINA['b'])) + .30))      # pas de garde-corps devant Da Caterina
+bouts = [0] + [v for q in sorted(OUV) for v in q] + [MR.length]; TRONCONS = [densifie(sous_ligne(T.ESP_MUR, s0, s1), 3.0) + [tuple(MR.interpolate(s1).coords[0])] for s0, s1 in zip(bouts[::2], bouts[1::2]) if s1 - s0 > .1]
 for tr_ in TRONCONS:
     haut = [(p[0], p[1], ztop(*p)) for p in decale(tr_, .18)]
     for a, b in zip(haut, haut[1:]): poutre('jeu_murs', 'beton_clair', (a[0], a[1], a[2] + .16), (b[0], b[1], b[2] + .16), .56, .2)
@@ -108,10 +111,9 @@ for tr_ in TRONCONS:
     for a, b in zip(lis, lis[1:]): poutre('jeu_murs', 'beton_clair', a, b, .42, .16); poutre('jeu_murs', 'inox', (a[0], a[1], a[2] + .42), (b[0], b[1], b[2] + .42), .06, .06)
     rail(lis, 'ledge')
     for x, y, ux, uy, s in le_long(tr_, 3.4, .5): z = ztop(x, y); boite('jeu_murs', 'beton', (x - uy * .05, y + ux * .05), (ux, uy), .32, .36, z + .1, z + .48); poutre('jeu_murs', 'inox', (x, y, z + .55), (x, y, z + 1.0), .05, .05)
-import rampe
 BLOCS = []
 def bloc(h):
-    b = rampe.Bloc(h, ztop(*rampe.sur(h, sum(h['ouv']) / 2)), ZE, T.ESP_MUR); P, w, ep, zt_ = b.P, h['l'], h['ep'], b.zt; ls = b.dir; BLOCS.append(dict(h, zt=zt_))
+    b = rampe.Bloc(h, h.get('zt') or ztop(*rampe.sur(h, sum(h['ouv']) / 2)), ZE, T.ESP_MUR); P, w, ep, zt_ = b.P, h['l'], h['ep'], b.zt; ls = b.dir; BLOCS.append(dict(h, zt=zt_))
     face = lambda q: (0, 1, 2, 3) if ls else (0, 3, 2, 1)
     def bande(m, s0, s1, t0, t1, z0, z1): tri('jeu_murs', m, [(*P(s0, t0), z0), (*P(s1, t0), z1), (*P(s1, t1), z1), (*P(s0, t1), z0)], [(0, 3, 2, 1) if ls else (0, 1, 2, 3)])
     n_ = b.nb; g = h['esc'] / n_; H = zt_ - ZE                       # l'escalier, puis le palier, puis la rampe
@@ -119,9 +121,9 @@ def bloc(h):
         z = ZE + H * (k + 1) / n_
         if k < n_ - 1: prisme('jeu_murs', 'marche', [P(g * k, 0), P(g * (k + 1), 0), P(g * (k + 1), w), P(g * k, w)], ZE - .1, z)
         else: tri('jeu_murs', 'marche', [(*P(g * k, 0), z - H / n_), (*P(g * k, w), z - H / n_), (*P(g * k, w), z), (*P(g * k, 0), z)], [(0, 1, 2, 3), (3, 2, 1, 0)])
-    bande('beton', g * (n_ - 1), h['pal'], 0, w, zt_, zt_); k_ = 12
-    for k in range(k_): s0, s1 = (h['pal'] + (b.L - h['pal']) * q / k_ for q in (k, k + 1)); bande('beton', s0, s1, 0, w, zt_ - H * k / k_, zt_ - H * (k + 1) / k_)
-    bande('beton', h['ouv'][0], h['ouv'][1], -.5, .02, zt_ + .012, zt_ + .012)
+    bande('pierre_sombre', g * (n_ - 1), h['pal'], 0, w, zt_, zt_); k_ = 12      # le revêtement (dalles striées) est posé pièce par pièce dans descentes.py
+    for k in range(k_): s0, s1 = (h['pal'] + (b.L - h['pal']) * q / k_ for q in (k, k + 1)); bande('pierre_sombre', s0, s1, 0, w, zt_ - H * k / k_, zt_ - H * (k + 1) / k_)
+    if h['ouv']: bande('pierre_sombre', h['ouv'][0], h['ouv'][1], -.5, .02, zt_ + .012, zt_ + .012)
     reg = b.region(); trous_ = [box(q[0], ZE + q[2], q[1], ZE + q[3]) for q in h['baies']]
     for t, g_, dehors in ((w + ep, reg.difference(unary_union(trous_)), True), (w, reg, False)):
         for q in polys(g_):
@@ -146,7 +148,7 @@ def bloc(h):
         for q in (-.26, .26): rail([(*P(s, t + q), ZE + .53) for s in (s0, s1)], 'ledge')
 for h in T.HUBBAS: bloc(h)
 json.dump(dict(murL=[list(map(float, p)) for p in murL], zt=zt, blocs=BLOCS, ouv=OUV, trou=[sX, sF]), open(DON + 'mur.json', 'w'))
-exec(compile(open(ICI + '/descentes_gros.py').read(), 'descentes_gros.py', 'exec'))
+exec(compile(open(ICI + '/descentes_gros.py').read(), 'descentes_gros.py', 'exec')); exec(compile(open(ICI + '/route_gros.py').read(), 'route_gros.py', 'exec'))
 # bancs-consoles au pied du mur rose
 for s0, s1 in ((8, 26), (38, 62), (247, 262)):
     L = [(p[0], p[1]) for p in decale(sous_ligne(T.ESP_MUR, s0, s1), -.42)]
@@ -304,5 +306,5 @@ for x in (T.ROCHES_GF,):                                             # enrocheme
 rng = np.random.default_rng(1)
 for (x, y) in ((60, -200), (125, -132), (15, -222), (150, -230)): inst('bouee', x, y, .1)
 
-json.dump(dict(rails=murets, lisse=[[float(v) for v in (*p, z)] for p, z in zip(mc, zc)], zones=[[list(map(float, p)) for p in g.exterior.coords] for q in (P_descA, P_descB, P_pente, P_palier, P_rampe2, P_mur2, P_bac) for g in (q.geoms if hasattr(q, 'geoms') else [q])], trous=[[list(map(float, p)) for p in g.exterior.coords] for g in TREM + [BAT_CAT, BAT_BAO]]), open(DON + 'murets.json', 'w'))
+json.dump(dict(rails=murets, lisse=[[float(v) for v in (*p, z)] for p, z in zip(mc, zc)], zones=[[list(map(float, p)) for p in g.exterior.coords] for q in (P_descA, P_descB, P_pente, P_palier, P_rampe2, P_mur2, P_bac, P_pied3, P_poche) for g in (q.geoms if hasattr(q, 'geoms') else [q])], trous=[[list(map(float, p)) for p in g.exterior.coords] for g in TREM + [BAT_CAT, BAT_BAO]], haies=HAIES_), open(DON + 'murets.json', 'w'))
 exec(open(ICI + '/construire_ville.py').read())

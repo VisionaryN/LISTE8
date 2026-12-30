@@ -21,6 +21,49 @@ for k in range(30):                                                    # palmes 
     for j in range(n_):
         t = -1.25 + 2.5 * j / (n_ - 1); q = e + (d * math.cos(t) + s_ * math.sin(t)) * .50 * (1 - .12 * abs(t)) - np.array((0, 0, .10 * abs(t))); w = (d * math.cos(t + 1.57) + s_ * math.sin(t + 1.57)) * .032; m_ = e + (q - e) * .45; p += [tuple(m_ - w), tuple(q), tuple(m_ + w)]
     f = [q for j in range(n_) for q in ((0, 1 + j * 3, 3 + j * 3), (1 + j * 3, 2 + j * 3, 3 + j * 3))]; tri(ob, 'brin', p, f + [q[::-1] for q in f])
+# Palmiers nains en touffe, comme en 2013 : plusieurs troncs épais et rugueux qui partent du même pied et penchent, éventails raides et serrés, vieilles palmes sèches dessous.
+def eventail(ob, mat, b, a, el, pet, l, r, n_=13, ouv=1.42, tombe=.10):
+    d = np.array((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el))); s_ = np.array((-math.sin(a), math.cos(a), 0)); up = np.cross(d, s_); up = up if up[2] > 0 else -up; e = b + d * pet - np.array((0, 0, .06 * pet)); w = s_ * .011
+    tri(ob, mat, [tuple(b - w), tuple(b + w), tuple(e + w * .6), tuple(e - w * .6)], [(0, 1, 2, 3)]); p = [tuple(e)]; inc = r.uniform(-.25, .25)
+    for j in range(n_):
+        t = -ouv + 2 * ouv * j / (n_ - 1); v = d * math.cos(t) + s_ * math.sin(t); q = e + v * l * (1 - .10 * abs(t)) * r.uniform(.93, 1.05) + up * (.10 * math.cos(2 * t) + inc * math.sin(t)) * l - np.array((0, 0, tombe * l * (.5 + abs(t) * .5))); k = np.cross(v, up); k = k / np.linalg.norm(k) * l * .062; m_ = e + (q - e) * .46 + up * l * .035; p += [tuple(m_ - k), tuple(q), tuple(m_ + k)]
+    tri(ob, mat, p, [q for j in range(n_) for q in ((0, 1 + j * 3, 3 + j * 3), (1 + j * 3, 2 + j * 3, 3 + j * 3))])
+rg_ = random.Random(61)
+for i_, troncs in enumerate((((.05, 0, .10, .55, 1.55, .17), (.22, 1.3, .55, .35, 1.05, .15), (.24, 2.7, .75, .30, .80, .14), (.22, 4.0, .60, .45, 1.25, .16), (.26, 5.3, .95, .25, .60, .13)),
+                              ((.08, .5, .25, .60, 1.95, .17), (.24, 2.2, .85, .40, 1.10, .15), (.25, 3.9, .45, .40, 1.35, .15), (.28, 5.4, 1.0, .20, .55, .13)),
+                              ((.10, 0, .75, .45, 1.45, .16), (.20, 1.9, .30, .35, .85, .15), (.24, 3.3, .90, .30, .70, .14), (.24, 4.7, .50, .35, 1.0, .15), (.30, 5.8, 1.05, .15, .40, .12), (.12, 2.6, .15, .30, .60, .13)))):
+    ob = f'A:chamaerops_touffe_{i_}'                                    # tronc : écart du pied, direction, penchant, courbure, longueur, rayon
+    for ec, az, pe, co, lt, ra in troncs:
+        dh = np.array((math.cos(az), math.sin(az), 0)); o_ = dh * ec; P_ = []; pos = o_ - np.array((0, 0, .12)); n_ = 7
+        for k in range(n_ + 1): P_.append(tuple(pos)); an = pe * (1 - co * k / n_); pos = pos + (dh * math.sin(an) + np.array((0, 0, math.cos(an)))) * (lt + .12) / n_
+        tube(ob, 'tronc_palmier', P_, [ra * (1.18 if k == 0 else 1.0 + .16 * (k % 2) + (.10 if k == n_ else 0)) for k in range(n_ + 1)], 8); b = np.array(P_[-1]); nf = 17 + int(lt * 5)
+        for k in range(nf):
+            el = 1.42 - 1.75 * (k + .5) / nf + rg_.uniform(-.08, .08); eventail(ob, 'brin' if rg_.random() < .62 else 'brin_bleu' if rg_.random() < .6 else 'brin_clair', b + np.array((0, 0, .05 - .10 * k / nf)), az + k * 2.39996 + rg_.uniform(-.15, .15), el, rg_.uniform(.26, .42) * (.8 + .25 * min(1.2, lt)), rg_.uniform(.44, .56), rg_)
+        for k in range(4): eventail(ob, 'brin_sec', b - np.array((0, 0, .10)), az + k * 1.7 + rg_.uniform(-.3, .3), -.85 + rg_.uniform(-.2, .15), .26, .40, rg_, 9, 1.0, .2)
+# Le dattier trapu : tronc très large et court, couvert de moignons de palmes, longues palmes arquées qui retombent presque au sol
+ob = 'A:phenix_trapu'; tube(ob, 'tronc_palmier', [(0, 0, -.15), (0, 0, .15), (.02, 0, .55), (0, .02, .95), (0, 0, 1.3)], [.74, .70, .60, .56, .50], 14); boule(ob, 'tronc_palmier', (0, 0, 1.32), .52, .34, rg_, 10, 5)
+for k in range(90):                                                    # moignons taillés, en spirale
+    a = k * 2.39996; z = .02 + 1.30 * k / 90; q = np.interp(z, (0, .55, .95, 1.3), (.72, .60, .56, .52)); d = np.array((math.cos(a), math.sin(a), 0)); s_ = np.array((-math.sin(a), math.cos(a), 0)) * .075; c_ = d * (q - .05) + np.array((0, 0, z)); f_ = d * (q + .085) + np.array((0, 0, z + .13)); tri(ob, 'tronc_palmier', [tuple(c_ - s_), tuple(c_ + s_), tuple(f_ + s_ * .62), tuple(f_ - s_ * .62), tuple(f_ - d * .12)], [(0, 1, 2, 3), (3, 2, 4), (1, 4, 2), (0, 3, 4)])
+for k in range(76): palme(ob, (0, 0, 1.45), k * 2.39996, 1.40 - .95 * k / 76, rg_.uniform(2.0, 2.5), .56, rg_, rg_.uniform(.65, .95))
+# Le palmier ananas, celui qui crève les ballons : tronc court et très large en écailles (moignons de palmes taillées, chacun en volume), palmes raides à folioles pointues, épines à la base. Rien ne retombe devant le tronc.
+def palme_raide(ob, mat, b, a, el, L, r, courb, n_=15):
+    s_ = np.array((-math.sin(a), math.cos(a), 0)); P_, D_ = [np.array(b, float)], []; q = el
+    for k in range(6): d = np.array((math.cos(a) * math.cos(q), math.sin(a) * math.cos(q), math.sin(q))); D_.append(d); P_.append(P_[-1] + d * L / 6); q -= courb / 6
+    D_.append(D_[-1]); w = [.034, .024, .019, .015, .011, .007, .003]; tri(ob, 'brin_clair', [tuple(p + s_ * e * w_) for p, w_ in zip(P_, w) for e in (-1, 1)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(6)]); p, ep = [], []
+    for j in range(n_ + 4):
+        t = .05 + .035 * j if j < 4 else .20 + .78 * ((j - 4) / (n_ - 1)) ** .92; i = min(5, int(t * 6)); f = t * 6 - i; c = P_[i] * (1 - f) + P_[i + 1] * f; d = D_[i] * (1 - f) + D_[i + 1] * f; h = np.cross(d, s_); h = h if h[2] > 0 or abs(d[2]) > .98 else -h; av = .95 - .55 * t; l = L * .30 * math.sin(math.pi * min(1, .16 + .80 * t)) ** .7 if j >= 4 else .10
+        for e in (-1, 1): v = d * math.sin(av) + (s_ * e * .86 + h * .5) * math.cos(av); v = v / np.linalg.norm(v) * l * r.uniform(.9, 1.1); (p if j >= 4 else ep).extend([tuple(c - d * (.018 if j >= 4 else .008)), tuple(c + d * (.018 if j >= 4 else .008)), tuple(c + v)])
+    tri(ob, mat, p, [(k, k + 1, k + 2) for k in range(0, len(p), 3)]); tri(ob, 'brin_sec', ep, [(k, k + 1, k + 2) for k in range(0, len(ep), 3)])
+rp_ = random.Random(73)
+for i_, (H_, dx_) in enumerate(((1.25, .03), (1.42, -.05), (1.10, .02))):
+    ob = f'A:phenix_ananas_{i_}'; RZ = lambda z: float(np.interp(z / H_, (-.1, 0, .22, .5, .8, 1), (.50, .47, .475, .45, .40, .34))); ax_ = lambda z: np.array((dx_ * z * z, 0, z))
+    tube(ob, 'tronc_palmier', [tuple(ax_(z)) for z in (-.12, 0, .25 * H_, .5 * H_, .78 * H_, H_, H_ + .10)], [RZ(-.1) - .03, RZ(0) - .03, RZ(.25 * H_) - .03, RZ(.5 * H_) - .03, RZ(.78 * H_) - .03, RZ(H_) - .03, .16], 14); ne = int(150 * H_)
+    for k in range(ne):                                                # une écaille : losange qui sort du tronc, face coupée claire tournée vers le haut
+        a = k * 2.39996; z = -.02 + (H_ + .03) * k / ne; q = RZ(z); d = np.array((math.cos(a), math.sin(a), 0)); s_ = np.array((-math.sin(a), math.cos(a), 0)); u_ = np.array((0, 0, 1.)); fr = z / H_; w = .092 * (1 - .25 * fr) * rp_.uniform(.9, 1.1); sa = (.070 + .05 * max(0, fr - .75) / .25) * rp_.uniform(.8, 1.2); mo = .045 + .10 * max(0, fr - .7) / .3; o_ = ax_(z)
+        p = [o_ + d * (q - .035) - u_ * .078, o_ + d * (q - .02) - s_ * w, o_ + d * (q - .02) + s_ * w, o_ + d * (q + sa) - s_ * w * .56 + u_ * mo, o_ + d * (q + sa) + s_ * w * .56 + u_ * mo, o_ + d * (q - .015) - s_ * w * .66 + u_ * (mo + .062), o_ + d * (q - .015) + s_ * w * .66 + u_ * (mo + .062)]
+        tri(ob, 'tronc_palmier', [tuple(x) for x in p], [(0, 4, 3), (0, 2, 4), (0, 3, 1), (2, 6, 4), (1, 3, 5)]); tri(ob, 'brin_clair' if fr > .93 else 'brin_sec' if rp_.random() < .30 + .5 * fr else 'tronc_palmier', [tuple(x) for x in p[3:]], [(0, 1, 3, 2)])
+    nf = 46
+    for k in range(nf): a = k * 2.39996; f = k / nf; b = ax_(H_) + np.array((math.cos(a) * (.05 + .17 * f), math.sin(a) * (.05 + .17 * f), .12 - .10 * f)); palme_raide(ob, 'brin_bleu' if rp_.random() < .45 else 'brin', tuple(b), a, 1.45 - .88 * f, rp_.uniform(1.45, 1.70) - .38 * f, rp_, rp_.uniform(.25, .50))
 ob = 'A:agave'
 for k in range(34):
     a = k * 2.39996; el = 1.35 - 1.15 * k / 34; L = .45 + .35 * k / 34; d = np.array((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el))); s_ = np.array((-math.sin(a), math.cos(a), 0)); up = np.cross(d, s_); p = []

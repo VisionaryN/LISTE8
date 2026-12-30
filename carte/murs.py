@@ -48,10 +48,10 @@ def murs():
     for k in (1, 2, 3): q.boite(b.P(s0 + (s1 - s0) * k / 4, t), b.u, .44, .42, ZE - .02, ZE + .371)
     q.obj('F_des_bloc', MX['bloc'], biseau=.010)
     # dalles remplacées, plus grises, posées par paquets (vidéo de 2013 vue de haut) et le grand rectangle au pied du bloc
-    g = simple('F_dalles_grises', (.150, .140, .128), .55); t = Tas(); r = random.Random(8); M = LineString(T.ESP_MER); U_ = LineString(T.ESP_MUR)
+    g = simple('F_dalles_grises', (.235, .206, .178), .6); t = Tas(); r = random.Random(8); M = LineString(T.ESP_MER); U_ = LineString(T.ESP_MUR)
     def dalle_(c, u, l, w): t.boite(c, u, l, w, ZE - .03, ZE + .0025)
     h = js['blocs'][0]; b = rampe.Bloc(h, h['zt'], ZE); [dalle_(b.P(1.2 + k * 1.18, b.ext + 1.9), b.n, 1.98, 1.172) for k in range(6)]
-    for _ in range(46):
+    for _ in range(22):
         s = r.uniform(.12, .97); p, q = M.interpolate(s, True), U_.interpolate(s, True); d = Vector((q.x - p.x, q.y - p.y)); L_ = d.length; d.normalize(); k = r.uniform(.18, .8); c = Vector((p.x, p.y)) + d * L_ * k; v = Vector((-d.y, d.x))
         for i in range(r.randrange(1, 4)): dalle_(tuple(c + v * .30 * i + d * r.uniform(-.8, .8)), d, 2.69, .297)
     t.obj('F_rapiecages', g); marches4()
@@ -82,7 +82,7 @@ def marches4():
     B = Polygon(T.BAC_MARCHES).buffer(-.18, join_style=2); B = B if B.exterior.is_ccw else Polygon(list(B.exterior.coords)[::-1]); k = list(B.exterior.coords)[:-1]; ter.add([(x, y, T.Z_ROND + .24) for x, y in k], [tuple(range(len(k)))]); x0, y0, x1, y1 = B.bounds; m = 0; coeur = B.buffer(-.35)
     while m < 46:
         x, y = U(x0, x1), U(y0, y1)
-        if coeur.contains(Point(x, y)): m += 1; planter(RD.choice(('buis', 'buis', 'laurier_rose', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + .22), U(0, 6), U(.8, 1.4))
-    for x, y in ((-152.9, -206.6), (-150.9, -202.3)): planter('chamaerops', (x, y, T.Z_ROND + .22), U(0, 6), 1.5)
-    planter('phenix', (-151.8, -204.4, T.Z_ROND + .22), U(0, 6), .8, .9); _strelitzia('F_strelitzia_bac', (-150.2, -201.3, T.Z_ROND + .22), rg, 8)
+        if coeur.contains(Point(x, y)): m += 1; planter(RD.choice(('buis', 'buis', 'boule_buis', 'gazania_1', 'pervenche_0')), (x, y, T.Z_ROND + .22), U(0, 6), U(.8, 1.4))
+    for k, (x, y) in enumerate(((-152.9, -206.7), (-150.7, -202.1))): planter('chamaerops_touffe_%d' % k, (x, y, T.Z_ROND + .22), 2.0 * k, .95)
+    planter('phenix_trapu', (-151.9, -204.5, T.Z_ROND + .20), .5, .78); _strelitzia('F_strelitzia_bac', (-150.2, -201.3, T.Z_ROND + .22), rg, 8)
     b.obj('F_bordure_massifs', MX['trav']); te = simple('F_terreau', (.085, .058, .038), .95); ter.obj('F_terre_massifs', te)

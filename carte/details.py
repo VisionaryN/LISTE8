@@ -211,4 +211,10 @@ for k, (x, y, r_) in enumerate(((60, -330, .4), (210, -470, 2.2), (-40, -520, 1.
 for k in range(9): inst('voilier', U(100, 900), U(-1100, -420), .1, U(0, 6), U(.9, 1.4))
 for k in range(5): inst('derive', 118 + k * 3.1, 2 - k * 1.6, float(ZS([118 + k * 3.1], [2 - k * 1.6])[0]) if False else 1.2, 2.2, 1)
 for k in INST: INST[k] = [i for i in INST[k] if not VIDE.contains(Point(i[0], i[1])) and not CAT.contains(Point(i[0], i[1]))]
+_cb = P_bande.buffer(-1.1); _hb = P_bande.buffer(.5)                 # la bande plantée de la route : seuls les pins restent, le reste est posé à la main dans jardin.py
+for k in INST: INST[k] = [((i[0], i[1], round(zT_(i[0], i[1]) - .06, 2), *i[3:]) if _hb.contains(Point(i[0], i[1])) else i) for i in INST[k] if not _hb.contains(Point(i[0], i[1])) or (k.startswith('pin_') and _cb.contains(Point(i[0], i[1])))]
+for k, (x, y) in enumerate(((-160.2, -196.6), (-159.6, -192.6), (-157.2, -190.4))): inst('chamaerops_touffe_%d' % k, x, y, zT_(x, y) - .05, k * 2.1, 1.0)      # la suite dans jardin.py
+for k, (x, y, h_) in enumerate(((-148.5, -163.0, 1.0), (-150.8, -171.9, 1.12), (-155.2, -182.7, 1.05), (-158.5, -189.6, 1.15), (-162.9, -199.2, 1.08))): inst('pin_%d' % (k % 3), x, y, zT_(x, y) - .06, k * 1.7, h_, h_ * 1.08)
+for k, (x, y, e_) in enumerate(T.ANANAS_ROUTE[:3]): inst('phenix_ananas_%d' % k, x, y, zT_(x, y) - .05, k * 1.1, e_)
+inst('phenix_trapu', -152.6, -177.0, zT_(-152.6, -177.0) - .05, .7, .62); print('BANDE', {k: [i[:3] for i in v if _hb.contains(Point(i[0], i[1]))] for k, v in INST.items() if any(_hb.contains(Point(i[0], i[1])) for i in v)}, flush=True)
 print('détails posés :', {k: len(v) for k, v in INST.items() if len(v) > 60 and not k.startswith('feuillu')}, flush=True)

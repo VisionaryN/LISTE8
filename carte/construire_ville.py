@@ -43,7 +43,7 @@ AVU = unary_union([LineString(v['p']).buffer(7.5) for v in AVN]); PROM = Polygon
 PIET = unary_union([AVU, PROM, AUT, Polygon([(60, 39), (66, 44.5), (69.5, 50), (79, 57), (92, 78), (70, 80), (46, 44)])]).difference(ROUT).difference(JEU.buffer(.02)).difference(BATU)
 vd = np.load(DON + 'verdure.npz')['v']; ii, jj = np.nonzero(vd); cc = [(j - 600 + .5, 600 - i - .5) for i, j in zip(ii, jj)]; Zi = PIET.buffer(2)
 import shapely; sel = contains_xy(Zi, [c[0] for c in cc], [c[1] for c in cc]); VERT = unary_union([box(x - .5, y - .5, x + .5, y + .5) for (x, y), k in zip(cc, sel) if k]).buffer(1.0).buffer(-1.4).buffer(.5).simplify(.35)
-VERT = unary_union([p for p in polys(VERT.intersection(PIET.buffer(-.35)))if p.area > 9]).difference(MR.buffer(1.6)); TAL = Polygon([(-133.8, -230), (-130, -230), (-125.5, -249), (-121, -260.5), (-117, -269), (-121.5, -278), (-128, -262), (-131.8, -250)]); VERT = unary_union([VERT, TAL.difference(JEU)]); PIET = PIET.difference(VERT)
+VERT = unary_union([p for p in polys(VERT.intersection(PIET.buffer(-.35)))if p.area > 9]).difference(unary_union([MR.buffer(1.6), P_poche.buffer(.4)])); TAL = Polygon([(-133.8, -230), (-130, -230), (-125.5, -249), (-121, -260.5), (-117, -269), (-121.5, -278), (-128, -262), (-131.8, -250)]); VERT = unary_union([VERT, TAL.difference(JEU)]); PIET = PIET.difference(VERT)
 # terre-plein central et passages : ce qui reste entre les deux chaussées est déjà dans PIET
 TOUT = box(-592, -592, 592, 592).difference(JEU); RESTE = TOUT.difference(unary_union([ROUT, PIET, VERT]))
 # autour de la zone de jeu, la photo aérienne étirée est remplacée par de vraies matières : pelouse ou dalles
@@ -53,7 +53,7 @@ gx, gy = np.meshgrid(np.arange(-590, 591, 3.0), np.arange(-590, 591, 3.0)); pt =
 print('triangulation du terrain...', flush=True); P, F, lab = cdt([RESTE, ROUT, PIET, VERT, DP], 3.0, pt)
 zb_ = np.where(contains_xy(PROM.buffer(3), P[:, 0], P[:, 1]), Zprom(P[:, 0], P[:, 1]), ZN(P[:, 0], P[:, 1]))
 dm = distance(shp_points(P[:, 0], P[:, 1]), MR); 
-for i in np.flatnonzero((dm < .3) & (P[:, 1] > -151)): zb_[i] = zg(*P[i])
+for i in np.flatnonzero(((dm < .3) & (P[:, 1] > -151)) | contains_xy(P_poche.buffer(.6), P[:, 0], P[:, 1])): zb_[i] = zg(*P[i])
 sec = zb_[F].max(1) > .15; F, lab = F[sec], lab[sec]; mats = ['ortho', 'asphalte', 'brique', 'herbe', 'dallage']; dzl = [0, -.13, 0, 0, 0]
 uvo = lambda p: ((p[0] + 600) / 1200, (p[1] + 600) / 1200)
 for k, m in enumerate(mats):
